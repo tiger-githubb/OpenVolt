@@ -15,7 +15,36 @@ pnpm dev
 
 Si votre version de pnpm refuse de s'installer ou de changer de version, remplacez `pnpm` par `npx pnpm@12`.
 
-Vérifiez que <http://localhost:8787/health> renvoie `"status":"ok"`.
+Ouvrez <http://localhost:8787> : la première page d'Ezo s'affiche et se met à jour quand vous modifiez le code. L'API répond à la même adresse : <http://localhost:8787/health> renvoie `"status":"ok"`.
+
+`pnpm dev` lance deux serveurs : le site sur le port 8787, qui relaie `/health` et `/v1` vers l'API sur le port 8788. En ligne, un seul Worker sert les deux.
+
+### Charger des données fictives
+
+```bash
+pnpm seed
+```
+
+Cette commande remplace les signalements de votre base locale par des réponses fictives, qui montrent chaque état et chaque nuance. Rechargez la page, au besoin après une minute : l'API garde l'état des zones 60 secondes. Les réponses vieillissent comme de vraies, et la carte redevient blanche en un peu moins de deux heures. Relancez alors la commande.
+
+### Modifier la base
+
+La base locale est dans `apps/api/.wrangler`. `pnpm dev` et `pnpm seed` y appliquent les migrations. Pour changer sa structure, modifiez `apps/api/src/database/schema.ts`, puis créez la migration :
+
+```bash
+pnpm --filter @openvolt/api db:generate --name ce_qui_change
+```
+
+L'API est décrite en OpenAPI 3.1 sur <http://localhost:8787/v1/openapi.json>.
+
+## Lancer les tests de parcours
+
+Ils ouvrent le site compilé dans un vrai navigateur, à installer une seule fois :
+
+```bash
+pnpm --filter @openvolt/web exec playwright install --only-shell chromium
+pnpm test:e2e
+```
 
 ## Choisir une tâche
 
@@ -34,12 +63,14 @@ npx skills install
 
 Ils viennent de [shadcn](https://github.com/shadcn-ui/ui), [Cloudflare](https://github.com/cloudflare/skills), [Vercel](https://github.com/vercel-labs/agent-skills) et [Addy Osmani](https://github.com/addyosmani/agent-skills). La liste est dans `skills-lock.json`. Leurs fichiers ne sont pas copiés dans le dépôt.
 
+Les skills de TanStack sont livrés avec ses paquets, à la version installée. `pnpm install` les relie dans `.agents/skills` et `.claude/skills`. La liste autorisée est dans `pnpm-workspace.yaml`.
+
 ## Proposer une modification
 
 1. Pour un changement important, ouvrez d'abord une issue.
 2. Créez un fork, puis une branche `feature/...`, `fix/...` ou `docs/...`.
 3. Gardez un seul sujet par Pull Request et ajoutez les tests utiles.
-4. Suivez les [standards de code](docs/standards-de-code.md) et le [design system](docs/design-system.md), puis lancez `pnpm check`.
+4. Suivez les [standards de code](docs/standards-de-code.md) et le [design system](docs/design-system.md), puis lancez `pnpm check` et, si le site change, `pnpm test:e2e`.
 5. Ouvrez une Pull Request vers `main` et remplissez le modèle.
 
 `pnpm format` corrige la mise en forme.

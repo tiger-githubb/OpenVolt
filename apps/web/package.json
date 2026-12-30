@@ -1,0 +1,32 @@
+{
+  "name": "@openvolt/web",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "typecheck": "tsc",
+    "build": "vite build",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@openvolt/core": "workspace:*",
+    "@openvolt/ui": "workspace:*",
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-start": "^1.170.3",
+    "lucide-react": "^1.90.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
+  }
+}

@@ -1,6 +1,6 @@
 # Design system
 
-Il vit dans `packages/ui`, créé avec la première tâche d'interface. Ce guide fixe les règles ; les valeurs exactes sont dans le code du paquet. Ezo utilise **shadcn/ui**, **Tailwind CSS 4**, la police **Geist** hébergée avec l'application et les icônes **Lucide**.
+Il vit dans `packages/ui`. Ce guide fixe les règles ; les valeurs exactes sont dans `packages/ui/src/styles.css`. Ezo utilise **shadcn/ui**, **Tailwind CSS 4**, la police **Geist** hébergée avec l'application et les icônes **Lucide**.
 
 ## Principes
 
@@ -15,7 +15,7 @@ Il vit dans `packages/ui`, créé avec la première tâche d'interface. Ce guide
 Les composants utilisent des noms de rôle, jamais une valeur écrite sur place. Chaque rôle a une version claire et une version sombre.
 
 - **Interface** : les rôles de shadcn (`background`, `foreground`, `muted`, `border`, `primary`…).
-- **Carte** : eau, terre, contour, zone verrouillée.
+- **Carte** : eau, terre, contour, limite provisoire, zone ouverte sans état, zone verrouillée, noms des alentours.
 - **États** : la teinte dépend du nombre de téléphones pris en compte.
 
 | État                    | Teinte                      | Paliers           |

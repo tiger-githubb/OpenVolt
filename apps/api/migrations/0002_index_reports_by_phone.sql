@@ -1,0 +1,1 @@
+CREATE INDEX `reports_phone_received_index` ON `reports` (`phone_code`,`received_at`);

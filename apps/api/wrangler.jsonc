@@ -3,8 +3,36 @@
   "name": "ezo-dev",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // Le site compilé. Le code du Worker ne s'exécute que pour l'API : le reste
+  // est servi gratuitement, sans compter dans le quota.
+  "assets": {
+    "directory": "../web/dist/client",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/v1/*", "/health"],
+  },
+  // Les journaux de requêtes contiendraient l'adresse IP des visiteurs.
+  "observability": {
+    "enabled": false,
+    "logs": { "enabled": false, "invocation_logs": false },
+    "traces": { "enabled": false },
+    "issues": { "enabled": false },
+  },
+  "logpush": false,
+  // Une base locale, créée par wrangler. L'identifiant des bases en ligne
+  // (`database_id`) sera ajouté par la tâche qui les crée.
+  "d1_databases": [{ "binding": "DB", "database_name": "openvolt-local" }],
   "env": {
-    "staging": { "name": "ezo-staging" },
-    "production": { "name": "ezo" },
+    "staging": {
+      "name": "ezo-staging",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "openvolt-staging" },
+      ],
+    },
+    "production": {
+      "name": "ezo",
+      "d1_databases": [
+        { "binding": "DB", "database_name": "openvolt-production" },
+      ],
+    },
   },
 }

@@ -9,6 +9,8 @@ Ces règles servent à écrire le code et à le relire. Un nouveau contributeur 
 - types incomplets, `any`, promesse oubliée, cas non traité dans un `switch` ;
 - fonction trop complexe, plus de 3 niveaux d'imbrication ou plus de 3 paramètres ;
 - fichier dont le nom n'est pas en `kebab-case` ;
+- import interdit entre dossiers ;
+- règle des hooks React ou d'accessibilité non respectée ;
 - variable, paramètre ou exception ESLint inutile.
 
 Une règle désactivée sur une ligne demande un commentaire qui explique pourquoi. Une règle gênante partout se change dans la configuration, par une PR.
@@ -22,7 +24,7 @@ Une règle désactivée sur une ligne demande un commentaire qui explique pourqu
 | `apps/api`      | Routes, base de données, authentification des mainteneurs           | `core`                        |
 | `apps/web`      | Pages, carte et composants propres à Ezo                            | `core`, `ui`                  |
 
-- `apps/web` et `apps/api` ne s'importent jamais. Ils communiquent par l'API, avec les schémas de `core`. ESLint vérifie ces frontières dès la création du premier paquet.
+- `apps/web` et `apps/api` ne s'importent jamais. Ils communiquent par l'API, avec les schémas de `core`. ESLint vérifie ces frontières.
 - Un dossier ou un paquet est créé par la première tâche qui en a besoin.
 - Un paquet expose peu de fonctions, chacune utile. Le détail reste interne.
 - Le code vit d'abord près de son usage. Il rejoint un paquet quand deux endroits en ont besoin.
@@ -30,11 +32,12 @@ Une règle désactivée sur une ligne demande un commentaire qui explique pourqu
 ## Langue
 
 - Les identifiants sont en anglais. L'interface, la documentation, les commentaires et les noms de tests sont en français.
-- Les textes affichés sont regroupés dans un seul module de `apps/web`, prêts à être traduits.
+- Les textes affichés sont regroupés dans un seul module, `apps/web/src/texts.ts`, prêts à être traduits.
 
 | Glossaire               | Code                 |
 | ----------------------- | -------------------- |
 | Zone, zone verrouillée  | `zone`, `locked`     |
+| Zone étendue            | `isExtended`         |
 | Ma zone                 | `homeZone`           |
 | Signalement             | `report`             |
 | Non, pas de courant     | `outage`             |
@@ -50,7 +53,7 @@ Une règle désactivée sur une ligne demande un commentaire qui explique pourqu
 
 - **Noms** : un nom dit ce que contient ou fait la chose, en mots entiers : `minutesSinceLastReport`, pas `mins`. Une fonction commence par un verbe. Un booléen se lit comme une question : `isRecent`, `hasHomeZone`. Un même concept garde un seul nom.
 - **Fonctions** : une fonction fait une chose. Traiter d'abord les cas particuliers avec un retour rapide, puis le cas normal. Extraire une fonction quand son nom apporte une idée, pas pour raccourcir.
-- **Paramètres** : au-delà de deux, ou pour un booléen, passer un objet nommé.
+- **Paramètres** : trois au maximum. Au-delà, ou pour un booléen, passer un objet nommé.
 - **Données** : créer une nouvelle valeur plutôt que modifier celle qu'on a reçue.
 - **Simplicité** : écrire ce que la tâche demande. Mettre en commun à partir du troisième usage réel dans un même paquet.
 - **Constantes** : nommer un seuil ou une durée avec son unité, comme `REPORT_LIFETIME_MINUTES`.
@@ -81,5 +84,5 @@ Un test vérifie ce qu'on observe de l'extérieur. Il reste valable si l'intéri
 
 - Écrire le test avant le code pour les règles et l'API : un comportement, un test rouge, puis le code.
 - Simuler uniquement ce qui sort du projet : réseau, heure, position, GitHub.
-- Dans le web, chercher les éléments par leur rôle ou leur texte visible.
+- Dans le web, chercher les éléments par leur rôle ou leur texte visible. Seule exception : le tracé d'une zone sur la carte, qui n'a ni rôle ni texte, se trouve par son attribut `data-zone-id`.
 - Une correction de bug commence par un test qui le reproduit.

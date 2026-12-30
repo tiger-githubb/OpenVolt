@@ -2,3 +2,11 @@ pnpm-lock.yaml
 LICENSE
 dist
 .wrangler
+.tanstack
+playwright-report
+test-results
+*.gen.ts
+*.geojson
+
+# Produit par drizzle-kit
+apps/api/migrations/meta

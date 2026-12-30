@@ -1,7 +1,10 @@
 node_modules/
 dist/
 .wrangler/
+.tanstack/
 coverage/
+playwright-report/
+test-results/
 *.log
 *.tsbuildinfo
 .DS_Store
@@ -13,3 +16,7 @@ coverage/
 # Installés depuis skills-lock.json
 .agents/skills/
 .claude/skills/
+
+# Script des contours
+.venv/
+__pycache__/

@@ -1,0 +1,1154 @@
+[
+  {
+    "id": "z001",
+    "kind": "local",
+    "name": "Adawlato",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z002",
+    "kind": "local",
+    "name": "Aflao-Gakli",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z003",
+    "kind": "local",
+    "name": "Agbadahonou",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z004",
+    "kind": "local",
+    "name": "Akossombo",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z005",
+    "kind": "local",
+    "name": "Avénou",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z006",
+    "kind": "local",
+    "name": "Bè-Klikamé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z007",
+    "kind": "local",
+    "name": "Fréau-Jardin",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z008",
+    "kind": "local",
+    "name": "Hanoukopé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z009",
+    "kind": "local",
+    "name": "Kodjoviakopé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z010",
+    "kind": "local",
+    "name": "Kokétimé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z011",
+    "kind": "local",
+    "name": "Nyékonakpoé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z012",
+    "kind": "local",
+    "name": "Octaviano-Nétimé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z013",
+    "kind": "local",
+    "name": "Quartier Administratif",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z014",
+    "kind": "local",
+    "name": "Sanguéra (Lomé)",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z015",
+    "kind": "local",
+    "name": "Soviépé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z016",
+    "kind": "local",
+    "name": "Wétrivi-Kondji",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z017",
+    "kind": "local",
+    "name": "Cassablanca",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z018",
+    "kind": "local",
+    "name": "Abové",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z019",
+    "kind": "local",
+    "name": "Dogbéavou",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z020",
+    "kind": "local",
+    "name": "Tokoin-Gbadago",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z021",
+    "kind": "local",
+    "name": "Tokoin-Hôpital",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z022",
+    "kind": "local",
+    "name": "Tokoin-Lycée",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z023",
+    "kind": "local",
+    "name": "Tokoin-Ouest",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z024",
+    "kind": "local",
+    "name": "Tokoin-Solidarité",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z025",
+    "kind": "local",
+    "name": "Tokoin-Élavagnon",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z026",
+    "kind": "local",
+    "name": "Béniglato",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z027",
+    "kind": "local",
+    "name": "Abobokomé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z028",
+    "kind": "local",
+    "name": "Adoboukomé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z029",
+    "kind": "local",
+    "name": "Aguia Komé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z030",
+    "kind": "local",
+    "name": "Agbalépédogan",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z031",
+    "kind": "local",
+    "name": "Doumasséssé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z032",
+    "kind": "local",
+    "name": "Gbonvié",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z033",
+    "kind": "local",
+    "name": "Totsi",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z034",
+    "kind": "local",
+    "name": "Université de Lomé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z035",
+    "kind": "local",
+    "name": "Lomé-2",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z036",
+    "kind": "local",
+    "name": "Résidence du Bénin",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z037",
+    "kind": "local",
+    "name": "Tokoin-Forever",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z038",
+    "kind": "local",
+    "name": "Tokoin-Tamé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z039",
+    "kind": "local",
+    "name": "Tokoin-Wuiti",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z040",
+    "kind": "local",
+    "name": "Saint-Joseph",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z041",
+    "kind": "local",
+    "name": "Tokoin-N’kafu",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z042",
+    "kind": "local",
+    "name": "N’tifafakomé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z043",
+    "kind": "local",
+    "name": "Tokoin-Aéroport",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z044",
+    "kind": "local",
+    "name": "Bè-Kpota",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z045",
+    "kind": "local",
+    "name": "Bè-Hédjé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z046",
+    "kind": "local",
+    "name": "Doulassamé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z047",
+    "kind": "local",
+    "name": "Amoutivé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z048",
+    "kind": "local",
+    "name": "Bassadji",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z049",
+    "kind": "local",
+    "name": "Bè-Apéhémé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z050",
+    "kind": "local",
+    "name": "Lom-Nava",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z051",
+    "kind": "local",
+    "name": "Kpéhénou",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z052",
+    "kind": "local",
+    "name": "Anthonio-Nétimé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z053",
+    "kind": "local",
+    "name": "Souza-Nétimé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z054",
+    "kind": "local",
+    "name": "Ablogamé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z055",
+    "kind": "local",
+    "name": "Bè",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z056",
+    "kind": "local",
+    "name": "Bè-Ahligo",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z057",
+    "kind": "local",
+    "name": "Kotokou-Kondji",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z058",
+    "kind": "local",
+    "name": "Akodésséwa",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z059",
+    "kind": "local",
+    "name": "Gbényédji",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z060",
+    "kind": "local",
+    "name": "Wété",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z061",
+    "kind": "local",
+    "name": "Zone Portuaire",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z062",
+    "kind": "local",
+    "name": "Attiégou",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z063",
+    "kind": "local",
+    "name": "Hédzranawoé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z064",
+    "kind": "local",
+    "name": "Kélégougan",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z065",
+    "kind": "local",
+    "name": "Akodésséwa-Kponou",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z066",
+    "kind": "local",
+    "name": "Akodésséwa-Kpota",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z067",
+    "kind": "local",
+    "name": "Adakpamé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z068",
+    "kind": "local",
+    "name": "Anfamé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z069",
+    "kind": "local",
+    "name": "Kagnikopé",
+    "prefecture": "Golfe",
+    "source": "openstreetmap",
+    "isExtended": false
+  },
+  {
+    "id": "z070",
+    "kind": "local",
+    "name": "Adidogomé",
+    "prefecture": "Golfe",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "z071",
+    "kind": "local",
+    "name": "Amoutivé (périphérie)",
+    "prefecture": "Golfe",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "z072",
+    "kind": "local",
+    "name": "Adétikopé",
+    "prefecture": "Agoè-Nyivé",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "z073",
+    "kind": "local",
+    "name": "Légbassito",
+    "prefecture": "Agoè-Nyivé",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "z074",
+    "kind": "local",
+    "name": "Togblékopé",
+    "prefecture": "Agoè-Nyivé",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "z075",
+    "kind": "local",
+    "name": "Vakpossito",
+    "prefecture": "Agoè-Nyivé",
+    "source": "hdx",
+    "isExtended": false
+  },
+  {
+    "id": "z076",
+    "kind": "local",
+    "name": "Kpomé",
+    "prefecture": "Zio",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "z077",
+    "kind": "local",
+    "name": "Tsévié",
+    "prefecture": "Zio",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "z078",
+    "kind": "local",
+    "name": "Baguida",
+    "prefecture": "Golfe",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z079",
+    "kind": "local",
+    "name": "Adamavo",
+    "prefecture": "Golfe",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z080",
+    "kind": "local",
+    "name": "Avépozo",
+    "prefecture": "Golfe",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z081",
+    "kind": "local",
+    "name": "Dévégo",
+    "prefecture": "Golfe",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z082",
+    "kind": "local",
+    "name": "Kpogan",
+    "prefecture": "Golfe",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z083",
+    "kind": "local",
+    "name": "Sagbado",
+    "prefecture": "Golfe",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z084",
+    "kind": "local",
+    "name": "Klémé",
+    "prefecture": "Golfe",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z085",
+    "kind": "local",
+    "name": "Agoè-Assiyéyé",
+    "prefecture": "Agoè-Nyivé",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z086",
+    "kind": "local",
+    "name": "Agoè-Démakpoè",
+    "prefecture": "Agoè-Nyivé",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z087",
+    "kind": "local",
+    "name": "Agoè-Kitidjan",
+    "prefecture": "Agoè-Nyivé",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z088",
+    "kind": "local",
+    "name": "Agoè-Nyivé",
+    "prefecture": "Agoè-Nyivé",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z089",
+    "kind": "local",
+    "name": "Cacaveli",
+    "prefecture": "Agoè-Nyivé",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z090",
+    "kind": "local",
+    "name": "Minamadou",
+    "prefecture": "Agoè-Nyivé",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z091",
+    "kind": "local",
+    "name": "Zanguéra",
+    "prefecture": "Agoè-Nyivé",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z092",
+    "kind": "local",
+    "name": "Kohé",
+    "prefecture": "Agoè-Nyivé",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z093",
+    "kind": "local",
+    "name": "Abobo",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z094",
+    "kind": "local",
+    "name": "Aveta",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z095",
+    "kind": "local",
+    "name": "Kpogédé",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z096",
+    "kind": "local",
+    "name": "Lowe",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z097",
+    "kind": "local",
+    "name": "Dalavé",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z098",
+    "kind": "local",
+    "name": "Améblevé",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z099",
+    "kind": "local",
+    "name": "Todokpoui",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z100",
+    "kind": "local",
+    "name": "Davié",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z101",
+    "kind": "local",
+    "name": "Agondavi",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z102",
+    "kind": "local",
+    "name": "Assomé",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z103",
+    "kind": "local",
+    "name": "Akakopé",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z104",
+    "kind": "local",
+    "name": "Cité de Djagblé",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z105",
+    "kind": "local",
+    "name": "Gbama Kopé",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": false
+  },
+  {
+    "id": "z106",
+    "kind": "local",
+    "name": "Mission-Tové",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "z107",
+    "kind": "local",
+    "name": "Agovémé",
+    "prefecture": "Zio",
+    "source": "provisional",
+    "isExtended": true
+  },
+  {
+    "id": "p01",
+    "kind": "prefecture",
+    "name": "Blitta",
+    "prefecture": "Blitta",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p02",
+    "kind": "prefecture",
+    "name": "Plaine du Mô",
+    "prefecture": "Plaine du Mô",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p03",
+    "kind": "prefecture",
+    "name": "Sotouboua",
+    "prefecture": "Sotouboua",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p04",
+    "kind": "prefecture",
+    "name": "Tchamba",
+    "prefecture": "Tchamba",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p05",
+    "kind": "prefecture",
+    "name": "Tchaoudjo",
+    "prefecture": "Tchaoudjo",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p06",
+    "kind": "prefecture",
+    "name": "Assoli",
+    "prefecture": "Assoli",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p07",
+    "kind": "prefecture",
+    "name": "Bassar",
+    "prefecture": "Bassar",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p08",
+    "kind": "prefecture",
+    "name": "Binah",
+    "prefecture": "Binah",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p09",
+    "kind": "prefecture",
+    "name": "Dankpen",
+    "prefecture": "Dankpen",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p10",
+    "kind": "prefecture",
+    "name": "Doufelgou",
+    "prefecture": "Doufelgou",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p11",
+    "kind": "prefecture",
+    "name": "Kéran",
+    "prefecture": "Kéran",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p12",
+    "kind": "prefecture",
+    "name": "Kozah",
+    "prefecture": "Kozah",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p13",
+    "kind": "prefecture",
+    "name": "Avé",
+    "prefecture": "Avé",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p14",
+    "kind": "prefecture",
+    "name": "Bas-Mono",
+    "prefecture": "Bas-Mono",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p15",
+    "kind": "prefecture",
+    "name": "Lacs",
+    "prefecture": "Lacs",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p16",
+    "kind": "prefecture",
+    "name": "Vo",
+    "prefecture": "Vo",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p17",
+    "kind": "prefecture",
+    "name": "Yoto",
+    "prefecture": "Yoto",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p18",
+    "kind": "prefecture",
+    "name": "Zio (autres cantons)",
+    "prefecture": "Zio",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p19",
+    "kind": "prefecture",
+    "name": "Amou",
+    "prefecture": "Amou",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p20",
+    "kind": "prefecture",
+    "name": "Wawa",
+    "prefecture": "Wawa",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p21",
+    "kind": "prefecture",
+    "name": "Agou",
+    "prefecture": "Agou",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p22",
+    "kind": "prefecture",
+    "name": "Danyi",
+    "prefecture": "Danyi",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p23",
+    "kind": "prefecture",
+    "name": "Est-Mono",
+    "prefecture": "Est-Mono",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p24",
+    "kind": "prefecture",
+    "name": "Haho",
+    "prefecture": "Haho",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p25",
+    "kind": "prefecture",
+    "name": "Kpélé",
+    "prefecture": "Kpélé",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p26",
+    "kind": "prefecture",
+    "name": "Moyen-Mono",
+    "prefecture": "Moyen-Mono",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p27",
+    "kind": "prefecture",
+    "name": "Ogou",
+    "prefecture": "Ogou",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p28",
+    "kind": "prefecture",
+    "name": "Akébou",
+    "prefecture": "Akébou",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p29",
+    "kind": "prefecture",
+    "name": "Anié",
+    "prefecture": "Anié",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p30",
+    "kind": "prefecture",
+    "name": "Kloto",
+    "prefecture": "Kloto",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p31",
+    "kind": "prefecture",
+    "name": "Kpendjal",
+    "prefecture": "Kpendjal",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p32",
+    "kind": "prefecture",
+    "name": "Oti",
+    "prefecture": "Oti",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p33",
+    "kind": "prefecture",
+    "name": "Tandjoaré",
+    "prefecture": "Tandjoaré",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p34",
+    "kind": "prefecture",
+    "name": "Tône",
+    "prefecture": "Tône",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p35",
+    "kind": "prefecture",
+    "name": "Cinkassé",
+    "prefecture": "Cinkassé",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p36",
+    "kind": "prefecture",
+    "name": "Naki-Ouest",
+    "prefecture": "Naki-Ouest",
+    "source": "hdx",
+    "isExtended": true
+  },
+  {
+    "id": "p37",
+    "kind": "prefecture",
+    "name": "Oti-Sud",
+    "prefecture": "Oti-Sud",
+    "source": "hdx",
+    "isExtended": true
+  }
+]

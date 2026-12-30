@@ -358,11 +358,25 @@ test("une correction refusée laisse répondre à nouveau", async ({ page }) => 
 test("pendant une suspension, la fiche l'explique sans proposer de répondre", async ({
   page,
 }) => {
-  await simulateStatuses(page, {}, { areReportsSuspended: true });
+  await simulateStatuses(
+    page,
+    { z061: outage(3) },
+    { areReportsSuspended: true },
+  );
   await openWithHomeZone(page, BE_KPOTA);
 
-  await expect(findNotice(page, "Les réponses sont suspendues")).toBeVisible();
+  const notice = findNotice(page, "Les réponses sont suspendues");
+  await expect(notice).toBeVisible();
   await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
+  await expect(findButton(page, NO)).toHaveCount(0);
+
+  // La carte et les autres zones restent consultables.
+  await expect(page.locator('[data-zone-id="z061"]')).toBeVisible();
+  await findButton(page, "Voir une autre zone").click();
+  await page.getByRole("searchbox").fill("Zone Portuaire");
+  await page.getByRole("button", { name: /^Zone Portuaire/ }).click();
+  await expect(findPanel(page).getByText("Coupure probable")).toBeVisible();
+  await expect(notice).toBeVisible();
   await expect(findButton(page, NO)).toHaveCount(0);
 });
 

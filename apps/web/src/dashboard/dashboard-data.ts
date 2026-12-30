@@ -1,6 +1,8 @@
 import {
   type DetailedReport,
   detailedReportPageSchema,
+  type SuspensionChange,
+  type VisibilityChange,
 } from "@openvolt/core/admin";
 import { type ZoneStatusList, zoneStatusListSchema } from "@openvolt/core/api";
 import { useEffect, useState } from "react";
@@ -13,8 +15,11 @@ type Dashboard = {
   /** Où commence la suite des signalements, ou `null` à la fin. */
   nextBefore: number | null;
   zones: ZoneStatusList["zones"];
+  areReportsSuspended: boolean;
   /** À ajouter à l'heure de l'appareil pour avoir celle du serveur. */
   clockGapMilliseconds: number;
+  /** Le signalement qu'on vient de masquer ou de rétablir. */
+  changedReportId?: number;
 };
 
 export type DashboardState =
@@ -34,9 +39,9 @@ class AccessRefusal extends Error {
   }
 }
 
-async function request(path: string, method: "GET" | "POST" = "GET") {
+async function request(path: string, init: RequestInit = {}) {
   const response = await fetch(path, {
-    method,
+    ...init,
     signal: AbortSignal.timeout(LOADING_TIMEOUT_MILLISECONDS),
   });
   if (response.status === 401) {
@@ -56,16 +61,33 @@ async function read<Content>(path: string, schema: z.ZodMiniType<Content>) {
   return schema.parse(await response.json());
 }
 
+function describeStatuses(statuses: ZoneStatusList) {
+  return {
+    zones: statuses.zones,
+    areReportsSuspended: statuses.areReportsSuspended,
+    clockGapMilliseconds: Date.parse(statuses.calculatedAt) - Date.now(),
+  };
+}
+
+/** Demande un changement. La réponse contient déjà son effet sur les zones. */
+async function change(
+  path: string,
+  content: VisibilityChange | SuspensionChange,
+) {
+  const response = await request(path, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(content),
+  });
+  return describeStatuses(zoneStatusListSchema.parse(await response.json()));
+}
+
 async function readDashboard(): Promise<Dashboard> {
   const [page, statuses] = await Promise.all([
     read("/v1/admin/reports", detailedReportPageSchema),
     read("/v1/admin/zones/status", zoneStatusListSchema),
   ]);
-  return {
-    ...page,
-    zones: statuses.zones,
-    clockGapMilliseconds: Date.parse(statuses.calculatedAt) - Date.now(),
-  };
+  return { ...page, ...describeStatuses(statuses) };
 }
 
 /** Une session refusée retire aussitôt les données de l'écran. */
@@ -91,12 +113,16 @@ export function useDashboard() {
     });
   };
 
-  const load = () => {
+  const showNext = (readNext: () => Promise<Dashboard>) => {
     run(async () => ({
       status: "ready",
-      dashboard: await readDashboard(),
+      dashboard: await readNext(),
       activity: "idle",
     }));
+  };
+
+  const load = () => {
+    showNext(readDashboard);
   };
 
   // Le premier chargement seulement : les suivants viennent d'un geste.
@@ -118,24 +144,45 @@ export function useDashboard() {
     },
     showMore: ({ reports, nextBefore, ...rest }: Dashboard) => {
       showBusy();
-      run(async () => {
+      showNext(async () => {
         const path = `/v1/admin/reports?before=${nextBefore}`;
         const page = await read(path, detailedReportPageSchema);
         return {
-          status: "ready",
-          dashboard: {
-            ...rest,
-            reports: [...reports, ...page.reports],
-            nextBefore: page.nextBefore,
-          },
-          activity: "idle",
+          ...rest,
+          reports: [...reports, ...page.reports],
+          nextBefore: page.nextBefore,
         };
       });
+    },
+    changeVisibility: (
+      dashboard: Dashboard,
+      { id, isHidden }: Pick<DetailedReport, "id" | "isHidden">,
+    ) => {
+      showBusy();
+      showNext(async () => {
+        const path = `/v1/admin/reports/${id}/visibility`;
+        const statuses = await change(path, { isHidden });
+        return {
+          ...dashboard,
+          ...statuses,
+          reports: dashboard.reports.map((report) =>
+            report.id === id ? { ...report, isHidden } : report,
+          ),
+          changedReportId: id,
+        };
+      });
+    },
+    changeSuspension: (dashboard: Dashboard, areReportsSuspended: boolean) => {
+      showBusy();
+      showNext(async () => ({
+        ...dashboard,
+        ...(await change("/v1/admin/suspension", { areReportsSuspended })),
+      }));
     },
     signOut: () => {
       showBusy();
       run(async () => {
-        await request("/v1/auth/logout", "POST");
+        await request("/v1/auth/logout", { method: "POST" });
         return { status: "unauthorized" };
       });
     },

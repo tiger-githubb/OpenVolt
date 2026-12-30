@@ -1,4 +1,9 @@
-import type { DetailedReport, DetailedReportPage } from "@openvolt/core/admin";
+import {
+  type DetailedReport,
+  type DetailedReportPage,
+  suspensionChangeSchema,
+  visibilityChangeSchema,
+} from "@openvolt/core/admin";
 import { expect, type Page, test } from "@playwright/test";
 
 import { buildStatusList, minutesAgo } from "./simulated-api";
@@ -13,6 +18,7 @@ function buildReport(values: Partial<DetailedReport>): DetailedReport {
     observedAt: minutesAgo(6),
     receivedAt: minutesAgo(6),
     consideration: "counted",
+    isHidden: false,
     shortPhoneCode: "a1b2c3",
     ...values,
   };
@@ -45,7 +51,22 @@ async function simulateDashboard(
   initial: Access,
   firstPage = FIRST_PAGE,
 ) {
-  const server = { access: initial };
+  const server = { access: initial, isSuspended: false, actions: 0 };
+  let reports = firstPage.reports;
+  const applyAction = (path: string, content: unknown) => {
+    server.actions += 1;
+    if (path === "/v1/admin/suspension") {
+      const change = suspensionChangeSchema.parse(content);
+      server.isSuspended = change.areReportsSuspended;
+      return;
+    }
+    const { isHidden } = visibilityChangeSchema.parse(content);
+    reports = reports.map((report) =>
+      path === `/v1/admin/reports/${report.id}/visibility`
+        ? { ...report, isHidden }
+        : report,
+    );
+  };
   await page.route("**/v1/admin/**", (route) => {
     const { access } = server;
     if (access !== "open") {
@@ -55,22 +76,33 @@ async function simulateDashboard(
       });
     }
     const url = new URL(route.request().url());
-    if (url.pathname === "/v1/admin/zones/status") {
+    const isAction = route.request().method() === "PUT";
+    if (isAction) {
+      applyAction(url.pathname, route.request().postDataJSON());
+    }
+    if (isAction || url.pathname === "/v1/admin/zones/status") {
+      const isFirstHidden = reports[0]?.isHidden ?? false;
       return route.fulfill({
-        json: buildStatusList({
-          z044: {
-            state: "outage_likely",
-            shade: 1,
-            outage: { count: 4, lastObservedAt: minutesAgo(6) },
+        json: buildStatusList(
+          {
+            z044: {
+              state: isFirstHidden ? "outage_unconfirmed" : "outage_likely",
+              shade: 1,
+              outage: {
+                count: isFirstHidden ? 2 : 3,
+                lastObservedAt: minutesAgo(6),
+              },
+            },
           },
-        }),
+          { areReportsSuspended: server.isSuspended },
+        ),
       });
     }
     const older = [buildReport({ id: 2, zoneId: "z061" })];
     return route.fulfill({
       json: url.searchParams.has("before")
         ? { reports: older, nextBefore: null }
-        : firstPage,
+        : { ...firstPage, reports },
     });
   });
   await page.route("**/v1/auth/logout", (route) => {
@@ -108,7 +140,7 @@ test("un mainteneur voit les derniers signalements et l'état des zones", async 
     .getByRole("listitem");
   await expect(zone).toHaveCount(1);
   await expect(zone).toContainText("Coupure probable");
-  await expect(zone).toContainText(/4\sréponses/);
+  await expect(zone).toContainText(/3\sréponses/);
   await expect(page.getByText(/Aucune information\s: 106 zones/)).toBeVisible();
 });
 
@@ -156,6 +188,128 @@ for (const [reason, message] of [
     await expect(findSignIn(page)).toBeVisible();
   });
 }
+
+test("masquer un signalement montre aussitôt l'effet, puis se défait", async ({
+  page,
+}) => {
+  await simulateDashboard(page, "open");
+  await page.goto(DASHBOARD_PATH);
+  const row = findReports(page).getByRole("listitem").first();
+  const zone = page
+    .getByRole("list", { name: "État des zones" })
+    .getByRole("listitem");
+  const hide = row.getByRole("button", {
+    name: /^Masquer le signalement de Bè-Kpota/,
+  });
+  await hide.focus();
+  await page.keyboard.press("Enter");
+
+  await expect(row.getByText("Masqué", { exact: true })).toBeVisible();
+  await expect(row.getByText("Compté")).toBeHidden();
+  await expect(row.getByRole("status")).toContainText(
+    "dans une minute au plus",
+  );
+  await expect(zone).toContainText(/2\sréponses/);
+  const restore = row.getByRole("button", { name: /^Rétablir le signalement/ });
+  await expect(restore).toBeFocused();
+
+  await restore.click();
+  await expect(row.getByText("Compté")).toBeVisible();
+  await expect(row.getByRole("status")).toContainText("Signalement rétabli");
+  await expect(zone).toContainText(/3\sréponses/);
+});
+
+test("un signalement remplacé reste indiqué comme tel une fois masqué", async ({
+  page,
+}) => {
+  await simulateDashboard(page, "open");
+  await page.goto(DASHBOARD_PATH);
+  const row = findReports(page).getByRole("listitem").nth(2);
+  await row.getByRole("button", { name: /^Masquer/ }).click();
+
+  await expect(row.getByText("Masqué", { exact: true })).toBeVisible();
+  await expect(row.getByText("Remplacé")).toBeVisible();
+});
+
+test("suspendre demande une confirmation, que l'on peut annuler", async ({
+  page,
+}) => {
+  const server = await simulateDashboard(page, "open");
+  await page.goto(DASHBOARD_PATH);
+  const suspend = page.getByRole("button", {
+    name: "Suspendre tous les signalements",
+  });
+  const dialog = page.getByRole("alertdialog", {
+    name: /^Suspendre tous les signalements/,
+  });
+  await expect(
+    page.getByRole("heading", { name: "Les signalements sont ouverts" }),
+  ).toBeVisible();
+
+  await suspend.focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toContainText("La carte restera consultable");
+  await expect(dialog.getByRole("button", { name: "Annuler" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(suspend).toBeFocused();
+
+  await suspend.click();
+  await dialog.getByRole("button", { name: "Annuler" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(suspend).toBeFocused();
+  expect(server.actions).toBe(0);
+});
+
+test("suspendre puis reprendre change l'état affiché en haut", async ({
+  page,
+}) => {
+  const server = await simulateDashboard(page, "open");
+  await page.goto(DASHBOARD_PATH);
+  await page
+    .getByRole("button", { name: "Suspendre tous les signalements" })
+    .click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Suspendre", exact: true })
+    .click();
+
+  const suspended = page.getByRole("heading", {
+    name: "Les signalements sont suspendus",
+  });
+  await expect(suspended).toBeVisible();
+  const resume = page.getByRole("button", { name: "Reprendre" });
+  await expect(resume).toBeFocused();
+  expect(server.isSuspended).toBe(true);
+  await page.reload();
+  await expect(suspended).toBeVisible();
+
+  await resume.click();
+  await expect(
+    page.getByRole("heading", { name: "Les signalements sont ouverts" }),
+  ).toBeVisible();
+  expect(server.isSuspended).toBe(false);
+});
+
+test("une suspension qui échoue ne s'affiche pas comme faite", async ({
+  page,
+}) => {
+  const server = await simulateDashboard(page, "open");
+  await page.goto(DASHBOARD_PATH);
+  await page
+    .getByRole("button", { name: "Suspendre tous les signalements" })
+    .click();
+  server.access = "broken";
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Suspendre", exact: true })
+    .click();
+
+  await expect(page.getByRole("alert")).toContainText("n’a pas abouti");
+  await expect(
+    page.getByRole("heading", { name: "Les signalements sont ouverts" }),
+  ).toBeVisible();
+});
 
 test("se déconnecter retire les données de l'écran", async ({ page }) => {
   await simulateDashboard(page, "open");

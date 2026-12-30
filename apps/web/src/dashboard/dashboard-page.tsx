@@ -12,6 +12,7 @@ import { AccessPanel } from "./access-panel";
 import { type DashboardState, useDashboard } from "./dashboard-data";
 import { dashboardTexts } from "./dashboard-texts";
 import { ReportList } from "./report-list";
+import { SuspensionCard } from "./suspension-card";
 import { ZoneStateList } from "./zone-state-list";
 
 /** Le HTML de cette page est public : rien n'y figure avant la connexion. */
@@ -33,7 +34,7 @@ type DashboardProps = Omit<ReturnType<typeof useDashboard>, "state"> & {
   state: Extract<DashboardState, { status: "ready" }>;
 };
 
-function Dashboard({ state, refresh, showMore, signOut }: DashboardProps) {
+function Dashboard({ state, refresh, signOut, ...actions }: DashboardProps) {
   const { dashboard, activity } = state;
   const isBusy = activity === "busy";
   // L'horloge part avec les données : plus tôt, elle serait en retard sur elles.
@@ -66,6 +67,13 @@ function Dashboard({ state, refresh, showMore, signOut }: DashboardProps) {
             </Button>
           </div>
         </header>
+        <SuspensionCard
+          areReportsSuspended={dashboard.areReportsSuspended}
+          isBusy={isBusy}
+          onChange={(areReportsSuspended) => {
+            actions.changeSuspension(dashboard, areReportsSuspended);
+          }}
+        />
         {/* Sur téléphone, les zones sont loin sous les signalements. */}
         <a
           href="#etat-des-zones"
@@ -74,7 +82,8 @@ function Dashboard({ state, refresh, showMore, signOut }: DashboardProps) {
           {dashboardTexts.zones.jump}
         </a>
         {activity === "failed" ? (
-          <Alert>
+          // Reste visible : l'action peut venir du bas de la liste.
+          <Alert className="sticky top-4 z-10">
             <CircleAlert aria-hidden />
             <AlertTitle>{dashboardTexts.stale.title}</AlertTitle>
             <AlertDescription>{dashboardTexts.stale.advice}</AlertDescription>
@@ -85,11 +94,15 @@ function Dashboard({ state, refresh, showMore, signOut }: DashboardProps) {
             reports={dashboard.reports}
             now={now}
             isBusy={isBusy}
+            changedReportId={dashboard.changedReportId}
+            onChangeVisibility={(change) => {
+              actions.changeVisibility(dashboard, change);
+            }}
             onShowMore={
               dashboard.nextBefore === null
                 ? undefined
                 : () => {
-                    showMore(dashboard);
+                    actions.showMore(dashboard);
                   }
             }
           />

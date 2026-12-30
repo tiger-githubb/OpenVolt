@@ -42,6 +42,8 @@ describe("GET /v1/openapi.json", () => {
       "/v1/auth/github/callback",
       "/v1/auth/logout",
       "/v1/admin/reports",
+      "/v1/admin/reports/{id}/visibility",
+      "/v1/admin/suspension",
       "/v1/admin/zones/status",
     ]);
     expect(document.components.schemas.ZoneStatusList?.required).toEqual(

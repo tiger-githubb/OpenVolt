@@ -16,12 +16,15 @@ type ReportListProps = {
   reports: DetailedReport[];
   now: number;
   isBusy: boolean;
+  /** Le signalement qu'on vient de masquer ou de rétablir. */
+  changedReportId: number | undefined;
+  onChangeVisibility: (change: Pick<DetailedReport, "id" | "isHidden">) => void;
   /** Absent quand tout est affiché. */
   onShowMore: (() => void) | undefined;
 };
 
 export function ReportList(props: ReportListProps) {
-  const { reports, now, isBusy, onShowMore } = props;
+  const { reports, now, isBusy, changedReportId, onShowMore } = props;
 
   return (
     <Card>
@@ -40,7 +43,16 @@ export function ReportList(props: ReportListProps) {
             className="flex flex-col divide-y"
           >
             {reports.map((report) => (
-              <ReportRow key={report.id} report={report} now={now} />
+              <ReportRow
+                key={report.id}
+                report={report}
+                now={now}
+                isBusy={isBusy}
+                isChanged={report.id === changedReportId}
+                onChangeVisibility={(isHidden) => {
+                  props.onChangeVisibility({ id: report.id, isHidden });
+                }}
+              />
             ))}
           </ol>
         )}
@@ -59,9 +71,21 @@ export function ReportList(props: ReportListProps) {
   );
 }
 
-function ReportRow({ report, now }: { report: DetailedReport; now: number }) {
+type ReportRowProps = {
+  report: DetailedReport;
+  now: number;
+  isBusy: boolean;
+  isChanged: boolean;
+  onChangeVisibility: (isHidden: boolean) => void;
+};
+
+function ReportRow(props: ReportRowProps) {
+  const { report, now, isBusy, isChanged, onChangeVisibility } = props;
   const { name, prefecture } = findZoneName(report.zoneId);
-  const { shortPhoneCode, consideration } = report;
+  const { shortPhoneCode, consideration, isHidden } = report;
+  const texts = dashboardTexts.reports;
+  const times = describeReportTimes(report, now);
+  const action = isHidden ? texts.restore : texts.hide;
 
   return (
     <li className="flex flex-col gap-1 py-3">
@@ -72,19 +96,57 @@ function ReportRow({ report, now }: { report: DetailedReport; now: number }) {
             {prefecture}
           </span>
         </p>
-        <Badge variant={consideration === "counted" ? "secondary" : "outline"}>
-          {dashboardTexts.reports.considerations[consideration]}
-        </Badge>
+        <ReportBadge consideration={consideration} isHidden={isHidden} />
       </div>
-      <p>{dashboardTexts.reports.answers[report.answer]}</p>
-      <p className="text-sm text-muted-foreground">
-        {describeReportTimes(report, now)}
-      </p>
-      <p className="text-sm text-muted-foreground">
-        {shortPhoneCode === null
-          ? dashboardTexts.reports.erasedPhone
-          : dashboardTexts.reports.phone(shortPhoneCode)}
+      <div className="flex items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <p>{texts.answers[report.answer]}</p>
+          <p className="text-sm text-muted-foreground">{times}</p>
+          <p className="text-sm text-muted-foreground">
+            {shortPhoneCode === null
+              ? texts.erasedPhone
+              : texts.phone(shortPhoneCode)}
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          aria-label={texts.describeAction(action, name, times)}
+          aria-disabled={isBusy}
+          onClick={() => {
+            if (!isBusy) {
+              onChangeVisibility(!isHidden);
+            }
+          }}
+        >
+          {action}
+        </Button>
+      </div>
+      {/* Toujours présent : un lecteur d'écran annonce ce qui y apparaît. */}
+      <p role="status" className="text-sm">
+        {isChanged ? texts.changed[isHidden ? "hidden" : "restored"] : null}
       </p>
     </li>
+  );
+}
+
+/**
+ * Masqué, un signalement ne compte plus. Sa prise en compte reste indiquée
+ * quand elle l'empêcherait de compter une fois rétabli.
+ */
+function ReportBadge({
+  consideration,
+  isHidden,
+}: Pick<DetailedReport, "consideration" | "isHidden">) {
+  const { considerations, hidden } = dashboardTexts.reports;
+  const isCounted = consideration === "counted";
+  return (
+    <span className="flex flex-wrap justify-end gap-1">
+      {isHidden ? <Badge variant="default">{hidden}</Badge> : null}
+      {isHidden && isCounted ? null : (
+        <Badge variant={isCounted ? "secondary" : "outline"}>
+          {considerations[consideration]}
+        </Badge>
+      )}
+    </span>
   );
 }

@@ -35,6 +35,27 @@ export const dashboardTexts = {
     advice: "Ces données peuvent être anciennes. Réessayez.",
   },
   retry: "Réessayer",
+  suspension: {
+    open: {
+      title: "Les signalements sont ouverts",
+      explanation:
+        "Les habitants peuvent répondre dans les zones ouvertes. Après une reprise, leur carte suit dans une minute au plus.",
+      action: "Suspendre tous les signalements",
+    },
+    suspended: {
+      title: "Les signalements sont suspendus",
+      explanation:
+        "Toute nouvelle réponse est refusée. La carte reste consultable et l’explique aux habitants, avec une minute de retard au plus. Une page déjà ouverte le montre à sa prochaine mise à jour.",
+      action: "Reprendre les signalements",
+    },
+    confirmation: {
+      title: "Suspendre tous les signalements\u00a0?",
+      explanation:
+        "Plus personne ne pourra répondre, dans aucune zone, jusqu’à la reprise. La carte restera consultable, mais après 2\u00a0heures, plus aucune zone n’aura d’information récente.",
+      confirm: "Suspendre",
+      cancel: "Annuler",
+    },
+  },
   reports: {
     title: "Derniers signalements",
     none: "Aucun signalement pour le moment.",
@@ -49,7 +70,20 @@ export const dashboardTexts = {
       replaced: "Remplacé",
     } satisfies Record<DetailedReport["consideration"], string>,
     explanation:
-      "Tardif\u00a0: reçu trop tard pour changer la carte. Remplacé\u00a0: corrigé par la même personne.",
+      "Tardif\u00a0: reçu trop tard pour changer la carte. Remplacé\u00a0: corrigé par la même personne. Masqué\u00a0: retiré de la carte par un mainteneur.",
+    hidden: "Masqué",
+    hide: "Masquer",
+    restore: "Rétablir",
+    /** Le début reprend le texte visible du bouton. */
+    describeAction: (action: string, zoneName: string, times: string) =>
+      `${action} le signalement de ${zoneName}. ${times}`,
+    /** Le cache public dure une minute. */
+    changed: {
+      hidden:
+        "Signalement masqué. La carte des habitants suivra dans une minute au plus. Une page déjà ouverte attend sa prochaine mise à jour.",
+      restored:
+        "Signalement rétabli. La carte des habitants suivra dans une minute au plus. Une page déjà ouverte attend sa prochaine mise à jour.",
+    },
     phone: (shortCode: string) => `Téléphone ${shortCode}…`,
     erasedPhone: "Code du téléphone effacé",
   },

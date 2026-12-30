@@ -16,6 +16,8 @@ const detailedReportSchema = z.object({
   observedAt: z.iso.datetime(),
   receivedAt: z.iso.datetime(),
   consideration: z.enum(REPORT_CONSIDERATIONS),
+  /** Masqué par un mainteneur : il ne compte plus, quelle que soit sa prise en compte. */
+  isHidden: z.boolean(),
   /** Le début du code du téléphone, ou `null` s'il a été effacé. */
   shortPhoneCode: z.nullable(z.string().check(z.maxLength(6))),
 });
@@ -30,6 +32,20 @@ export const detailedReportPageSchema = z.object({
 });
 
 export type DetailedReportPage = z.infer<typeof detailedReportPageSchema>;
+
+/**
+ * Ces actions envoient l'état voulu, pas une bascule : deux mainteneurs qui
+ * agissent en même temps obtiennent ce qu'ils ont demandé.
+ */
+export const visibilityChangeSchema = z.object({ isHidden: z.boolean() });
+
+export type VisibilityChange = z.infer<typeof visibilityChangeSchema>;
+
+export const suspensionChangeSchema = z.object({
+  areReportsSuspended: z.boolean(),
+});
+
+export type SuspensionChange = z.infer<typeof suspensionChangeSchema>;
 
 /** Les raisons de refuser l'accès au tableau de bord. */
 export const ADMIN_REFUSALS = ["unauthorized", "forbidden"] as const;

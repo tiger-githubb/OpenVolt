@@ -25,6 +25,7 @@ export async function listDetailedReports(
       observedAt: reports.observedAt,
       receivedAt: reports.receivedAt,
       consideration: reports.consideration,
+      hiddenAt: reports.hiddenAt,
       // Raccourci par la base : le code entier n'arrive jamais jusqu'ici.
       shortPhoneCode: sql<
         string | null
@@ -39,10 +40,11 @@ export async function listDetailedReports(
   const page = rows.slice(0, REPORTS_PER_PAGE);
   const hasMore = rows.length > page.length;
   return {
-    reports: page.map(({ observedAt, receivedAt, ...report }) => ({
+    reports: page.map(({ observedAt, receivedAt, hiddenAt, ...report }) => ({
       ...report,
       observedAt: observedAt.toISOString(),
       receivedAt: receivedAt.toISOString(),
+      isHidden: hiddenAt !== null,
     })),
     nextBefore: hasMore ? (page.at(-1)?.id ?? null) : null,
   };

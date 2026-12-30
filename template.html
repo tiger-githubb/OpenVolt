@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ezo carte des coupures</title>
+<meta name="claude:search" content="Maquette interactive d'Ezo, une carte des coupures d'électricité à Lomé et dans ses environs. On choisit sa zone, on lit son état et on indique si le courant est disponible. La couleur devient plus forte avec le nombre de réponses. Carte plein écran avec mer, lagune et quartiers colorés, données fictives. Outage map, carte communautaire.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0c0c0e);--ink:light-dark(#18181b,#fafafa);--soft:light-dark(#63636b,#a1a1aa);--mute:light-dark(#f4f4f5,#1f1f23);--line:light-dark(#e4e4e7,#303036);--pri:light-dark(#18181b,#fafafa);--prit:light-dark(#fafafa,#18181b);
+--sea:light-dark(#c3d8df,#1a2c35);--seat:light-dark(#56757f,#7d9aa5);--land:light-dark(#dcdfdd,#1c1e20);--zone:light-dark(#f5f5f2,#3a3d41);--edge:light-dark(#bcc1bf,#1c1e20);--lock:light-dark(#cfd3d1,#2a2d30);--halo:light-dark(#ffffffd9,#0c0c0eb3);
+--a1:light-dark(#d3e9fb,#41637d);--a2:light-dark(#a9d3f5,#3d78a3);--k1:light-dark(#74b9ee,#3b8fcc);--k2:light-dark(#4a9fe0,#4aa3e6);
+--m1:light-dark(#fff0b8,#85733a);--m2:light-dark(#ffd860,#c79f2c);--o1:light-dark(#ffac66,#e58a3f);--o2:light-dark(#fb8238,#f27a35);--o3:light-dark(#ee5a22,#f0602c);--me:light-dark(#18181b,#fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--land);color:var(--ink);font:15px/1.45 Geist,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer}h1,h2,p{margin:0}svg{display:block}
+:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#map:active{cursor:grabbing}
+#map path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.z,.r{stroke:var(--edge);stroke-width:1;fill:var(--zone);cursor:pointer;transition:fill .4s}.r{fill:var(--lock)}.z.v{stroke-dasharray:4 3}
+.a1{fill:var(--a1)}.a2{fill:var(--a2)}.k1{fill:var(--k1)}.k2{fill:var(--k2)}.m1{fill:var(--m1)}.m2{fill:var(--m2)}.o1{fill:var(--o1)}.o2{fill:var(--o2)}.o3{fill:var(--o3)}
+@media(hover:hover){.z:hover{stroke:var(--ink);stroke-width:1.75}}
+#base{fill:var(--zone)}#sea,#water{fill:var(--sea);pointer-events:none}#sel{fill:none;stroke:var(--ink);stroke-width:3;pointer-events:none}#mine{fill:none;stroke:#2563eb;stroke-width:3;pointer-events:none}
+#txt text{text-anchor:middle;pointer-events:none;fill:var(--ink);font-size:12px;font-weight:500;paint-order:stroke;stroke:var(--halo);stroke-width:3px;stroke-linejoin:round}
+#txt .c{font-size:12.5px}#txt .col{stroke:none;fill:#18181b}#txt .r1{font-size:13px;fill:var(--soft);stroke:none}#txt .sea{font-size:13.5px;fill:var(--seat);stroke:none}
+.pin{cursor:pointer}.pin circle{fill:#18181b;stroke:#fff;stroke-width:2}.pin text{fill:#fff;font-size:12.5px;font-weight:600;text-anchor:middle;pointer-events:none}.pin.home circle{fill:#2563eb}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card,#panel,#top,#res,#ctl{background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px #0000000d,0 10px 30px #0000001f}
+#top{position:fixed;z-index:3;left:16px;top:16px;width:376px;display:flex;align-items:center;height:54px;padding:0 5px 0 14px}
+#brand{border:0;background:none;padding:6px 12px 6px 0;font-weight:700;font-size:20px;letter-spacing:-.04em;display:flex;align-items:center;gap:6px;border-radius:8px}#brand svg{color:#f97316}
+#q{flex:1;height:42px;border:0;border-left:1px solid var(--line);background:none;padding:0 12px;font-size:16px;outline:0}#q::placeholder{color:var(--soft);opacity:1}#q::-webkit-search-cancel-button{display:none}#top:focus-within{border-color:#3b82f6}
+.ib{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;display:grid;place-items:center}.ib:hover{background:var(--mute)}
+#panel{position:fixed;z-index:2;left:16px;top:80px;width:376px;max-height:calc(100% - 96px);overflow:auto;overscroll-behavior:contain}
+.p{padding:18px}.p+.p,.p+.ls,.ls+.p{border-top:1px solid var(--line)}
+h1{font-size:22px;line-height:1.2;letter-spacing:-.025em;font-weight:600}h2{font-size:15px;font-weight:600;line-height:1.3}.sub{color:var(--soft);margin-top:4px}
+.hh{display:flex;gap:6px;align-items:flex-start}.hh>div{flex:1}.hh .ib{margin:-8px -8px 0 0}
+.bd{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:5px 10px;font-weight:600;font-size:14.5px;color:#18181b;margin-top:12px}.bd.none,.bd.lock{background:var(--mute);color:var(--ink)}
+.bd.a1,.bd.a2,.dt.a1,.dt.a2{color:var(--ink)}.bd.a1,.dt.a1{background:var(--a1)}.bd.a2,.dt.a2{background:var(--a2)}.k1{background:var(--k1)}.k2{background:var(--k2)}.bd.m1,.dt.m1{background:var(--m1);color:var(--ink)}.m2{background:var(--m2)}.o1{background:var(--o1)}.o2{background:var(--o2)}.o3{background:var(--o3)}
+.dt{flex:none;width:14px;height:14px;border-radius:5px;box-shadow:inset 0 0 0 1px #00000026}.dt.none{background:var(--zone)}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.bt{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:15px;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;width:100%}.bt:hover{background:var(--mute)}.bt.pr{background:var(--pri);color:var(--prit);border-color:var(--pri)}.bt.pr:hover{opacity:.9}.bt[aria-pressed=true]{border-color:#2563eb;box-shadow:inset 0 0 0 1px #2563eb}
+.nt{color:var(--soft);font-size:13.5px;margin-top:12px}.ls{padding:8px}.ls h2{padding:8px 10px 6px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 10px;border:0;border-radius:9px;background:none;text-align:left}.row:hover{background:var(--mute)}.row b{display:block;font-weight:500;line-height:1.3}.row div span,.row time{color:var(--soft);font-size:13.5px}.row time{margin-left:auto;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:2px 18px;color:var(--soft);font-size:13.5px}.lk{border:0;background:none;padding:0;min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.my{display:flex;align-items:center;gap:8px;color:#2563eb;font-weight:500;font-size:14px;margin-bottom:4px}:root[data-theme=dark] .my{color:#7eaaff}
+.ok{display:flex;gap:10px;align-items:flex-start}.ok svg{margin-top:1px;color:#16a34a}
+#res{position:fixed;z-index:4;left:16px;top:76px;width:376px;padding:6px}#res:empty{display:none}#res p{padding:14px;color:var(--soft)}
+#ctl{position:fixed;z-index:1;right:16px;bottom:46px;display:grid;padding:2px}
+#src{position:fixed;z-index:1;right:16px;bottom:14px;font-size:13px;background:var(--halo);border-radius:6px;padding:1px 7px}#src a{color:inherit}
+#toast{position:fixed;z-index:6;left:50%;top:84px;transform:translate(-50%,-16px);opacity:0;pointer-events:none;background:#18181b;color:#fff;border:1px solid #3f3f46;border-radius:10px;padding:10px 15px;font-weight:500;transition:.25s;max-width:calc(100% - 32px);text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:1px solid var(--line);border-radius:16px;padding:24px;max-width:460px;width:calc(100% - 32px);max-height:calc(100% - 40px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog h1+p{margin-top:8px}dialog p{margin-top:16px;color:var(--soft)}dialog a{color:var(--ink)}
+.sc{margin-top:18px}.sc>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin:7px 0 4px}.sc i{height:26px;border-radius:5px;box-shadow:inset 0 0 0 1px #0000001a}.sc span{display:flex;justify-content:space-between;color:var(--soft);font-size:13.5px}.sc .a1{background:var(--a1)}.sc .a2{background:var(--a2)}.sc .m1{background:var(--m1)}dialog .bt{margin-top:20px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .my{color:#7eaaff}}
+@media(max-width:760px){#top,#res{left:12px;width:calc(100% - 24px)}#top{top:max(12px,env(safe-area-inset-top))}#res{top:calc(max(12px,env(safe-area-inset-top)) + 60px)}
+#panel{left:0;top:auto;bottom:0;width:100%;max-height:56%;border-radius:18px 18px 0 0;border-width:1px 0 0;box-shadow:0 -6px 28px #0000002e;padding-bottom:env(safe-area-inset-bottom)}#panel.home{max-height:44%}.p{padding:16px}
+#ctl{right:12px;top:78px;bottom:auto}#ctl .zz{display:none}#src{right:12px;bottom:calc(var(--sh,300px) + 6px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<svg id="map" role="img" aria-label="Carte des coupures à Lomé et dans ses environs"><g id="w"></g><g id="txt"></g><g id="pins"></g></svg>
+<header id="top"><button id="brand" aria-label="Ezo, revenir à l’accueil"><svg width="19" height="24" viewBox="0 0 19 24" fill="currentColor"><path d="M11.6.6 1 13.6c-.5.6 0 1.4.7 1.4h5.6l-1.6 8c-.2.9.9 1.4 1.5.7L18 10.700c.5-.6 0-1.500-.7-1.500h-5.400l1.300-7.900c.1-.900-1-1.400-1.600-.7Z"/></svg>Ezo</button>
+<input id="q" type="search" placeholder="Chercher un quartier" aria-label="Chercher un quartier" autocomplete="off"><button class="ib" id="loc" aria-label="Me localiser"></button></header>
+<div id="res"></div><main id="panel" aria-live="polite"></main>
+<nav id="ctl" aria-label="Zoom"><button class="ib zz" id="zi" aria-label="Zoomer"></button><button class="ib zz" id="zo" aria-label="Dézoomer"></button><button class="ib" id="all"></button></nav>
+<div id="src">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, HDX</div><div id="toast" role="status"></div>
+<dialog id="how"><h1>Comment lire la carte</h1><p>Les habitants indiquent s’ils ont du courant. Plus ils sont nombreux à répondre, plus la couleur est forte.</p><div class="sc"><h2>Pas de courant</h2><div><i class="m1"></i><i class="m2"></i><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><span><b style="font-weight:400">1 réponse, à confirmer</b><b style="font-weight:400">10 et plus</b></span></div><div class="sc"><h2>Électricité disponible</h2><div><i class="a1"></i><i class="a2"></i><i class="k1"></i><i class="k2"></i></div><span><b style="font-weight:400">1 réponse, à confirmer</b><b style="font-weight:400">6 et plus</b></span></div><p>Une zone sans couleur n’a pas de réponse récente. Cela ne veut pas dire que tout va bien.</p><p>Sans compte. Votre position et votre zone enregistrée restent sur votre appareil. Ezo est un projet indépendant, pas un service officiel. <a href="https://github.com/tiger-githubb/OpenVolt">Participer au développement</a></p><button class="bt pr" id="ok">Voir la carte</button></dialog>
+<script>
+{
+const D=/*DATA*/null,$=i=>document.getElementById(i),Z=D.z,NS='http://www.w3.org/2000/svg';
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),flat=s=>slug(s).replace(/-/g,'');
+for(const z of [...Z,...D.r])z.g=slug(z.n);
+const by=Object.fromEntries([...Z,...D.r].map(z=>[z.i,z])),nm=n=>Z.find(z=>z.n===n).i;
+const I={on:'<path d="M9 18h6M10 21.500h4M15.500 14c.2-1 .7-1.700 1.500-2.500a6 6 0 1 0-10 0c.8.8 1.300 1.500 1.500 2.500Z" fill="currentColor" fill-opacity=".25"/><path d="M12 .500V1M2.500 4l.8.600M21.500 4l-.8.600"/>',off:'<path d="M9 18h6M10 21.500h4M15.500 14c.2-1 .7-1.700 1.500-2.500a6 6 0 1 0-10 0c.8.8 1.300 1.500 1.500 2.500Z"/>',home:'<path d="M3 10.500 12 3l9 7.500V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM9 21v-8h6v8"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',loc:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>',check:'<circle cx="12" cy="12" r="9.500"/><path d="m8 12.500 2.700 2.700L16 9.500"/>',out:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',back:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>'};
+const ic=(n,s=20)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const L={off:'Coupure probable',maybe:'Coupure à confirmer',ok:'Électricité disponible',soft:'Électricité à confirmer',none:'Aucune information',lock:'Pas encore ouvert'};
+$('loc').innerHTML=ic('loc');$('zi').innerHTML=ic('plus');$('zo').innerHTML=ic('minus');
+let home=null;try{home=Z.find(z=>z.g===localStorage.getItem('ezo.zone'))?.i||null}catch{}
+let skip=0;const setHome=i=>{home=i;try{i?localStorage.setItem('ezo.zone',by[i].g):localStorage.removeItem('ezo.zone')}catch{}paint()};
+// données fictives : pas de courant, disponible, minutes depuis la dernière réponse
+const now=()=>Date.now()/6e4,S={},mine={},asked={},edit={};
+for(const [n,c,d,a,b] of [['Bè-Kpota',11,0,3],['Akodésséwa',6,1,5,22],['Adakpamé',4,3,9,4],['Agoè-Assiyéyé',8,0,2],['Cacaveli',3,0,7],['Agbalépédogan',3,0,16],['Tokoin-Forever',1,0,3],['Bè-Klikamé',2,0,14],['Avépozo',2,0,11],['Hédzranawoé',0,7,0,12],['Totsi',0,4,0,7],['Nyékonakpoé',0,3,0,18],['Kodjoviakopé',0,1,0,8],['Tokoin-Wuiti',0,2,0,21],['Tsévié',0,3,0,25]])S[nm(n)]={c,d,lc:now()-(a||999),ld:now()-(b||999)};
+let sel=null,v=null,raf,far=false,tt;
+const ev=i=>{if(by[i].k==='r')return{s:'lock'};const q=S[i];if(!q)return{s:'none',m:'Personne n’a encore répondu ici.'};const{c,d}=q,lc=now()-q.lc,ld=now()-q.ld,rc=lc<30,rd=ld<30;
+ if(!c)return d<3?{s:'soft',a:ld}:{s:'ok',a:ld};if(c<3)return d>2&&!rc?{s:'ok',a:ld}:{s:'maybe',a:lc};if(!d)return{s:'off',a:lc};
+ if(d<3)return{s:'off',a:Math.min(lc,ld),m:ld<=lc?'Retour du courant à confirmer.':''};if(rc&&rd)return{s:'off',a:Math.min(lc,ld),m:'Une partie du quartier a du courant.'};return lc<=ld?{s:'off',a:lc}:{s:'ok',a:ld}};
+const lv=i=>{const e=ev(i),q=S[i];return e.s==='off'?(q.c<5?'o1':q.c<10?'o2':'o3'):e.s==='maybe'?'m'+q.c:e.s==='ok'?(q.d<6?'k1':'k2'):e.s==='soft'?'a'+q.d:e.s};
+const ago=a=>a==null?'':a<1?'à l’instant':`il y a ${Math.floor(a)} min`,where=z=>z.k==='r'?'Région du Togo':z.k==='q'?'Lomé':z.s==='Golfe'?'Préfecture du Golfe':'Préfecture '+(z.s==='Zio'?'du Zio':'d’'+z.s);
+$('w').innerHTML=D.r.map(z=>`<path class="r" data-i="${z.i}" d="${z.d}"/>`).join('')+`<path id="base" d="${D.base}"/>`+[...Z].sort((a,b)=>a.k<b.k?-1:1).map(z=>`<path data-i="${z.i}" d="${z.d}"/>`).join('')+`<path id="water" d="${D.water}"/><path id="sea" d="${D.sea}"/><path id="mine"/><path id="sel"/>`;
+const pt=(n,lon,lat,k,a=0,b=9)=>({n,k,min:a,max:b,c:[(lon-1.05)*.99415*3125,(6.35-lat)*3125],b:[0,0,1e6,1]});
+const P=[...Z.map(z=>({...z,p:z.k==='q'?2:3})),...D.r.map(z=>({...z,p:4,max:z.n==='Maritime'?0:.22})),pt('Golfe de Guinée',1.245,6.085,'sea',.3),pt('Golfe de Guinée',1.3,5.800,'sea',0,.3),pt('Ghana',1.115,6.175,'r1',.3),pt('Ghana',.15,7.4,'r1',0,.2),pt('Bénin',2.05,7.8,'r1',0,.2)];
+$('txt').innerHTML=P.map(z=>`<text class="${z.k==='r'?'r1':z.k}">${z.n}</text>`).join('');[...$('txt').children].forEach((t,i)=>P[i].t=t);
+const measure=()=>P.forEach(z=>{z.t.style.display='';z.w=z.t.getComputedTextLength()});
+const phone=()=>innerWidth<=760,pad=()=>phone()?[14,86,14,$('panel').offsetHeight+16]:[416,24,84,24];
+const HOME=[185,455,815,770],TOGO=[-3800,-15200,3800,1200];
+function fit(b,ms=420){const[l,t,r,bt]=pad(),w=innerWidth-l-r,h=innerHeight-t-bt,k=Math.min(w/(b[2]-b[0]),h/(b[3]-b[1]));go({k,x:l+w/2-k*(b[0]+b[2])/2,y:b===HOME&&phone()?t+h-64-k*b[3]:t+h/2-k*(b[1]+b[3])/2},ms)}
+const zb=z=>{const[a,b,c,d]=z.b,m=Math.max((c-a)*.45,(d-b)*.45,22);return[a-m,b-m,c+m,d+m]};
+function go(to,ms){cancelAnimationFrame(raf);if(!ms||!v||matchMedia('(prefers-reduced-motion:reduce)').matches){v=to;return draw()}
+ const f=v,W=innerWidth/2,H=innerHeight/2,t0=performance.now(),A=[(W-f.x)/f.k,(H-f.y)/f.k],B=[(W-to.x)/to.k,(H-to.y)/to.k];
+ const st=t=>{const p=Math.min(1,Math.max(0,(t-t0)/ms)),e=1-(1-p)**3,k=f.k*(to.k/f.k)**e,u=Math.abs(to.k-f.k)<1e-6?e:(1/k-1/f.k)/(1/to.k-1/f.k),x=A[0]+(B[0]-A[0])*u,y=A[1]+(B[1]-A[1])*u;v={k,x:W-k*x,y:H-k*y};draw();if(p<1)raf=requestAnimationFrame(st);else{v=to;draw()}};raf=requestAnimationFrame(st)}
+function draw(){const{k,x,y}=v;$('w').setAttribute('transform',`translate(${x} ${y})scale(${k})`);const U=[];
+ for(const g of $('pins').children){const c=by[g.dataset.i].c,s=k<.3?0:k<.9?.8:1;g.style.display=s?'':'none';g.setAttribute('transform',`translate(${c[0]*k+x} ${c[1]*k+y})scale(${s||1})`);if(s)U.push([c[0]*k+x-13,c[1]*k+y-13,c[0]*k+x+13,c[1]*k+y+13])}
+ for(const z of [...P].sort((a,b)=>(b.i===sel&&!!sel)-(a.i===sel&&!!sel)||b.p-a.p||(b.b[2]-b.b[0])-(a.b[2]-a.b[0]))){const pin=pins.has(z.i),px=z.c[0]*k+x,py=z.c[1]*k+y+(pin?28:4),r=[px-z.w/2-4,py-13,px+z.w/2+4,py+5],on=k>=(z.min||0)&&k<=(z.max||99)&&((z.b[2]-z.b[0])*k>z.w*.95||z.i&&z.i===sel)&&!(z.k==='c'&&k<.3)&&!U.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]);z.t.style.display=on?'':'none';if(on){U.push(r);z.t.setAttribute('x',px);z.t.setAttribute('y',py)}}
+ const f=k<.3;if(f!==far||!$('all').innerHTML){far=f;$('all').innerHTML=ic(f?'back':'out');$('all').setAttribute('aria-label',f?'Revenir à Lomé':'Voir tout le Togo');$('all').title=f?'Revenir à Lomé':'Voir tout le Togo'}}
+const pins=new Set();
+function paint(){pins.clear();$('w').querySelectorAll('path[data-i]:not(.r)').forEach(p=>{const i=p.dataset.i,s=ev(i).s;p.setAttribute('class','z '+(by[i].v?'v ':'')+lv(i));if(s==='off'||i===home)pins.add(i)});
+ $('pins').innerHTML=[...pins].map(i=>i===home?`<g class="pin home" data-i="${i}"><circle r="14"/><g transform="translate(-8 -8.500) scale(.667)" class="i" style="color:#fff" pointer-events="none">${I.home}</g></g>`:`<g class="pin" data-i="${i}"><circle r="12.500"/><text y="4.500">${S[i].c}</text></g>`).join('');
+ P.forEach(z=>z.t.classList.toggle('col',!!z.i&&ev(z.i).s==='off'));$('sel').setAttribute('d',sel?by[sel].d:'');$('mine').setAttribute('d',home&&home!==sel?by[home].d:'');side();if(v)draw()}
+const row=(z,sub)=>{const e=ev(z.i);return`<button class="row" data-go="${z.i}"><i class="dt ${lv(z.i)}"></i><div><b>${z.n}</b><span>${sub||L[e.s]}</span></div>${e.a!=null?`<time>${ago(e.a)}</time>`:''}</button>`};
+const badge=i=>`<span class="bd ${lv(i)}">${L[ev(i).s]}</span>`;
+const meta=i=>{const e=ev(i),q=S[i],n=q&&(e.s==='off'?q.c:e.s==='ok'?q.d:0);return[n>2?`${n} réponses, la dernière ${ago(e.a)}.`:e.a!=null?`Dernière réponse ${ago(e.a)}.`:'',e.m].filter(Boolean).join(' ')};
+function reply(i){const me=mine[i];if(me&&!edit[i])return`<div class="ok">${ic('check')}<p><b style="font-weight:500">Réponse enregistrée : ${me==='c'?'pas de courant':'électricité disponible'}.</b>${S[i][me]<3?'<br><span style="color:var(--soft)">Invitez des voisins à répondre pour confirmer.</span>':''}</p></div><div class="act"><button class="bt" data-share="${i}">${ic('share',18)}Partager</button><button class="bt" data-edit="${i}">Modifier</button></div>`;
+ return`<h2>Avez-vous du courant en ce moment ?</h2><div class="act"><button class="bt pr" data-say="c" data-z="${i}">${ic('off')}Pas de courant</button><button class="bt" data-say="d" data-z="${i}">${ic('on')}Oui, disponible</button></div>`}
+function side(){const p=$('panel');p.className=sel?'':'home';if(!sel){const A=s=>Z.filter(z=>ev(z.i).s===s).sort((a,b)=>ev(a.i).a-ev(b.i).a),l=[...A('off'),...A('maybe')].filter(z=>z.i!==home);
+  p.innerHTML=(home?`<div class="p"><div class="my">${ic('home',17)}Ma zone</div><div class="hh"><div><h1>${by[home].n}</h1>${badge(home)}<p class="sub" style="margin-top:8px">${meta(home)}</p></div><button class="lk" data-go="${home}">Voir</button></div></div><div class="p">${reply(home)}</div>`:skip?'':`<div class="p"><h1>Quel est votre quartier ?</h1><p class="sub">Ezo s’ouvrira dessus à chaque visite.</p><div class="act"><button class="bt pr" data-find>Le chercher</button><button class="bt" data-locate>${ic('loc',18)}Me localiser</button></div><p class="nt">Vous pouvez aussi le toucher sur la carte. <button class="lk" style="min-height:0" data-skip>Plus tard</button></p></div>`)+`<div class="ls"><h2>En ce moment</h2>${l.map(z=>row(z)).join('')}</div><div class="foot"><span>Démonstration, données fictives</span><button class="lk" data-how>Lire la carte</button></div>`}
+ else{const z=by[sel],e=ev(sel),lock=e.s==='lock',is=home===sel;
+  p.innerHTML=`<div class="p"><div class="hh"><div><h1>${z.n}</h1><p class="sub">${where(z)}</p></div><button class="ib" data-close aria-label="Fermer">${ic('x')}</button></div>${badge(sel)}${lock?'':`<p class="sub" style="margin-top:8px">${meta(sel)}</p>`}</div><div class="p">${lock?(asked[sel]?`<div class="ok">${ic('check')}<p>Demande enregistrée. Les régions les plus demandées ouvriront en premier.</p></div>`:`<p>Ezo démarre à Lomé et dans ses environs. Votre demande nous aide à choisir la suite.</p><button class="bt pr" style="margin-top:12px" data-ask>Demander l’ouverture</button>`):reply(sel)+'<p class="nt">Avec un groupe, une batterie ou du solaire, répondez selon le réseau public.</p>'}</div>${lock?'':`<div class="p"><button class="bt" data-home aria-pressed="${is}">${ic('home',18)}${is?'C’est ma zone':'Choisir comme ma zone'}</button>${z.v?'<p class="nt">Les limites de cette zone sont provisoires.</p>':''}</div>`}`}
+ document.documentElement.style.setProperty('--sh',p.offsetHeight+'px')}
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)};
+function add(i,k){const q=S[i]??={c:0,d:0,lc:-1e9,ld:-1e9};q[k]++;q['l'+k]=now()}
+function say(k,i){const q=S[i],re=mine[i]===k;if(mine[i])q[mine[i]]--;mine[i]=k;edit[i]=0;add(i,k);paint();if(!re&&S[i][k]<3)for(let n=1;n<=2;n++)setTimeout(()=>{if(mine[i]!==k||S[i][k]>2)return;add(i,k);paint();toast(`${by[i].n} : ${S[i][k]>2?'confirmé par des voisins':'un voisin répond aussi'}`)},n*3500)}
+const wide=()=>home?(b=>{const m=130;return[b[0]-m,b[1]-m,b[2]+m,b[3]+m]})(by[home].b):HOME;
+function pick(i,push=1){sel=i;$('res').innerHTML='';$('q').value='';$('q').blur();$('panel').scrollTop=0;paint();if(i){if(by[i].k!=='r')fit(zb(by[i]))}else fit(wide());if(push)history.replaceState(null,'',i?'#'+by[i].g:'#carte')}
+const route=()=>{const h=location.hash.slice(1),z=[...Z,...D.r].find(z=>z.g===h);if(z&&z.i!==sel)pick(z.i,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(!e.target.closest('#res,#top'))$('res').innerHTML='';return}const d=b.dataset;
+ if(d.go)pick(d.go);else if(d.say)say(d.say,d.z);else if('home'in d){setHome(home===sel?null:sel);toast(home?`${by[sel].n} est maintenant votre zone`:'Zone retirée')}else if('skip'in d){skip=1;paint();fit(HOME)}else if('find'in d)$('q').focus();else if('locate'in d)$('loc').click();else if('close'in d||b.id==='brand')pick(null);else if('ask'in d){asked[sel]=1;side()}else if('edit'in d){edit[d.edit]=1;side()}else if('how'in d)$('how').showModal();else if(b.id==='ok')$('how').close();
+ else if('share'in d){const z=by[d.share],t=`${z.n} : avez-vous du courant ? ${location.href.split('#')[0]}#${z.g}`;navigator.clipboard?.writeText(t).then(()=>toast('Message copié, prêt à coller dans WhatsApp'),()=>toast('Copie impossible. Copiez l’adresse de la page.'))}
+ else if(b.id==='loc'){pick(nm('Adidogomé'));toast('Position simulée pour la démonstration')}else if(b.id==='all'){if(far)pick(null);else{sel=null;paint();fit(TOGO,700)}}else if(b.id==='zi'||b.id==='zo')zoom(b.id==='zi'?1.7:1/1.7,innerWidth/2+(phone()?0:200),innerHeight/2,220)});
+$('q').oninput=()=>{const q=flat($('q').value);$('res').innerHTML=q?Z.filter(z=>flat(z.n).includes(q)).sort((a,b)=>flat(a.n).indexOf(q)-flat(b.n).indexOf(q)).slice(0,6).map(z=>row(z,where(z))).join('')||'<p>Aucun quartier trouvé. Essayez un nom voisin.</p>':''};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('res').querySelector('button')?.click();if(e.key==='Escape'){$('q').value='';$('res').innerHTML=''}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&!$('how').open&&document.activeElement!==$('q'))pick(null)});
+function zoom(f,cx,cy,ms){const k=Math.max(.03,Math.min(30,v.k*f)),r=k/v.k;go({k,x:cx-(cx-v.x)*r,y:cy-(cy-v.y)*r},ms)}
+const T=new Map(),m=$('map');let mv=0,hit;
+m.onpointerdown=e=>{cancelAnimationFrame(raf);hit=T.size?null:e.target.closest('[data-i]')?.dataset.i;try{m.setPointerCapture(e.pointerId)}catch{}T.set(e.pointerId,[e.clientX,e.clientY]);if(T.size===1)mv=0;$('q').blur()};
+m.onpointermove=e=>{const o=T.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];mv+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(T.size===1){v={...v,x:v.x+n[0]-o[0],y:v.y+n[1]-o[1]};draw()}else{const q=[...T].find(([i])=>i!==e.pointerId)[1];zoom(Math.hypot(n[0]-q[0],n[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1])),(n[0]+q[0])/2,(n[1]+q[1])/2,0)}T.set(e.pointerId,n)};
+m.onpointerup=m.onpointercancel=e=>{T.delete(e.pointerId);if(e.type==='pointerup'&&!T.size&&mv<9&&hit)pick(hit)};
+m.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(raf);zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX,e.clientY,0)},{passive:false});
+addEventListener('resize',()=>{side();fit(sel&&by[sel].k!=='r'?zb(by[sel]):far?TOGO:wide(),0)});addEventListener('hashchange',route);
+measure();paint();fit(wide(),0);route();document.fonts?.ready.then(()=>{measure();draw()});setInterval(()=>{if(document.activeElement?.closest?.('#panel')==null)paint()},3e4);
+/*TEST*/
+}
+</script></body></html>

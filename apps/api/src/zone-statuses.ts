@@ -17,11 +17,38 @@ import {
   ne,
   sql,
 } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
+import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
 
 import { reports, settings, zoneStatuses } from "./database/schema";
 
 type LastReport = Pick<Report, "answer" | "observedAt">;
+
+/** Les signalements qui changent la carte. */
+function isCounted(now: Date) {
+  return and(
+    gte(reports.observedAt, findOldestCountedTime(now)),
+    eq(reports.consideration, "counted"),
+    isNull(reports.hiddenAt),
+    isNotNull(reports.phoneCode),
+  );
+}
+
+/** Ceux qui peuvent servir de rappel, même anciens. */
+const isKnown = and(
+  ne(reports.consideration, "replaced"),
+  isNull(reports.hiddenAt),
+);
+
+// À heure égale, l'absence de courant (« outage ») passe d'abord.
+const latestFirst = [desc(reports.observedAt), asc(reports.answer)];
+
+const countedColumns = {
+  zoneId: reports.zoneId,
+  phoneCode: sql<string>`${reports.phoneCode}`,
+  answer: reports.answer,
+  observedAt: reports.observedAt,
+  receivedAt: reports.receivedAt,
+};
 
 /**
  * Lit tout en une fois, pour que les réponses et leur rappel concordent. Partir
@@ -39,26 +66,13 @@ async function readDatabase(d1: D1Database, now: Date) {
         .from(zoneStatuses)
         .where(isOpen),
       database
-        .select({
-          zoneId: reports.zoneId,
-          phoneCode: sql<string>`${reports.phoneCode}`,
-          answer: reports.answer,
-          observedAt: reports.observedAt,
-          receivedAt: reports.receivedAt,
-        })
+        .select(countedColumns)
         .from(zoneStatuses)
         // Cette jointure garde l'ordre écrit. Sinon, SQLite lit tout
         // l'historique avant de chercher les zones.
         .crossJoin(reports)
         .where(
-          and(
-            isOpen,
-            eq(reports.zoneId, zoneStatuses.zoneId),
-            gte(reports.observedAt, findOldestCountedTime(now)),
-            eq(reports.consideration, "counted"),
-            isNull(reports.hiddenAt),
-            isNotNull(reports.phoneCode),
-          ),
+          and(isOpen, eq(reports.zoneId, zoneStatuses.zoneId), isCounted(now)),
         ),
       database
         .select({
@@ -74,15 +88,8 @@ async function readDatabase(d1: D1Database, now: Date) {
             database
               .select({ id: reports.id })
               .from(reports)
-              .where(
-                and(
-                  eq(reports.zoneId, zoneStatuses.zoneId),
-                  ne(reports.consideration, "replaced"),
-                  isNull(reports.hiddenAt),
-                ),
-              )
-              // À heure égale, l'absence de courant (« outage ») passe d'abord.
-              .orderBy(desc(reports.observedAt), asc(reports.answer))
+              .where(and(eq(reports.zoneId, zoneStatuses.zoneId), isKnown))
+              .orderBy(...latestFirst)
               .limit(1),
           ),
         )
@@ -106,7 +113,47 @@ function writeLastReport({ answer, observedAt }: LastReport) {
   return { answer, observedAt: observedAt.toISOString() };
 }
 
-/** Calcule l'état des zones ouvertes. Il n'est jamais enregistré. */
+type StoredZone = {
+  id: string;
+  countedReports: Report[] | undefined;
+  lastReport: LastReport | undefined;
+};
+
+/** L'état d'une zone n'est jamais enregistré. */
+export function describeZone(stored: StoredZone, now: Date): ZoneStatus {
+  const { id, countedReports = [], lastReport } = stored;
+  const evaluation = evaluateZone(countedReports, now);
+  return {
+    id,
+    ...evaluation,
+    outage: writeGroup(evaluation.outage),
+    power: writeGroup(evaluation.power),
+    lastReport: lastReport ? writeLastReport(lastReport) : null,
+  };
+}
+
+/** De quoi décrire une seule zone, à lire avec d'autres requêtes. */
+export function selectZoneReports(
+  database: DrizzleD1Database,
+  zoneId: string,
+  now: Date,
+) {
+  const isInZone = eq(reports.zoneId, zoneId);
+  return [
+    database
+      .select(countedColumns)
+      .from(reports)
+      .where(and(isInZone, isCounted(now))),
+    database
+      .select({ answer: reports.answer, observedAt: reports.observedAt })
+      .from(reports)
+      .where(and(isInZone, isKnown))
+      .orderBy(...latestFirst)
+      .limit(1),
+  ] as const;
+}
+
+/** Calcule l'état des zones ouvertes. */
 export async function calculateZoneStatuses(
   d1: D1Database,
   now: Date,
@@ -118,19 +165,15 @@ export async function calculateZoneStatuses(
     reportsSuspended: stored.reportsSuspended,
     zones: zones
       .filter(({ id }) => stored.openZoneIds.has(id))
-      .map(({ id }): ZoneStatus => {
-        const evaluation = evaluateZone(
-          stored.countedReports.get(id) ?? [],
+      .map(({ id }) =>
+        describeZone(
+          {
+            id,
+            countedReports: stored.countedReports.get(id),
+            lastReport: stored.lastReports.get(id),
+          },
           now,
-        );
-        const lastReport = stored.lastReports.get(id);
-        return {
-          id,
-          ...evaluation,
-          outage: writeGroup(evaluation.outage),
-          power: writeGroup(evaluation.power),
-          lastReport: lastReport ? writeLastReport(lastReport) : null,
-        };
-      }),
+        ),
+      ),
   };
 }

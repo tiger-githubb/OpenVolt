@@ -15,6 +15,13 @@
       "when": 1798640311990,
       "tag": "0001_open_launch_zones",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798642389719,
+      "tag": "0002_index_reports_by_phone",
+      "breakpoints": true
     }
   ]
 }

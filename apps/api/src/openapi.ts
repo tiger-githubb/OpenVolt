@@ -1,11 +1,16 @@
 import {
   errorSchema,
   healthSchema,
+  reportReceiptSchema,
+  type ReportRefusal,
+  reportSubmissionSchema,
   zoneListSchema,
   zoneStatusListSchema,
   zoneStatusSchema,
 } from "@openvolt/core/api";
 import * as z from "zod/mini";
+
+import { REFUSALS } from "./reports";
 
 const SCHEMA_PATH = "#/components/schemas/";
 
@@ -26,6 +31,15 @@ sharedSchemas.add(zoneStatusSchema, {
 sharedSchemas.add(zoneStatusListSchema, {
   id: "ZoneStatusList",
   description: "L'état des zones ouvertes, calculé à l'heure indiquée.",
+});
+sharedSchemas.add(reportSubmissionSchema, {
+  id: "ReportSubmission",
+  description:
+    "Ce qu'une personne constate chez elle. `ageSeconds` est l'ancienneté de l'observation, de 0 à 24 heures. Répéter un envoi avec le même `submissionId` ne compte qu'une fois. `replacesSubmissionId` désigne l'envoi corrigé, du même téléphone et de la même zone.",
+});
+sharedSchemas.add(reportReceiptSchema, {
+  id: "ReportReceipt",
+  description: "Le nouvel état de la zone, signalement compris.",
 });
 sharedSchemas.add(errorSchema, { id: "Error", description: "Un refus." });
 
@@ -70,6 +84,42 @@ function describeRead(id: string, summary: string, schemaName: string) {
   };
 }
 
+/** Un même statut HTTP peut couvrir plusieurs refus. */
+function describeRefusals() {
+  const codes = Object.keys(REFUSALS) as ReportRefusal[];
+  const byStatus = Map.groupBy(codes, (code) => REFUSALS[code].httpStatus);
+  return Object.fromEntries(
+    [...byStatus].map(([httpStatus, group]) => [
+      httpStatus,
+      describeAnswer(
+        group
+          .map((code) => `\`${code}\` : ${REFUSALS[code].message}`)
+          .join(". "),
+        "Error",
+      ),
+    ]),
+  );
+}
+
+function describeReportSubmission() {
+  const { content } = describeAnswer("", "ReportSubmission");
+  return {
+    post: {
+      operationId: "sendReport",
+      summary: "Envoyer un signalement",
+      requestBody: { required: true, content },
+      responses: {
+        "201": describeAnswer(
+          "Signalement pris en compte. Un envoi répété reçoit la même réponse",
+          "ReportReceipt",
+        ),
+        ...describeRefusals(),
+        "500": describeAnswer("Erreur interne", "Error"),
+      },
+    },
+  };
+}
+
 export function describeApi() {
   return {
     openapi: "3.1.1",
@@ -92,6 +142,7 @@ export function describeApi() {
         "État de toutes les zones ouvertes",
         "ZoneStatusList",
       ),
+      "/v1/reports": describeReportSubmission(),
     },
     components: { schemas: describeSchemas() },
   };

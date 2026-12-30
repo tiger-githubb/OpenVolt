@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { test } from "./simulated-api";
+import { touchZone } from "./touch-zone";
 
 const findSearch = (page: Page) =>
   page.getByRole("searchbox", { name: "Votre quartier ou votre préfecture" });
@@ -250,7 +251,7 @@ test("on touche sa zone sur la carte, puis on la confirme", async ({
 
   await expect(findMarker(page, "Hédzranawoé")).toBeInViewport();
   // Une fois la zone définie, toucher la carte ne la change pas.
-  await touchMap(page, "Lomé-2", hasTouch);
+  await touchZone(page, { id: "z035", hasTouch });
   await expect(findTitle(page, "Lomé-2")).toBeVisible();
   await expect(findMarker(page, "Hédzranawoé")).toBeAttached();
 });

@@ -15,8 +15,21 @@ export type MarkedZones = {
   shownZone: Zone | undefined;
 };
 
+/**
+ * Le nom d'une zone repérée s'affiche même s'il dépasse d'elle. Ma zone passe
+ * d'abord : l'autre est déjà nommée dans le panneau.
+ */
+function findRoom({ zone, bounds }: ZoneShape, marked: MarkedZones) {
+  if (zone === marked.homeZone) {
+    return Infinity;
+  }
+  return zone === marked.shownZone
+    ? Number.MAX_VALUE
+    : bounds.right - bounds.left;
+}
+
 function toLabel(shape: ZoneShape, marked: MarkedZones): MapLabel {
-  const { zone, label, bounds } = shape;
+  const { zone, label } = shape;
   const isHome = zone === marked.homeZone;
   const lock = isLocked(zone, marked.statuses) ? "lock" : undefined;
   return {
@@ -24,11 +37,7 @@ function toLabel(shape: ZoneShape, marked: MarkedZones): MapLabel {
     text: zone.name,
     tone: lock ? "locked" : "zone",
     icon: isHome ? "home" : lock,
-    // Le nom d'une zone repérée s'affiche même s'il dépasse d'elle.
-    room:
-      isHome || zone === marked.shownZone
-        ? Infinity
-        : bounds.right - bounds.left,
+    room: findRoom(shape, marked),
     ...label,
   };
 }
@@ -41,10 +50,7 @@ export function orderLabels(
   return [
     ...zones
       .map((shape) => toLabel(shape, marked))
-      // Deux largeurs infinies ne se soustraient pas.
-      .sort((first, second) =>
-        first.room === second.room ? 0 : second.room - first.room,
-      ),
+      .sort((first, second) => second.room - first.room),
     ...surroundingLabels,
   ];
 }

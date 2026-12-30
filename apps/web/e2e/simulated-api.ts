@@ -1,6 +1,11 @@
-import type { ZoneStatus, ZoneStatusList } from "@openvolt/core/api";
+import {
+  type ReportSubmission,
+  reportSubmissionSchema,
+  type ZoneStatus,
+  type ZoneStatusList,
+} from "@openvolt/core/api";
 import { zones } from "@openvolt/core/zones";
-import { type Page, test as base } from "@playwright/test";
+import { type Page, type Route, test as base } from "@playwright/test";
 
 /** L'heure du serveur simulé. Celle du téléphone de test est différente. */
 const CALCULATED_AT = "2026-06-01T12:00:00.000Z";
@@ -23,14 +28,16 @@ export const SILENT_STATUS: Omit<ZoneStatus, "id"> = {
 
 export type SimulatedStatuses = Record<string, Partial<ZoneStatus>>;
 
+type SimulatedSettings = { lockedIds?: string[]; reportsSuspended?: boolean };
+
 /** Toutes les zones ouvertes, muettes sauf celles qui sont décrites. */
 function buildStatusList(
   described: SimulatedStatuses,
-  lockedIds: string[],
+  { lockedIds = [], reportsSuspended = false }: SimulatedSettings,
 ): ZoneStatusList {
   return {
     calculatedAt: CALCULATED_AT,
-    reportsSuspended: false,
+    reportsSuspended,
     zones: zones
       .filter(({ id, kind }) => kind === "local" && !lockedIds.includes(id))
       .map(({ id }) => ({ id, ...SILENT_STATUS, ...described[id] })),
@@ -40,11 +47,38 @@ function buildStatusList(
 export async function simulateStatuses(
   page: Page,
   described: SimulatedStatuses,
-  lockedIds: string[] = [],
+  settings: SimulatedSettings = {},
 ) {
   await page.route("**/v1/zones/status", (route) =>
-    route.fulfill({ json: buildStatusList(described, lockedIds) }),
+    route.fulfill({ json: buildStatusList(described, settings) }),
   );
+}
+
+/** Accepte un signalement, avec le nouvel état de sa zone. */
+export function acceptReport(
+  route: Route,
+  zone: Partial<ZoneStatus> & { id: string },
+) {
+  return route.fulfill({
+    status: 201,
+    json: { calculatedAt: CALCULATED_AT, zone: { ...SILENT_STATUS, ...zone } },
+  });
+}
+
+/** Répond aux signalements et garde ce que le téléphone a envoyé. */
+export async function simulateReports(
+  page: Page,
+  answer: (route: Route, submission: ReportSubmission) => Promise<void>,
+) {
+  const received: ReportSubmission[] = [];
+  await page.route("**/v1/reports", async (route) => {
+    const submission = reportSubmissionSchema.parse(
+      route.request().postDataJSON(),
+    );
+    received.push(submission);
+    await answer(route, submission);
+  });
+  return received;
 }
 
 /** Ouvre Ezo comme une personne qui a déjà défini sa zone. */

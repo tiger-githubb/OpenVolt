@@ -7,6 +7,7 @@ import {
   simulateStatuses,
   test,
 } from "./simulated-api";
+import { touchZone } from "./touch-zone";
 
 const BE_KPOTA = "z044";
 
@@ -194,7 +195,7 @@ test("chaque état et chaque nuance a sa couleur sur la carte", async ({
       power: group,
     };
   });
-  await simulateStatuses(page, described, ["z001"]);
+  await simulateStatuses(page, described, { lockedIds: ["z001"] });
   await openWithHomeZone(page, BE_KPOTA);
   await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
 
@@ -227,7 +228,7 @@ test("la légende nomme chaque couleur", async ({ page }) => {
 test("une zone verrouillée par les mainteneurs n'affiche aucun état", async ({
   page,
 }) => {
-  await simulateStatuses(page, {}, [BE_KPOTA]);
+  await simulateStatuses(page, {}, { lockedIds: [BE_KPOTA] });
   await openWithHomeZone(page, BE_KPOTA);
 
   await expect(findPanel(page).getByText("Pas encore ouvert")).toBeVisible();
@@ -239,7 +240,7 @@ test("toucher une autre zone ouvre sa fiche, puis on revient à la sienne", asyn
   hasTouch,
 }) => {
   await simulateStatuses(page, {
-    z035: {
+    z043: {
       state: "power_available",
       shade: 1,
       power: { count: 3, lastObservedAt: minutesAgo(8) },
@@ -249,16 +250,7 @@ test("toucher une autre zone ouvre sa fiche, puis on revient à la sienne", asyn
   const panel = findPanel(page);
   await expect(panel.getByText("Aucune information")).toBeVisible();
 
-  const box = await page
-    .getByRole("application")
-    .getByText("Tokoin-Aéroport", { exact: true })
-    .boundingBox();
-  if (!box) {
-    throw new Error("Ce nom n'est pas affiché");
-  }
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-  await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  await touchZone(page, { id: "z043", hasTouch });
 
   await expect(
     panel.getByRole("heading", { name: "Tokoin-Aéroport" }),

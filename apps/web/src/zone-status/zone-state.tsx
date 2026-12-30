@@ -8,7 +8,6 @@ import {
 } from "@openvolt/ui/components/alert";
 import { Button } from "@openvolt/ui/components/button";
 import { CircleAlert, LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
 
 import { LockedNotice } from "../home-zone/locked-notice";
 import {
@@ -18,10 +17,9 @@ import {
   texts,
 } from "../texts";
 import { ColorSample } from "./color-sample";
+import { usePhoneTime } from "./phone-time";
 import { findStatusFill } from "./zone-fill";
 import type { ZoneStatusesState } from "./zone-statuses";
-
-const CLOCK_STEP_MILLISECONDS = 15_000;
 
 type ZoneStateProps = {
   zone: Zone;
@@ -66,20 +64,6 @@ export function ZoneState({ zone, state, onRetry }: ZoneStateProps) {
       );
     }
   }
-}
-
-/** L'heure du téléphone, relue régulièrement pour que l'ancienneté avance. */
-function usePhoneTime() {
-  const [time, setTime] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTime(Date.now());
-    }, CLOCK_STEP_MILLISECONDS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-  return time;
 }
 
 type OpenZoneStateProps = {

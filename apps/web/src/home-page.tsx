@@ -1,3 +1,4 @@
+import type { ReportReceipt } from "@openvolt/core/api";
 import type { Zone } from "@openvolt/core/zones";
 import { Button } from "@openvolt/ui/components/button";
 import { Card, CardContent, CardFooter } from "@openvolt/ui/components/card";
@@ -9,6 +10,7 @@ import { ZoneChooser } from "./home-zone/zone-chooser";
 import { ZoneConfirmation } from "./home-zone/zone-confirmation";
 import { MapLegend } from "./map/map-legend";
 import { ZoneMap } from "./map/zone-map";
+import { ReportPanel } from "./report/report-panel";
 import { texts } from "./texts";
 import { ZoneSheet } from "./zone-status/zone-sheet";
 import {
@@ -54,7 +56,7 @@ export function HomePage() {
   const [chosenStep, setStep] = useState<ChosenStep>();
   const step = findStep(homeZone, chosenStep);
   // Avant le choix de sa zone, l'état des zones n'est ni demandé ni affiché.
-  const { state, retry } = useZoneStatuses(Boolean(homeZone));
+  const { state, retry, applyReceipt } = useZoneStatuses(Boolean(homeZone));
   const isConsulting = step?.name === "home" || step?.name === "visit";
 
   return (
@@ -71,6 +73,7 @@ export function HomePage() {
             homeZone={homeZone}
             state={state}
             onRetry={retry}
+            onReceipt={applyReceipt}
             takesFocus={chosenStep !== undefined}
             onStep={setStep}
           />
@@ -103,12 +106,13 @@ type CurrentStepProps = {
   homeZone: Zone | null | undefined;
   state: ZoneStatusesState;
   onRetry: () => void;
+  onReceipt: (receipt: ReportReceipt) => void;
   takesFocus: boolean;
   onStep: (step: ChosenStep) => void;
 };
 
 function CurrentStep(props: CurrentStepProps) {
-  const { step, homeZone, state, onRetry, takesFocus, onStep } = props;
+  const { step, homeZone, state, takesFocus, onStep } = props;
   const choose = () => {
     onStep({ name: "choose" });
   };
@@ -153,8 +157,14 @@ function CurrentStep(props: CurrentStepProps) {
             isHome={isHome}
             state={state}
             takesFocus={takesFocus}
-            onRetry={onRetry}
+            onRetry={props.onRetry}
           >
+            <ReportPanel
+              zone={step.zone}
+              isHome={isHome}
+              state={state}
+              onReceipt={props.onReceipt}
+            />
             <Button variant="outline" onClick={isHome ? choose : showHome}>
               {isHome ? texts.homeZone.change : texts.zoneStatus.backHome}
             </Button>

@@ -80,6 +80,64 @@ export const texts = {
       "Zone étendue\u00a0: une coupure peut n’en toucher qu’une partie.",
     provisional: "Les limites de cette zone sont provisoires.",
   },
+  report: {
+    question: "Avez-vous du courant en ce moment\u00a0?",
+    /** Les boutons, selon la dernière réponse de ce téléphone dans la zone. */
+    answers: { power: "Oui, j’ai du courant", outage: "Non, pas de courant" },
+    answersAfterOutage: {
+      power: "Le courant est revenu",
+      outage: "Toujours pas de courant",
+    },
+    ownPower: (outageLabel: string) =>
+      `Avec un groupe, une batterie ou du solaire, répondez «\u00a0${outageLabel}\u00a0» si le réseau public est coupé.`,
+    otherZone:
+      "Répondez seulement si vous constatez vous-même la situation dans cette zone.",
+    sending: "Envoi de votre réponse…",
+    accepted: "Votre réponse est prise en compte",
+    checkBreaker:
+      "Pour l’instant, vous êtes la seule personne à le signaler ici. Vérifiez votre disjoncteur\u00a0: le problème vient peut-être de chez vous.",
+    correct: "Corriger ma réponse",
+    keep: "Garder ma réponse",
+    failed: {
+      title: "Votre réponse n’a pas pu être envoyée",
+      advice:
+        "Vérifiez votre connexion, puis réessayez. Votre réponse ne comptera qu’une fois.",
+    },
+    retry: "Réessayer",
+    change: "Changer de réponse",
+    refusals: {
+      invalid_request: {
+        title: "Votre réponse n’a pas été comprise",
+        advice: "Rechargez la page, puis répondez à nouveau.",
+      },
+      unknown_zone: {
+        title: "Cette zone n’existe plus",
+        advice: "Rechargez la page, puis choisissez une autre zone.",
+      },
+      invalid_age: {
+        title: "Votre réponse est trop ancienne",
+        advice: "Répondez à nouveau, selon ce que vous constatez maintenant.",
+      },
+      reports_suspended: {
+        title: "Les réponses sont suspendues",
+        advice:
+          "Ezo n’accepte pas de réponses pour le moment. Vous pouvez toujours consulter la carte.",
+      },
+      zone_locked: {
+        title: "Cette zone n’est pas encore ouverte",
+        advice: "Les réponses des habitants n’y sont pas acceptées.",
+      },
+      invalid_replacement: {
+        title: "Cette réponse ne peut plus être corrigée",
+        advice: "Répondez à nouveau, selon ce que vous constatez maintenant.",
+      },
+      zone_limit_reached: {
+        title: "Vous avez déjà répondu pour 3\u00a0zones",
+        advice:
+          "C’est le maximum en une heure. Vous pourrez répondre ici un peu plus tard.",
+      },
+    },
+  },
   legend: {
     title: "Comprendre les couleurs",
     name: "Légende",
@@ -127,8 +185,8 @@ const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 
 /** Par exemple « il y a 6 min », « il y a 1 h 10 » ou « il y a 3 jours ». */
-function describeAge(time: string, now: number) {
-  const minutes = Math.floor((now - Date.parse(time)) / 60_000);
+function describeAge(time: number, now: number) {
+  const minutes = Math.floor((now - time) / 60_000);
   if (minutes < 1) {
     return "à l’instant";
   }
@@ -154,13 +212,23 @@ function describeLastAge({ count, lastObservedAt }: AnswerGroup, now: number) {
   if (!lastObservedAt) {
     return "";
   }
-  const age = describeAge(lastObservedAt, now);
+  const age = describeAge(Date.parse(lastObservedAt), now);
   return count === 1 ? `, ${age}` : `, la dernière ${age}`;
 }
 
 export function describeAnswers(group: AnswerGroup, now: number) {
   const { count } = group;
   return `${count}\u00a0${count === 1 ? "réponse" : "réponses"}${describeLastAge(group, now)}`;
+}
+
+/** La réponse donnée sur ce téléphone. */
+export function describeOwnAnswer(
+  answer: Answer,
+  observedAt: number,
+  now: number,
+) {
+  const meaning = answer === "power" ? "Courant disponible" : "Pas de courant";
+  return `${meaning}, ${describeAge(observedAt, now)}.`;
 }
 
 /** Les réponses qui ne vont pas dans le sens de l'état affiché. */
@@ -186,5 +254,5 @@ export function describeLastReport(
   now: number,
 ) {
   const meaning = answer === "power" ? "courant disponible" : "pas de courant";
-  return `Dernière réponse\u00a0: ${meaning}, ${describeAge(observedAt, now)}`;
+  return `Dernière réponse\u00a0: ${meaning}, ${describeAge(Date.parse(observedAt), now)}`;
 }

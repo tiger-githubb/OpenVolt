@@ -1,4 +1,6 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import type { ReactNode } from "react";
+
+import { useArrivalFocus } from "../arrival-focus";
 
 type PanelTitleProps = {
   children: ReactNode;
@@ -7,13 +9,7 @@ type PanelTitleProps = {
 };
 
 export function PanelTitle({ children, takesFocus }: PanelTitleProps) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    if (takesFocus) {
-      titleRef.current?.focus();
-    }
-  }, [takesFocus]);
+  const titleRef = useArrivalFocus<HTMLHeadingElement>(takesFocus);
 
   return (
     <h2

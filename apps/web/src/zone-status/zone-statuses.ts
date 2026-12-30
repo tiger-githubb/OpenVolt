@@ -1,4 +1,5 @@
 import {
+  type ReportReceipt,
   type ZoneStatus,
   type ZoneStatusList,
   zoneStatusListSchema,
@@ -12,6 +13,7 @@ export type ZoneStatuses = {
   byId: ReadonlyMap<string, ZoneStatus>;
   /** À ajouter à l'heure du téléphone, souvent mal réglée, pour avoir celle du serveur. */
   clockGapMilliseconds: number;
+  reportsSuspended: boolean;
 };
 
 export type ZoneStatusesState =
@@ -27,6 +29,10 @@ async function fetchZoneStatuses(): Promise<ZoneStatusList> {
     throw new Error(`État des zones indisponible (${response.status})`);
   }
   return zoneStatusListSchema.parse(await response.json());
+}
+
+function findClockGap(calculatedAt: string) {
+  return Date.parse(calculatedAt) - Date.now();
 }
 
 /** Rien n'est demandé tant que `isEnabled` est faux. */
@@ -45,10 +51,11 @@ export function useZoneStatuses(isEnabled: boolean) {
       }
     };
     fetchZoneStatuses().then(
-      ({ calculatedAt, zones }) => {
+      ({ calculatedAt, reportsSuspended, zones }) => {
         const statuses = {
           byId: new Map(zones.map((zone) => [zone.id, zone])),
-          clockGapMilliseconds: Date.parse(calculatedAt) - Date.now(),
+          clockGapMilliseconds: findClockGap(calculatedAt),
+          reportsSuspended,
         };
         finish({ status: "ready", statuses });
       },
@@ -66,5 +73,21 @@ export function useZoneStatuses(isEnabled: boolean) {
     setAttempt(attempt + 1);
   };
 
-  return { state, retry };
+  /** Affiche aussitôt l'état d'une zone après une réponse. */
+  const applyReceipt = ({ calculatedAt, zone }: ReportReceipt) => {
+    setState((current) =>
+      current.status === "ready"
+        ? {
+            status: "ready",
+            statuses: {
+              ...current.statuses,
+              byId: new Map(current.statuses.byId).set(zone.id, zone),
+              clockGapMilliseconds: findClockGap(calculatedAt),
+            },
+          }
+        : current,
+    );
+  };
+
+  return { state, retry, applyReceipt };
 }

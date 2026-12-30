@@ -1,4 +1,4 @@
-import { zoneStatusListSchema } from "@openvolt/core/api";
+import { REPORT_REFUSALS, zoneStatusListSchema } from "@openvolt/core/api";
 import { Validator } from "@seriousme/openapi-schema-validator";
 import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
@@ -37,9 +37,19 @@ describe("GET /v1/openapi.json", () => {
       "/health",
       "/v1/zones",
       "/v1/zones/status",
+      "/v1/reports",
     ]);
     expect(document.components.schemas.ZoneStatusList?.required).toEqual(
       Object.keys(zoneStatusListSchema.shape),
     );
+  });
+
+  it("annonce chaque refus d'un signalement", async () => {
+    const document = documentSchema.parse(await readDocument());
+    const description = JSON.stringify(document.paths["/v1/reports"]);
+
+    for (const code of REPORT_REFUSALS) {
+      expect(description).toContain(code);
+    }
   });
 });

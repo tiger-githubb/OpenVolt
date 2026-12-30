@@ -40,8 +40,10 @@ export type ZoneEvaluation = Required<Decision> & {
   power: AnswerGroup;
 };
 
-const REPORT_LIFETIME_MINUTES = 120;
+export const REPORT_LIFETIME_MINUTES = 120;
+const LONGEST_AGE_MINUTES = 24 * 60;
 const RECENT_GROUP_MINUTES = 30;
+const SECONDS_PER_MINUTE = 60;
 const MILLISECONDS_PER_MINUTE = 60_000;
 const ENOUGH_ANSWERS = 3;
 
@@ -73,6 +75,15 @@ export function findOldestCountedTime(now: Date) {
   return new Date(
     now.getTime() - REPORT_LIFETIME_MINUTES * MILLISECONDS_PER_MINUTE,
   );
+}
+
+/** Ce que devient un signalement, selon l'ancienneté de l'observation à son arrivée. */
+export function considerAge(ageSeconds: number) {
+  const ageMinutes = ageSeconds / SECONDS_PER_MINUTE;
+  if (ageMinutes < 0 || ageMinutes > LONGEST_AGE_MINUTES) {
+    return "invalid";
+  }
+  return ageMinutes > REPORT_LIFETIME_MINUTES ? "late" : "counted";
 }
 
 export function evaluateZone(

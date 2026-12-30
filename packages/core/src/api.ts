@@ -3,7 +3,7 @@ import * as z from "zod/mini";
 import { ANSWERS, ZONE_STATES } from "./confidence";
 import { zoneSchema } from "./zones";
 
-/** Réponses de l'API. Les heures sont écrites en UTC, au format ISO 8601. */
+/** Échanges avec l'API. Les heures sont écrites en UTC, au format ISO 8601. */
 
 export const healthSchema = z.object({
   status: z.literal("ok"),
@@ -56,3 +56,43 @@ export const zoneStatusListSchema = z.object({
 });
 
 export type ZoneStatusList = z.infer<typeof zoneStatusListSchema>;
+
+export const reportSubmissionSchema = z.object({
+  /** Choisi par le téléphone. Répété à chaque nouvel essai du même envoi. */
+  submissionId: z.uuid(),
+  zoneId: z.string().check(z.maxLength(20)),
+  answer: z.enum(ANSWERS),
+  /** Temps écoulé depuis l'observation. Le téléphone n'envoie pas son heure. */
+  ageSeconds: z.int(),
+  /** Pseudonyme aléatoire de ce téléphone. */
+  phoneCode: z.uuid(),
+  /** L'envoi que celui-ci corrige. */
+  replacesSubmissionId: z.optional(z.uuid()),
+});
+
+export type ReportSubmission = z.infer<typeof reportSubmissionSchema>;
+
+export const reportReceiptSchema = z.object({
+  calculatedAt: z.iso.datetime(),
+  /** Le nouvel état de la zone, calculé sans cache. */
+  zone: zoneStatusSchema,
+});
+
+export type ReportReceipt = z.infer<typeof reportReceiptSchema>;
+
+/** Les raisons de refuser un signalement. */
+export const REPORT_REFUSALS = [
+  "invalid_request",
+  "unknown_zone",
+  "invalid_age",
+  "reports_suspended",
+  "zone_locked",
+  "invalid_replacement",
+  "zone_limit_reached",
+] as const;
+
+export type ReportRefusal = (typeof REPORT_REFUSALS)[number];
+
+export const reportRefusalSchema = z.object({
+  error: z.object({ code: z.enum(REPORT_REFUSALS), message: z.string() }),
+});

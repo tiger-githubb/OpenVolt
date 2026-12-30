@@ -36,6 +36,8 @@ export const reports = sqliteTable(
   },
   (table) => [
     index("reports_zone_observed_index").on(table.zoneId, table.observedAt),
+    // Compte les zones récentes d'un téléphone.
+    index("reports_phone_received_index").on(table.phoneCode, table.receivedAt),
   ],
 );
 

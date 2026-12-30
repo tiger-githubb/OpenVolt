@@ -174,7 +174,7 @@ test("les boutons zooment, montrent le Togo et ramènent à Lomé", async ({
   await expectZoom(page, gapBefore, 1);
 
   await page.getByRole("button", { name: "Voir tout le Togo" }).click();
-  await expect(map.getByText("Tchamba")).toBeInViewport();
+  await expect(map.getByText("Blitta")).toBeInViewport();
   await expect(map.getByText("Lomé-2")).toBeHidden();
   await page.getByRole("button", { name: "Revenir à Lomé" }).click();
   await expect(map.getByText("Lomé-2")).toBeInViewport();
@@ -202,7 +202,7 @@ test("la carte s'utilise au clavier", async ({ page }) => {
 test("les noms ne se chevauchent à aucun niveau de zoom", async ({ page }) => {
   await openMap(page);
   await page.getByRole("button", { name: "Voir tout le Togo" }).click();
-  await expect(findMap(page).getByText("Tchamba")).toBeInViewport();
+  await expect(findMap(page).getByText("Blitta")).toBeInViewport();
   const center = await locate(findMap(page));
   await page.mouse.move(center.x, center.y / 2);
 

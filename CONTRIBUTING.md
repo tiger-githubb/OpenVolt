@@ -45,7 +45,7 @@ npx skills install
 
 Ils viennent de [shadcn](https://github.com/shadcn-ui/ui), [Cloudflare](https://github.com/cloudflare/skills), [Vercel](https://github.com/vercel-labs/agent-skills) et [Addy Osmani](https://github.com/addyosmani/agent-skills). La liste est dans `skills-lock.json`. Leurs fichiers ne sont pas copiés dans le dépôt.
 
-Les skills de TanStack sont livrés avec ses paquets, à la version installée. Lancez `pnpm install` après la commande précédente : il les relie dans `.agents/skills` et `.claude/skills`. La liste autorisée est dans `pnpm-workspace.yaml`.
+Les skills de TanStack sont livrés avec ses paquets, à la version installée. `pnpm install` les relie dans `.agents/skills` et `.claude/skills`. La liste autorisée est dans `pnpm-workspace.yaml`.
 
 ## Proposer une modification
 

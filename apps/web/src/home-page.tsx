@@ -10,6 +10,7 @@ import { ZoneChooser } from "./home-zone/zone-chooser";
 import { ZoneConfirmation } from "./home-zone/zone-confirmation";
 import { MapLegend } from "./map/map-legend";
 import { ZoneMap } from "./map/zone-map";
+import { OpeningRequestPanel } from "./opening-request/opening-request-panel";
 import { OutageList } from "./outages/outage-list";
 import { HidePanelButton, ShowPanelButton } from "./panel-toggle";
 import { ReportPanel } from "./report/report-panel";
@@ -307,6 +308,7 @@ function ZoneStep(props: ZoneStepProps) {
       onBack={isHome ? undefined : props.onBack}
       onChange={isHome ? props.onChange : undefined}
     >
+      <OpeningRequestPanel zone={zone} state={state} />
       <ReportPanel
         zone={zone}
         isHome={isHome}

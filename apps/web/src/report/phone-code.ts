@@ -4,7 +4,7 @@ import { createStoredText } from "../stored-text";
 
 const storedCode = createStoredText("ezo.phone-code");
 
-/** Le pseudonyme aléatoire de ce téléphone, créé à la première réponse. */
+/** Le pseudonyme aléatoire de ce téléphone, créé au premier envoi. */
 export function getPhoneCode() {
   const known = z.uuid().safeParse(storedCode.read());
   if (known.success) {

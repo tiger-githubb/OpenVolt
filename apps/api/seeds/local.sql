@@ -1,6 +1,7 @@
 -- Données fictives, pour le développement seulement. Les heures partent du
 -- moment où ce fichier est chargé : le relancer quand elles ont vieilli.
 DELETE FROM reports;
+DELETE FROM opening_requests;
 
 WITH
   numbers (number) AS (
@@ -87,3 +88,33 @@ SELECT
   phone_code
 FROM scenarios
 ORDER BY received DESC;
+
+-- Pour le tableau de bord : des demandes d'ouverture, une par jour.
+WITH
+  numbers (number) AS (
+    SELECT value FROM json_each('[0,1,2,3,4,5,6,7,8,9,10,11]')
+  ),
+  scenarios (prefecture_id, phones, last_day) AS (
+    VALUES
+      ('p12', 12, 0),
+      ('p01', 5, 2),
+      ('p18', 1, 1),
+      -- Les codes de téléphone ont déjà été effacés
+      ('p03', 3, 22)
+  )
+INSERT INTO opening_requests (prefecture_id, requested_at, phone_code)
+SELECT
+  prefecture_id,
+  (unixepoch() - (last_day + number) * 86400) * 1000,
+  iif(
+    last_day + number > 21,
+    NULL,
+    printf(
+      '%sd0%02x00-0000-4000-8000-000000000000',
+      substr(prefecture_id, 2),
+      number
+    )
+  )
+FROM scenarios
+JOIN numbers ON number < phones
+ORDER BY last_day + number DESC;

@@ -5,6 +5,7 @@ import {
   integer,
   sqliteTable,
   text,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
 /** Conservés sans limite de durée, sauf le lien avec le téléphone. */
@@ -54,3 +55,24 @@ export const settings = sqliteTable("settings", {
     mode: "boolean",
   }).notNull(),
 });
+
+/** Une ligne par demande : les compter donne le besoin de chaque préfecture. */
+export const openingRequests = sqliteTable(
+  "opening_requests",
+  {
+    prefectureId: text("prefecture_id").notNull(),
+    requestedAt: integer("requested_at", { mode: "timestamp_ms" }).notNull(),
+    /**
+     * Pseudonyme : ne jamais le renvoyer par l'API ni le journaliser. Effacé
+     * après 21 jours, la demande reste comptée.
+     */
+    phoneCode: text("phone_code"),
+  },
+  (table) => [
+    // Un téléphone compte une fois. Les codes effacés ne se gênent pas entre eux.
+    uniqueIndex("opening_requests_prefecture_phone_index").on(
+      table.prefectureId,
+      table.phoneCode,
+    ),
+  ],
+);

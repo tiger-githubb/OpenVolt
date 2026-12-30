@@ -1,4 +1,8 @@
-import { REPORT_REFUSALS, zoneStatusListSchema } from "@openvolt/core/api";
+import {
+  OPENING_REFUSALS,
+  REPORT_REFUSALS,
+  zoneStatusListSchema,
+} from "@openvolt/core/api";
 import { Validator } from "@seriousme/openapi-schema-validator";
 import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
@@ -38,6 +42,7 @@ describe("GET /v1/openapi.json", () => {
       "/v1/zones",
       "/v1/zones/status",
       "/v1/reports",
+      "/v1/opening-requests",
       "/v1/auth/github",
       "/v1/auth/github/callback",
       "/v1/auth/logout",
@@ -51,11 +56,14 @@ describe("GET /v1/openapi.json", () => {
     );
   });
 
-  it("annonce chaque refus d'un signalement", async () => {
+  it.each([
+    ["d'un signalement", "/v1/reports", REPORT_REFUSALS],
+    ["d'une demande d'ouverture", "/v1/opening-requests", OPENING_REFUSALS],
+  ])("annonce chaque refus %s", async (_, path, refusals) => {
     const document = documentSchema.parse(await readDocument());
-    const description = JSON.stringify(document.paths["/v1/reports"]);
+    const description = JSON.stringify(document.paths[path]);
 
-    for (const code of REPORT_REFUSALS) {
+    for (const code of refusals) {
       expect(description).toContain(code);
     }
   });

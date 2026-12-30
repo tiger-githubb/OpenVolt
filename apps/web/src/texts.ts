@@ -145,6 +145,37 @@ export const texts = {
       },
     },
   },
+  openingRequest: {
+    send: "Demander l’ouverture",
+    privacy: "Aucun nom ni numéro de téléphone n’est demandé.",
+    sending: "Envoi de votre demande…",
+    accepted: {
+      title: "Votre demande est enregistrée",
+      advice:
+        "Elle montre qu’Ezo serait utile ici. Aucune date n’est prévue pour l’ouverture.",
+    },
+    failed: {
+      title: "Votre demande n’a pas pu être envoyée",
+      advice:
+        "Vérifiez votre connexion, puis réessayez. Votre demande ne comptera qu’une fois.",
+    },
+    retry: "Réessayer",
+    refusals: {
+      invalid_request: {
+        title: "Votre demande n’a pas été comprise",
+        advice: "Rechargez la page, puis demandez à nouveau l’ouverture.",
+      },
+      unknown_prefecture: {
+        title: "Cette préfecture n’existe plus",
+        advice: "Rechargez la page, puis choisissez une autre zone.",
+      },
+      prefecture_open: {
+        title: "Cette préfecture est déjà ouverte",
+        advice:
+          "La carte l’affichera dans quelques minutes. Vous pourrez alors répondre.",
+      },
+    },
+  },
   legend: {
     title: "Légende et infos",
     name: "Légende",

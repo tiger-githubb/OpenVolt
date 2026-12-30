@@ -10,6 +10,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "db:seed": "pnpm db:migrate && wrangler d1 execute DB --local --file seeds/local.sql",
+    "db:seed:staging": "wrangler d1 execute DB --remote --env staging --file seeds/local.sql --yes",
+    "deploy:staging": "wrangler d1 migrations apply DB --remote --env staging && wrangler deploy --env staging --var VERSION:$(git rev-parse --short HEAD)",
     "typecheck": "tsc",
     "test": "vitest run",
     "build": "wrangler deploy --dry-run --env staging --outdir dist"

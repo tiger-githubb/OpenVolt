@@ -87,7 +87,7 @@ function ZoneRow({ status, now }: { status: ZoneStatus; now: number }) {
       <p className="text-sm text-muted-foreground">
         {leading ? describeAnswers(status[leading], now) : null}
         {status[contrary].count > 0
-          ? `. ${describeContraryAnswers(contrary, status[contrary], now)}`
+          ? `. ${describeContraryAnswers(status[contrary], now)}`
           : null}
       </p>
     </li>

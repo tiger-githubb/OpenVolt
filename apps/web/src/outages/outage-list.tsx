@@ -1,6 +1,7 @@
 import type { ZoneStatus } from "@openvolt/core/api";
 import { listOutages } from "@openvolt/core/outages";
 import { type Zone, zones } from "@openvolt/core/zones";
+import { Button } from "@openvolt/ui/components/button";
 import {
   Item,
   ItemContent,
@@ -8,10 +9,11 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@openvolt/ui/components/item";
+import { Search } from "lucide-react";
 
-import { PanelTitle } from "../panel-title";
+import { useArrivalFocus } from "../arrival-focus";
 import { SuspendedNotice } from "../report/report-panel";
-import { describeAnswers, describeState, texts } from "../texts";
+import { describeOutage, texts } from "../texts";
 import { ColorSample } from "../zone-status/color-sample";
 import { findStatusFill } from "../zone-status/zone-fill";
 import {
@@ -28,14 +30,27 @@ type OutageListProps = {
   takesFocus: boolean;
   onRetry: () => void;
   onOpen: (zone: Zone) => void;
+  onSearch: () => void;
 };
 
 /** L'onglet « En ce moment » : les zones coupées, à ouvrir une par une. */
 export function OutageList(props: OutageListProps) {
-  const { state, takesFocus, onRetry, onOpen } = props;
+  const { state, takesFocus, onRetry, onOpen, onSearch } = props;
+  const titleRef = useArrivalFocus<HTMLHeadingElement>({ takesFocus });
   return (
     <>
-      <PanelTitle takesFocus={takesFocus}>{texts.outages.title}</PanelTitle>
+      {/* L'onglet le dit déjà à l'écran. */}
+      <h2 ref={titleRef} tabIndex={-1} className="sr-only">
+        {texts.outages.title}
+      </h2>
+      <Button
+        variant="outline"
+        className="justify-start font-normal text-muted-foreground"
+        onClick={onSearch}
+      >
+        <Search aria-hidden data-icon="inline-start" />
+        {texts.outages.search}
+      </Button>
       {state.status === "loading" ? <LoadingStatuses /> : null}
       {state.status === "failed" ? <FailedStatuses onRetry={onRetry} /> : null}
       {state.status === "ready" ? (
@@ -109,11 +124,10 @@ function OutageItem({ zone, status, now, onOpen }: OutageItemProps) {
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{zone.name}</ItemTitle>
-        <ItemDescription>{describeState(status)}</ItemDescription>
+        <ItemDescription>{describeOutage(status, now)}</ItemDescription>
         {status.isReturnToConfirm ? (
           <ItemDescription>{texts.zoneStatus.returnToConfirm}</ItemDescription>
         ) : null}
-        <ItemDescription>{describeAnswers(status.outage, now)}</ItemDescription>
       </ItemContent>
     </Item>
   );

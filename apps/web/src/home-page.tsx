@@ -1,7 +1,7 @@
 import type { ReportReceipt } from "@openvolt/core/api";
 import type { Zone } from "@openvolt/core/zones";
-import { Button } from "@openvolt/ui/components/button";
-import { Card, CardContent, CardFooter } from "@openvolt/ui/components/card";
+import { Card, CardContent } from "@openvolt/ui/components/card";
+import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { type HomeTab, HomeTabs } from "./home-tabs";
@@ -11,16 +11,17 @@ import { ZoneConfirmation } from "./home-zone/zone-confirmation";
 import { MapLegend } from "./map/map-legend";
 import { ZoneMap } from "./map/zone-map";
 import { OutageList } from "./outages/outage-list";
+import { HidePanelButton, ShowPanelButton } from "./panel-toggle";
 import { ReportPanel } from "./report/report-panel";
 import { texts } from "./texts";
+import { ColorSample } from "./zone-status/color-sample";
 import { DataAge } from "./zone-status/data-age";
+import { findStatusFill } from "./zone-status/zone-fill";
 import { ZoneSheet } from "./zone-status/zone-sheet";
 import {
   useZoneStatuses,
   type ZoneStatusesState,
 } from "./zone-status/zone-statuses";
-
-const REPOSITORY_URL = "https://github.com/tiger-githubb/OpenVolt";
 
 type CommonStep =
   | { name: "choose" }
@@ -30,7 +31,7 @@ type CommonStep =
   /** Les coupures en ce moment. */
   | { name: "outages" }
   /** La fiche d'une autre zone que la sienne. */
-  | { name: "visit"; zone: Zone; isFromOutages?: boolean };
+  | { name: "visit"; zone: Zone };
 
 type ChosenStep = CommonStep | { name: "home" };
 type Step = CommonStep | { name: "home"; zone: Zone };
@@ -73,13 +74,8 @@ function findTab({ name }: Step): HomeTab {
   }
 }
 
-/** La liste reste le point de retour des zones ouvertes depuis elle. */
-function leadsBackToOutages(step: Step | undefined) {
-  return (
-    step?.name === "outages" ||
-    (step?.name === "visit" && step.isFromOutages === true)
-  );
-}
+/** Caché, le panneau laisse toute la place à la carte. */
+type PanelVisibility = "shown" | "hidden" | "reopened";
 
 function findShownZone(step: Step | undefined) {
   return step && "zone" in step ? step.zone : undefined;
@@ -92,10 +88,13 @@ export function HomePage() {
   const [chosenStep, setChosenStep] = useState<ChosenStep>();
   /** Un onglet garde le clavier : on continue avec les flèches. */
   const [takesFocus, setTakesFocus] = useState(false);
+  const [panel, setPanel] = useState<PanelVisibility>("shown");
+  const isPanelHidden = panel === "hidden";
   const step = findStep(homeZone, chosenStep);
   const setStep = (next: ChosenStep) => {
     setChosenStep(next);
     setTakesFocus(true);
+    setPanel("shown");
   };
   const showTab = (tab: HomeTab) => {
     const tabStart: ChosenStep = { name: tab };
@@ -113,11 +112,22 @@ export function HomePage() {
   return (
     // Le panneau vient d'abord : au clavier, on l'atteint avant la carte.
     <main className="relative flex h-dvh flex-col-reverse overflow-hidden bg-map-land sm:flex-row">
-      <Card className="relative z-10 max-h-[70%] shrink-0 overflow-y-auto rounded-b-none max-sm:has-data-searching:h-full max-sm:has-data-searching:max-h-full max-sm:has-data-searching:rounded-none sm:m-4 sm:max-h-[calc(100%-2rem)] sm:w-72 sm:self-start sm:rounded-b-xl lg:w-94">
+      <Card
+        hidden={isPanelHidden}
+        className="relative z-10 max-h-[70%] shrink-0 overflow-y-auto rounded-b-none max-sm:has-data-searching:h-full max-sm:has-data-searching:max-h-full max-sm:has-data-searching:rounded-none sm:m-4 sm:max-h-[calc(100%-2rem)] sm:w-72 sm:self-start sm:rounded-b-xl lg:w-94"
+      >
         <CardContent className="flex flex-col gap-3">
           <HomeTabs
             tab={homeZone && step ? findTab(step) : undefined}
             onShow={showTab}
+            action={
+              <HidePanelButton
+                takesFocus={panel === "reopened"}
+                onHide={() => {
+                  setPanel("hidden");
+                }}
+              />
+            }
           >
             <DataAge state={state} />
             <CurrentStep
@@ -130,33 +140,63 @@ export function HomePage() {
               onStep={setStep}
             />
           </HomeTabs>
+          <div className="max-sm:group-has-data-searching/card:hidden">
+            <MapLegend />
+          </div>
         </CardContent>
-        <CardFooter className="text-sm max-sm:group-has-data-searching/card:hidden">
-          <p>
-            {texts.home.independence}{" "}
-            <a href={REPOSITORY_URL} className="underline underline-offset-2">
-              {texts.home.projectLink}
-            </a>
-          </p>
-        </CardFooter>
       </Card>
+      {isPanelHidden ? (
+        <HiddenPanel
+          step={step}
+          state={state}
+          onShow={() => {
+            setPanel("reopened");
+          }}
+        />
+      ) : null}
       <ZoneMap
         statuses={state.status === "ready" ? state.statuses.byId : undefined}
         homeZone={homeZone}
         shownZone={shownZone}
+        areControlsHidden={isPanelHidden}
         onPick={(zone) => {
-          setStep(
-            isDefiningHome
-              ? { name: "confirm", zone }
-              : {
-                  name: "visit",
-                  zone,
-                  isFromOutages: leadsBackToOutages(step),
-                },
-          );
+          setStep({ name: isDefiningHome ? "confirm" : "visit", zone });
         }}
       />
     </main>
+  );
+}
+
+type HiddenPanelProps = {
+  step: Step | undefined;
+  state: ZoneStatusesState;
+  onShow: () => void;
+};
+
+/** Le panneau réduit à un bouton : la zone et sa couleur, ou l'étape en cours. */
+function HiddenPanel({ step, state, onShow }: HiddenPanelProps) {
+  const zone = findShownZone(step);
+  if (!zone) {
+    return (
+      <ShowPanelButton
+        content={
+          step?.name === "outages"
+            ? texts.tabs.outages
+            : texts.homeZone.searchLabel
+        }
+        icon={<Search aria-hidden />}
+        onShow={onShow}
+      />
+    );
+  }
+  const status =
+    state.status === "ready" ? state.statuses.byId.get(zone.id) : undefined;
+  return (
+    <ShowPanelButton
+      content={zone.name}
+      icon={status ? <ColorSample fills={[findStatusFill(status)]} /> : null}
+      onShow={onShow}
+    />
   );
 }
 
@@ -179,6 +219,10 @@ function CurrentStep(props: CurrentStepProps) {
     onStep({ name: "home" });
   };
 
+  const showOutages = () => {
+    onStep({ name: "outages" });
+  };
+
   switch (step?.name) {
     case undefined:
       return <p className="text-balance">{texts.home.question}</p>;
@@ -186,24 +230,22 @@ function CurrentStep(props: CurrentStepProps) {
       return (
         <ZoneChooser
           purpose="home"
-          homeZone={homeZone}
           takesFocus={takesFocus}
           onChoose={(zone) => {
             onStep({ name: "confirm", zone });
           }}
-          onBackHome={showHome}
+          onBack={homeZone ? showHome : undefined}
         />
       );
     case "explore":
       return (
         <ZoneChooser
           purpose="visit"
-          homeZone={homeZone}
           takesFocus={takesFocus}
           onChoose={(zone) => {
             onStep({ name: "visit", zone });
           }}
-          onBackHome={showHome}
+          onBack={showOutages}
         />
       );
     case "outages":
@@ -213,7 +255,10 @@ function CurrentStep(props: CurrentStepProps) {
           takesFocus={takesFocus}
           onRetry={props.onRetry}
           onOpen={(zone) => {
-            onStep({ name: "visit", zone, isFromOutages: true });
+            onStep({ name: "visit", zone });
+          }}
+          onSearch={() => {
+            onStep({ name: "explore" });
           }}
         />
       );
@@ -231,66 +276,43 @@ function CurrentStep(props: CurrentStepProps) {
       );
     case "home":
     case "visit":
-      return <ZoneStep {...props} step={step} />;
+      return (
+        <ZoneStep
+          {...props}
+          step={step}
+          onBack={showOutages}
+          onChange={choose}
+        />
+      );
   }
 }
 
-type ZoneStepProps = Omit<CurrentStepProps, "step" | "homeZone"> & {
+type ZoneStepProps = Omit<CurrentStepProps, "step"> & {
   step: Extract<Step, { name: "home" | "visit" }>;
+  onBack: () => void;
+  onChange: () => void;
 };
 
 function ZoneStep(props: ZoneStepProps) {
-  const { step, state, takesFocus, onRetry, onReceipt, onStep } = props;
+  const { step, state, takesFocus, onRetry, onReceipt } = props;
   const { zone } = step;
   const isHome = step.name === "home";
-  const lastAction = findLastAction(step);
   return (
-    <>
-      <ZoneSheet
-        key={zone.id}
+    <ZoneSheet
+      key={zone.id}
+      zone={zone}
+      state={state}
+      takesFocus={takesFocus}
+      onRetry={onRetry}
+      onBack={isHome ? undefined : props.onBack}
+      onChange={isHome ? props.onChange : undefined}
+    >
+      <ReportPanel
         zone={zone}
         isHome={isHome}
         state={state}
-        takesFocus={takesFocus}
-        onRetry={onRetry}
-      >
-        <ReportPanel
-          zone={zone}
-          isHome={isHome}
-          state={state}
-          onReceipt={onReceipt}
-        />
-        <Button
-          variant="outline"
-          onClick={() => {
-            onStep({ name: "explore" });
-          }}
-        >
-          {texts.zoneStatus.visitAnother}
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() => {
-            onStep(lastAction.step);
-          }}
-        >
-          {lastAction.label}
-        </Button>
-      </ZoneSheet>
-      <MapLegend />
-    </>
+        onReceipt={onReceipt}
+      />
+    </ZoneSheet>
   );
-}
-
-/** Le dernier bouton de la fiche : changer sa zone, ou revenir d'où l'on vient. */
-function findLastAction(step: ZoneStepProps["step"]): {
-  label: string;
-  step: ChosenStep;
-} {
-  if (step.name === "home") {
-    return { label: texts.homeZone.change, step: { name: "choose" } };
-  }
-  return leadsBackToOutages(step)
-    ? { label: texts.outages.backToList, step: { name: "outages" } }
-    : { label: texts.zoneStatus.backHome, step: { name: "home" } };
 }

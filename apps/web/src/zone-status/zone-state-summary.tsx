@@ -41,9 +41,7 @@ export function ZoneStateSummary(props: ZoneStateSummaryProps) {
   const isZoneLocked = isLocked(zone, statuses?.byId);
   return (
     <>
-      {isZoneLocked ? (
-        <LockedNotice explanation={texts.zoneStatus.lockedExplanation} />
-      ) : null}
+      {isZoneLocked ? <LockedNotice /> : null}
       {state.status === "loading" && !isZoneLocked ? <LoadingStatuses /> : null}
       {/* Utile aussi à une zone verrouillée : la carte n'a pas ses couleurs. */}
       {state.status === "failed" ? <FailedStatuses onRetry={onRetry} /> : null}
@@ -84,7 +82,7 @@ type OpenZoneStateSummaryProps = {
 function OpenZoneState(props: OpenZoneStateSummaryProps) {
   const { zone, status, now } = props;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1">
       <p className="flex items-center gap-2 text-lg font-semibold">
         <ColorSample fills={[findStatusFill(status)]} />
         {describeState(status)}
@@ -93,11 +91,6 @@ function OpenZoneState(props: OpenZoneStateSummaryProps) {
       {zone.isExtended ? (
         <p className="text-sm text-muted-foreground">
           {texts.zoneStatus.extended}
-        </p>
-      ) : null}
-      {zone.source === "provisional" ? (
-        <p className="text-sm text-muted-foreground">
-          {texts.zoneStatus.provisional}
         </p>
       ) : null}
     </div>
@@ -109,27 +102,27 @@ function StateDetails({ status, now }: { status: ZoneStatus; now: number }) {
   if (!leading) {
     const { lastReport } = status;
     return (
-      <>
-        <p>
-          {lastReport
-            ? texts.zoneStatus.noRecentReport
-            : texts.zoneStatus.noParticipant}
-        </p>
-        {lastReport ? <p>{describeLastReport(lastReport, now)}</p> : null}
-        <p>{texts.zoneStatus.unknown}</p>
-      </>
+      <p className="text-muted-foreground">
+        {lastReport
+          ? describeLastReport(lastReport, now)
+          : texts.zoneStatus.noParticipant}
+      </p>
     );
   }
 
   const contrary = leading === "outage" ? "power" : "outage";
   return (
     <>
-      <p>{describeAnswers(status[leading], now)}</p>
+      <p className="text-muted-foreground">
+        {describeAnswers(status[leading], now)}
+      </p>
       {status.isReturnToConfirm ? (
         <p className="font-medium">{texts.zoneStatus.returnToConfirm}</p>
       ) : null}
       {status[contrary].count > 0 ? (
-        <p>{describeContraryAnswers(contrary, status[contrary], now)}</p>
+        <p className="text-muted-foreground">
+          {describeContraryAnswers(status[contrary], now)}
+        </p>
       ) : null}
     </>
   );

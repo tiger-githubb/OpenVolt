@@ -1,5 +1,3 @@
-import { texts } from "../texts";
-
 const LINK_CLASSES = "underline underline-offset-2";
 
 export function MapSources() {
@@ -19,7 +17,6 @@ export function MapSources() {
       >
         HDX
       </a>
-      {texts.map.sourcesChanged}
     </p>
   );
 }

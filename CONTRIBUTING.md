@@ -56,6 +56,16 @@ pnpm --filter @openvolt/web exec playwright install --only-shell chromium
 pnpm test:e2e
 ```
 
+## Mettre à jour la version de test
+
+Réservé aux mainteneurs, qui ont accès au compte Cloudflare. Avec plusieurs comptes, indiquer le bon dans la variable `CLOUDFLARE_ACCOUNT_ID`. Depuis `main` à jour :
+
+```bash
+pnpm deploy:staging
+```
+
+Cette commande compile le site avec la mention « Test, données fictives », applique les migrations, met en ligne et charge les réponses fictives. Elles s'effacent de la carte en deux heures environ : `pnpm seed:staging` les recharge et remplace toutes les réponses de la base de test.
+
 ## Choisir une tâche
 
 - Une **spec** est une issue qui décrit un résultat attendu. Ses sous-issues sont les **tâches**.

@@ -117,7 +117,7 @@ function OpenReportPanel(props: OpenReportPanelProps) {
       />
       {isCorrecting && step.name !== "sending" ? (
         <Button
-          variant="outline"
+          variant="ghost"
           onClick={() => {
             setStep({ name: "accepted" });
           }}
@@ -145,10 +145,12 @@ function FailedReport({ onRetry, onChange }: FailedReportProps) {
       >
         {texts.report.failed.advice}
       </Notice>
-      <Button onClick={onRetry}>{texts.report.retry}</Button>
-      <Button variant="outline" onClick={onChange}>
-        {texts.report.change}
-      </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button onClick={onRetry}>{texts.report.retry}</Button>
+        <Button variant="outline" onClick={onChange}>
+          {texts.report.change}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -199,23 +201,22 @@ function LastResult(props: LastResultProps) {
   }
   const isAlone = answer === "outage" && status.outage.count <= 1;
   return (
-    <div className="flex flex-col gap-2">
-      <Notice
-        icon={<CircleCheck aria-hidden />}
-        title={texts.report.accepted}
-        takesFocus={step.name === "accepted"}
-      >
-        <p>{describeOwnAnswer(answer, observedAt, now)}</p>
-        {isAlone ? <p>{texts.report.checkBreaker}</p> : null}
-      </Notice>
-      <Button
-        variant="outline"
-        onClick={() => {
-          onCorrect(submissionId);
-        }}
-      >
-        {texts.report.correct}
-      </Button>
-    </div>
+    <Notice
+      icon={<CircleCheck aria-hidden />}
+      title={describeOwnAnswer(answer)}
+      takesFocus={step.name === "accepted"}
+      action={
+        <Button
+          variant="link"
+          onClick={() => {
+            onCorrect(submissionId);
+          }}
+        >
+          {texts.report.correct}
+        </Button>
+      }
+    >
+      {isAlone ? texts.report.checkBreaker : null}
+    </Notice>
   );
 }

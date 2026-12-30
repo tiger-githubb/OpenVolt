@@ -15,8 +15,8 @@ const HOME = "z044";
 const OTHER = "z043";
 
 const findPanel = (page: Page) => page.getByRole("article");
-const findDataAge = (page: Page) => page.getByText(/Mise à jour/);
-const outdated = /Les données ne sont plus à jour/;
+const findDataAge = (page: Page) => page.getByText(/dernières données/);
+const outdated = /Pas à jour/;
 
 const outage = (count: number, lastObservedAt = minutesAgo(0)) =>
   ({
@@ -217,7 +217,7 @@ for (const [name, fail] of [
     await openWithHomeZone(page, HOME);
     await advance(page, 0.1);
     await expectAnswers(page, 3);
-    await expect(findDataAge(page)).toHaveText("Mise à jour à l’instant");
+    await expect(findDataAge(page)).toHaveCount(0);
 
     service.answer = fail;
     await advance(page, 61);
@@ -337,7 +337,6 @@ test("un état calculé plus tôt que celui affiché est ignoré", async ({
     });
   await advance(page, 61);
   expect(service.calls).toBe(2);
-  await expect(findDataAge(page)).toContainText(/il y a 1\smin/);
   await expectAnswers(page, 5);
 });
 
@@ -354,9 +353,8 @@ test("l'ancienneté compte le temps passé dans le cache", async ({ page }) => {
   await advance(page, 0.1);
 
   await expect(
-    findPanel(page).getByText(/4\sréponses, la dernière il y a 6\smin/),
+    findPanel(page).getByText(/4\sréponses, il y a 6\smin/),
   ).toBeVisible();
-  await expect(findDataAge(page)).toHaveText(/Mise à jour il y a 1\smin/);
 });
 
 test("sa réponse survit au cache, même en rechargeant la page", async ({
@@ -458,6 +456,6 @@ test("une mise à jour ne déplace pas le clavier et n'est pas annoncée", async
   const live = page.locator(
     "[role=status], [role=alert], [role=log], [aria-live]",
   );
-  await expect(live.filter({ hasText: /Mise à jour|réponses/ })).toHaveCount(0);
+  await expect(live.filter({ hasText: /données|réponses/ })).toHaveCount(0);
   await expect(live.filter({ has: findDataAge(page) })).toHaveCount(0);
 });

@@ -16,23 +16,35 @@ type HomeTabsProps = {
   /** Vide tant que la zone n'est pas définie : il n'y a alors rien d'autre à voir. */
   tab: HomeTab | undefined;
   onShow: (tab: HomeTab) => void;
+  /** Au bout de la première ligne. */
+  action: ReactNode;
   children: ReactNode;
 };
 
 /** Le haut du panneau, puis le contenu de l'onglet choisi. */
-export function HomeTabs({ tab, onShow, children }: HomeTabsProps) {
+export function HomeTabs({ tab, onShow, action, children }: HomeTabsProps) {
   if (!tab) {
     return (
       <>
-        <AppName />
+        <div className="flex items-center justify-between">
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+            <AppIcon />
+            {texts.app.name}
+          </h1>
+          {action}
+        </div>
         {children}
       </>
     );
   }
   return (
     <Tabs value={tab} onValueChange={onShow} className="gap-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <AppName />
+      <div className="flex items-center gap-2">
+        {/* Les onglets prennent la place du nom, réduit à son icône. */}
+        <h1>
+          <AppIcon />
+          <span className="sr-only">{texts.app.name}</span>
+        </h1>
         <TabsList
           activateOnFocus
           aria-label={texts.tabs.name}
@@ -51,6 +63,7 @@ export function HomeTabs({ tab, onShow, children }: HomeTabsProps) {
             </TabsTrigger>
           ))}
         </TabsList>
+        {action}
       </div>
       <TabsContent key={tab} value={tab} className="flex flex-col gap-3">
         {children}
@@ -59,11 +72,6 @@ export function HomeTabs({ tab, onShow, children }: HomeTabsProps) {
   );
 }
 
-function AppName() {
-  return (
-    <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-      <Zap aria-hidden className="size-5 fill-current" />
-      {texts.app.name}
-    </h1>
-  );
+function AppIcon() {
+  return <Zap aria-hidden className="size-5 fill-current" />;
 }

@@ -84,9 +84,9 @@ test("la liste donne les coupures probables, puis à confirmer, de la plus réce
     page.getByRole("tabpanel", { name: "En ce moment" }),
   ).toBeVisible();
   await expect(findOutages(page)).toHaveText([
-    /^Adétikopé.*Coupure probable, partielle.*6\s?réponses, la dernière il y a 6\smin$/,
-    /^Bè-Kpota.*Coupure probable.*4\s?réponses, la dernière il y a 25\smin$/,
-    /^Tokoin-Aéroport.*Coupure à confirmer.*1\s?réponse, il y a 2\smin$/,
+    /^Adétikopé.*Coupure probable, partielle.*il y a 6\smin$/,
+    /^Bè-Kpota.*Coupure probable.*il y a 25\smin$/,
+    /^Tokoin-Aéroport.*Coupure à confirmer.*il y a 2\smin$/,
   ]);
 });
 
@@ -132,7 +132,7 @@ test("toucher une zone de la liste ouvre sa fiche et la montre sur la carte", as
     }
   }).toPass({ timeout: 5000 });
 
-  await page.getByRole("button", { name: "Revenir à la liste" }).click();
+  await page.getByRole("button", { name: "Retour" }).click();
   await expect(findTitle(page, "Coupures en ce moment")).toBeFocused();
   await expect(findOutages(page)).toHaveCount(3);
 });
@@ -175,7 +175,7 @@ test("sans coupure, la liste ne dit pas qu'il y a du courant", async ({
   const panel = page.getByRole("tabpanel");
   await expect(panel.getByText("Aucune coupure signalée")).toBeVisible();
   await expect(
-    panel.getByText(/ne veut pas dire qu’il y a du courant partout/),
+    panel.getByText("Selon les réponses des habitants."),
   ).toBeVisible();
   await expect(panel.getByText(/disponible/)).toHaveCount(0);
 });
@@ -198,14 +198,12 @@ test("pendant le chargement, puis en cas d'échec, la liste ne dit pas qu'elle e
   await openOutages(page);
   const panel = page.getByRole("tabpanel");
   const empty = panel.getByText("Aucune coupure signalée");
-  await expect(
-    panel.getByText("Chargement de l’état des zones…"),
-  ).toBeVisible();
+  await expect(panel.getByText("Chargement…")).toBeVisible();
   await expect(empty).toHaveCount(0);
 
   fail(undefined);
   await expect(panel.getByRole("alert")).toContainText(
-    "L’état des zones n’a pas pu être chargé",
+    "État des zones indisponible",
   );
   await expect(empty).toHaveCount(0);
 
@@ -244,7 +242,15 @@ test("les onglets et la liste s'utilisent au clavier", async ({ page }) => {
   await expect(findTab(page, "En ce moment")).toBeFocused();
 
   await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Masquer le panneau" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("tabpanel")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Rechercher une zone" }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(findOutages(page).first()).toBeFocused();
   await page.keyboard.press("Enter");
@@ -266,11 +272,11 @@ test("la carte reste visible, même avec une très longue liste", async ({
   await openOutages(page);
   await expect(findOutages(page)).toHaveCount(107);
 
-  const zoomIn = page.getByRole("button", {
-    name: "Zoomer",
+  const overview = page.getByRole("button", {
+    name: "Voir tout le Togo",
     exact: true,
   });
-  await expect(zoomIn).toBeInViewport({ ratio: 1 });
+  await expect(overview).toBeInViewport({ ratio: 1 });
   const list = await page.getByRole("tabpanel").boundingBox();
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   if (isMobile) {

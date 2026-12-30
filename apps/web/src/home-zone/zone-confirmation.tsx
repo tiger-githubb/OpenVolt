@@ -16,14 +16,14 @@ export function ZoneConfirmation(props: ZoneConfirmationProps) {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="font-medium">{texts.homeZone.confirmQuestion}</p>
+        <p className="text-muted-foreground">
+          {texts.homeZone.confirmQuestion}
+        </p>
         <PanelTitle takesFocus>{zone.name}</PanelTitle>
         <p className="text-muted-foreground">{describePlace(zone)}</p>
       </div>
-      {zone.kind === "prefecture" ? (
-        <LockedNotice explanation={texts.homeZone.lockedExplanation} />
-      ) : null}
-      <div className="flex flex-col gap-2">
+      {zone.kind === "prefecture" ? <LockedNotice /> : null}
+      <div className="grid grid-cols-2 gap-2">
         <Button onClick={onConfirm}>{texts.homeZone.confirm}</Button>
         <Button variant="outline" onClick={onChooseAnother}>
           {texts.homeZone.chooseAnother}

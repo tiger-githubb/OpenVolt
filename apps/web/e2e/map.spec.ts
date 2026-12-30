@@ -165,7 +165,9 @@ test("la carte se déplace à un doigt et zoome à deux doigts", async ({
 
 test("les boutons zooment, montrent le Togo et ramènent à Lomé", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, "Sur téléphone, on zoome avec deux doigts");
   await openMap(page);
   const map = findMap(page);
   const gapBefore = await measureGap(page);
@@ -215,6 +217,14 @@ test("les noms ne se chevauchent à aucun niveau de zoom", async ({ page }) => {
     await page.mouse.wheel(0, -150);
     await page.waitForTimeout(30);
   }
+});
+
+test("un bouton montre tout le Togo, puis ramène à Lomé", async ({ page }) => {
+  await openMap(page);
+  await page.getByRole("button", { name: "Voir tout le Togo" }).click();
+  await expect(findMap(page).getByText("Blitta")).toBeInViewport();
+  await page.getByRole("button", { name: "Revenir à Lomé" }).click();
+  await expect(findMap(page).getByText("Lomé-2")).toBeInViewport();
 });
 
 test("une carte impossible à charger peut être redemandée", async ({

@@ -18,16 +18,16 @@ const findPanel = (page: Page) => page.getByRole("article");
 const findButton = (page: Page, name: string) =>
   findPanel(page).getByRole("button", { name, exact: true });
 
-const findNotice = (page: Page, name: string) =>
+const findNotice = (page: Page, name: string | RegExp) =>
   findPanel(page).getByRole("group", { name, exact: true });
 
 const YES = "Oui, j’ai du courant";
 const NO = "Non, pas de courant";
 const STILL_NO = "Toujours pas de courant";
-const RETURNED = "Le courant est revenu";
-const CONFIRMED = "Votre réponse est prise en compte";
-const FAILED = "Votre réponse n’a pas pu être envoyée";
-const BREAKER = /Vérifiez votre disjoncteur/;
+const RETURNED = "C’est revenu, j’ai du courant";
+const CONFIRMED = /^Vous\s: /;
+const FAILED = "Réponse non envoyée";
+const BREAKER = /Vérifiez aussi votre disjoncteur/;
 
 const outage = (count: number) =>
   ({
@@ -67,7 +67,7 @@ test("on répond en un geste, et la fiche et la carte suivent aussitôt", async 
   const panel = findPanel(page);
   await expect(
     panel.getByRole("heading", {
-      name: "Avez-vous du courant en ce moment ?",
+      name: "Avez-vous du courant ?",
     }),
   ).toBeVisible();
   await expect(panel.getByText("Coupure à confirmer")).toBeVisible();
@@ -79,7 +79,7 @@ test("on répond en un geste, et la fiche et la carte suivent aussitôt", async 
   await findButton(page, NO).click();
 
   await expect(findNotice(page, CONFIRMED)).toBeFocused();
-  await expect(findNotice(page, CONFIRMED)).toContainText("Pas de courant");
+  await expect(findNotice(page, CONFIRMED)).toContainText("pas de courant");
   await expect(panel.getByText("Coupure probable")).toBeInViewport();
   await expect(panel.getByText(/^3\sréponses/)).toBeVisible();
   await expect.poll(readFill).not.toBe(oldFill);
@@ -112,7 +112,7 @@ test("après une absence de courant, on peut la prolonger puis annoncer le retou
   await expect(findNotice(page, CONFIRMED)).toBeFocused();
   await findButton(page, RETURNED).click();
 
-  await expect(findNotice(page, CONFIRMED)).toContainText("Courant disponible");
+  await expect(findNotice(page, CONFIRMED)).toContainText("courant disponible");
   await expect(findButton(page, YES)).toBeVisible();
   await expect(findButton(page, NO)).toBeVisible();
 
@@ -132,17 +132,17 @@ test("on corrige une réponse envoyée par erreur", async ({ page }) => {
   await openWithHomeZone(page, BE_KPOTA);
   await findButton(page, NO).click();
 
-  await findButton(page, "Corriger ma réponse").click();
+  await findButton(page, "Corriger").click();
   await expect(
     findPanel(page).getByRole("heading", { name: /^Avez-vous du courant/ }),
   ).toBeFocused();
   // On peut aussi changer d'avis.
-  await findButton(page, "Garder ma réponse").click();
+  await findButton(page, "Annuler").click();
   await expect(findNotice(page, CONFIRMED)).toBeFocused();
-  await findButton(page, "Corriger ma réponse").click();
+  await findButton(page, "Corriger").click();
   await findButton(page, YES).click();
 
-  await expect(findNotice(page, CONFIRMED)).toContainText("Courant disponible");
+  await expect(findNotice(page, CONFIRMED)).toContainText("courant disponible");
   await expect(
     findPanel(page).getByText("Électricité à confirmer"),
   ).toBeVisible();
@@ -172,9 +172,8 @@ test("la fiche explique quoi répondre avec un groupe, une batterie ou du solair
   await openWithHomeZone(page, BE_KPOTA);
 
   await expect(
-    findPanel(page).getByText(/groupe, une batterie ou du solaire/),
-  ).toContainText("« Non, pas de courant »");
-  await expect(findPanel(page).getByText(/vous-même/)).toHaveCount(0);
+    findPanel(page).getByText("Sans compter groupe, batterie ou solaire."),
+  ).toBeVisible();
 });
 
 test("la fiche d'une autre zone rappelle de répondre pour ce qu'on constate soi-même", async ({
@@ -187,16 +186,14 @@ test("la fiche d'une autre zone rappelle de répondre pour ce qu'on constate soi
   await touchZone(page, { id: "z043", hasTouch });
 
   await expect(
-    findPanel(page).getByText(
-      "Répondez seulement si vous constatez vous-même la situation dans cette zone.",
-    ),
+    findPanel(page).getByText("Répondez seulement si vous y êtes."),
   ).toBeVisible();
   await findButton(page, NO).click();
   await expect(findNotice(page, CONFIRMED)).toBeVisible();
   expect(received[0]?.zoneId).toBe("z043");
 
   // Chaque zone garde sa propre dernière réponse.
-  await findButton(page, "Revenir à Ma zone").click();
+  await page.getByRole("tab", { name: "Ma zone" }).click();
   await expect(findButton(page, NO)).toBeVisible();
   await expect(findNotice(page, CONFIRMED)).toHaveCount(0);
 });
@@ -247,7 +244,7 @@ test("un nouvel essai tardif envoie l'ancienneté réelle du constat", async ({
   await page.clock.runFor("10:30");
   isFailing = false;
   await findButton(page, "Réessayer").click();
-  await expect(findNotice(page, CONFIRMED)).toContainText(/il y a 10\smin/);
+  await expect(findNotice(page, CONFIRMED)).toBeVisible();
   expect(received[1]?.ageSeconds).toBeGreaterThanOrEqual(630);
   expect(received[1]?.ageSeconds).toBeLessThan(650);
 });
@@ -256,7 +253,7 @@ test("après un échec, on peut choisir une autre réponse", async ({ page }) =>
   await simulateReports(page, (route) => route.abort());
   await openWithHomeZone(page, BE_KPOTA);
   await findButton(page, NO).click();
-  await findButton(page, "Changer de réponse").click();
+  await findButton(page, "Modifier").click();
 
   await expect(findNotice(page, FAILED)).toHaveCount(0);
   await expect(findQuestion(page)).toBeFocused();
@@ -264,7 +261,7 @@ test("après un échec, on peut choisir une autre réponse", async ({ page }) =>
 });
 
 for (const [status, code, title] of [
-  [400, "invalid_request", "Votre réponse n’a pas été comprise"],
+  [400, "invalid_request", "Réponse non reçue"],
   [404, "unknown_zone", "Cette zone n’existe plus"],
   [400, "invalid_age", "Votre réponse est trop ancienne"],
   [409, "zone_locked", "Cette zone n’est pas encore ouverte"],
@@ -290,7 +287,7 @@ const findQuestion = (page: Page) =>
 async function correctAnswer(page: Page) {
   await openWithHomeZone(page, BE_KPOTA);
   await findButton(page, NO).click();
-  await findButton(page, "Corriger ma réponse").click();
+  await findButton(page, "Corriger").click();
   await findButton(page, YES).click();
 }
 
@@ -303,11 +300,11 @@ test("après l'échec d'une correction, changer de réponse corrige toujours", a
       : acceptReport(route, { id: BE_KPOTA, ...outage(1) }),
   );
   await correctAnswer(page);
-  await findButton(page, "Changer de réponse").click();
+  await findButton(page, "Modifier").click();
 
   await expect(findQuestion(page)).toBeFocused();
   await expect(findButton(page, STILL_NO)).toHaveCount(0);
-  await expect(findButton(page, "Garder ma réponse")).toBeVisible();
+  await expect(findButton(page, "Annuler")).toBeVisible();
   await findButton(page, NO).click();
   await expect(findNotice(page, CONFIRMED)).toBeFocused();
   expect(received.map((report) => report.replacesSubmissionId)).toEqual([
@@ -331,7 +328,7 @@ test("après le refus d'une correction, la réponse suivante corrige toujours", 
     findNotice(page, "Votre réponse est trop ancienne"),
   ).toBeFocused();
   await expect(findButton(page, STILL_NO)).toHaveCount(0);
-  await expect(findButton(page, "Garder ma réponse")).toBeVisible();
+  await expect(findButton(page, "Annuler")).toBeVisible();
   await findButton(page, NO).click();
   await expect(findNotice(page, CONFIRMED)).toBeFocused();
   expect(received[2]?.replacesSubmissionId).toBe(received[0]?.submissionId);
@@ -345,14 +342,14 @@ test("une correction refusée laisse répondre à nouveau", async ({ page }) => 
   );
   await openWithHomeZone(page, BE_KPOTA);
   await findButton(page, NO).click();
-  await findButton(page, "Corriger ma réponse").click();
+  await findButton(page, "Corriger").click();
   await findButton(page, YES).click();
 
   await expect(
     findNotice(page, "Cette réponse ne peut plus être corrigée"),
   ).toBeVisible();
   await expect(findButton(page, YES)).toBeVisible();
-  await expect(findButton(page, "Corriger ma réponse")).toHaveCount(0);
+  await expect(findButton(page, "Corriger")).toHaveCount(0);
 });
 
 test("pendant une suspension, la fiche l'explique sans proposer de répondre", async ({
@@ -372,7 +369,8 @@ test("pendant une suspension, la fiche l'explique sans proposer de répondre", a
 
   // La carte et les autres zones restent consultables.
   await expect(page.locator('[data-zone-id="z061"]')).toBeVisible();
-  await findButton(page, "Voir une autre zone").click();
+  await page.getByRole("tab", { name: "En ce moment" }).click();
+  await page.getByRole("button", { name: "Rechercher une zone" }).click();
   await page.getByRole("searchbox").fill("Zone Portuaire");
   await page.getByRole("button", { name: /^Zone Portuaire/ }).click();
   await expect(findPanel(page).getByText("Coupure probable")).toBeVisible();
@@ -397,9 +395,7 @@ test("pendant l'envoi, un second appui n'envoie rien", async ({ page }) => {
   await openWithHomeZone(page, BE_KPOTA);
   await findButton(page, NO).click();
 
-  await expect(
-    findPanel(page).getByText("Envoi de votre réponse…"),
-  ).toBeVisible();
+  await expect(findPanel(page).getByText("Envoi…")).toBeVisible();
   await expect(findButton(page, NO)).toBeDisabled();
   await expect(findButton(page, YES)).toBeDisabled();
   await findButton(page, NO).click({ force: true });
@@ -470,7 +466,7 @@ test("une réponse de plus de 2 heures ne se corrige plus, mais se prolonge", as
   await expect(findNotice(page, CONFIRMED)).toHaveCount(0);
   await expect(findButton(page, STILL_NO)).toBeVisible();
 
-  await page.clock.runFor("22:00:00");
+  await page.clock.fastForward("22:00:00");
   await expect(findButton(page, NO)).toBeVisible();
 });
 
@@ -484,5 +480,5 @@ test("on répond au clavier", async ({ page }) => {
 
   await expect(findNotice(page, CONFIRMED)).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(findButton(page, "Corriger ma réponse")).toBeFocused();
+  await expect(findButton(page, "Corriger")).toBeFocused();
 });

@@ -4,7 +4,7 @@
  */
 export function createStoredText(key: string) {
   const listeners = new Set<() => void>();
-  let unsaved: string | undefined;
+  let unsaved: string | null | undefined;
 
   const read = () => {
     if (unsaved !== undefined) {
@@ -17,9 +17,14 @@ export function createStoredText(key: string) {
     }
   };
 
-  const write = (text: string) => {
+  /** `null` ne laisse rien sur le téléphone. */
+  const write = (text: string | null) => {
     try {
-      localStorage.setItem(key, text);
+      if (text === null) {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, text);
+      }
       unsaved = undefined;
     } catch {
       unsaved = text;
@@ -39,5 +44,8 @@ export function createStoredText(key: string) {
     };
   };
 
-  return { read, write, subscribe };
+  /** Faux si le texte ne tiendra que le temps de la visite. */
+  const isKept = () => unsaved === undefined;
+
+  return { read, write, subscribe, isKept };
 }

@@ -1,65 +1,34 @@
-import type { ReportReceipt, ReportRefusal } from "@openvolt/core/api";
-import { useState } from "react";
+import type { Outcome } from "./send-report";
 
-import { saveLastAnswer } from "./last-answers";
-import { type PendingReport, sendReport } from "./send-report";
-
+/** Où en est la personne dans la fiche d'une zone. */
 export type Step =
   | { name: "ready" }
   /** De retour à la question, pour corriger une réponse ou en changer. */
   | { name: "answering"; replacesSubmissionId?: string }
-  | { name: "sending"; report: PendingReport }
-  | { name: "accepted" }
-  | { name: "refused"; code: ReportRefusal; replacesSubmissionId?: string }
-  | { name: "failed"; report: PendingReport };
+  | { name: "sending"; replacesSubmissionId?: string }
+  /** Le résultat d'un geste vient de s'afficher et prend le clavier. */
+  | { name: "settled"; replacesSubmissionId?: string }
+  /** Apprise par un refus, avant que l'état des zones ne l'indique. */
+  | { name: "suspended" };
 
 /** La réponse à corriger, gardée tant que la correction n'est pas acceptée. */
 export function findReplacedSubmission(step: Step) {
-  switch (step.name) {
-    case "answering":
-    case "refused":
-      return step.replacesSubmissionId;
-    case "sending":
-    case "failed":
-      return step.report.replacesSubmissionId;
-    case "ready":
-    case "accepted":
-      return undefined;
-  }
+  return "replacesSubmissionId" in step ? step.replacesSubmissionId : undefined;
 }
 
-/** Où en est la personne, de la question à la confirmation. */
-export function useReportStep(onReceipt: (receipt: ReportReceipt) => void) {
-  const [step, setStep] = useState<Step>({ name: "ready" });
-
-  const send = async (report: PendingReport) => {
-    setStep({ name: "sending", report });
-    const outcome = await sendReport(report);
-    switch (outcome.status) {
-      case "accepted": {
-        const { zoneId, submissionId, answer, observedAt } = report;
-        saveLastAnswer(zoneId, { submissionId, answer, observedAt });
-        onReceipt(outcome.receipt);
-        setStep({ name: "accepted" });
-        return;
-      }
-      case "refused":
-        if (outcome.code === "invalid_replacement") {
-          // Il n'y a plus rien à corriger : la suite est une nouvelle réponse.
-          saveLastAnswer(report.zoneId);
-          setStep({ name: "refused", code: outcome.code });
-          return;
-        }
-        setStep({
-          name: "refused",
-          code: outcome.code,
-          replacesSubmissionId: report.replacesSubmissionId,
-        });
-        return;
-      case "failed":
-        setStep({ name: "failed", report });
-    }
+export function findNextStep(
+  outcome: Outcome,
+  replacesSubmissionId: string | undefined,
+): Step {
+  const code = outcome.status === "refused" ? outcome.code : undefined;
+  if (code === "reports_suspended") {
+    return { name: "suspended" };
+  }
+  // Un autre refus laisse la correction à faire.
+  const isStillCorrecting =
+    code !== undefined && code !== "invalid_replacement";
+  return {
+    name: "settled",
+    replacesSubmissionId: isStillCorrecting ? replacesSubmissionId : undefined,
   };
-
-  return { step, setStep, send };
 }

@@ -5,7 +5,7 @@ import type {
 } from "@openvolt/core/api";
 import { considerAge } from "@openvolt/core/confidence";
 import { zones } from "@openvolt/core/zones";
-import { eq, type SQL, sql } from "drizzle-orm";
+import { and, eq, ne, type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import { reports } from "./database/schema";
@@ -80,8 +80,11 @@ export async function receiveReport(
         .select(
           sql`SELECT
             NULL, ${zoneId}, ${answer}, ${observedAt}, ${now.getTime()},
-            ${consideration}, NULL, ${phoneCode}, ${submissionId},
-            ${findReplacedId(submission)}
+            CASE WHEN ${isOutdated(submission, observedAt)}
+              THEN 'replaced' ELSE ${consideration} END,
+            NULL, ${phoneCode}, ${submissionId}, replaced_id
+          -- LIMIT évite que SQLite cherche deux fois la réponse à remplacer.
+          FROM (SELECT ${findReplacedId(submission)} AS replaced_id LIMIT 1)
           WHERE ${refusal} IS NULL`,
         )
         .onConflictDoNothing({ target: reports.submissionId }),
@@ -94,7 +97,10 @@ export async function receiveReport(
             database
               .select({ id: reports.replacesId })
               .from(reports)
-              .where(isThisSubmission),
+              // Dépassée dès son arrivée, une correction ne remplace rien.
+              .where(
+                and(isThisSubmission, ne(reports.consideration, "replaced")),
+              ),
           ),
         ),
       database
@@ -163,16 +169,33 @@ function findRefusal(submission: ReportSubmission, now: Date): SQL {
 function findReplacedId(submission: ReportSubmission): SQL {
   const { zoneId, phoneCode, replacesSubmissionId } = submission;
   return sql`(
-    WITH RECURSIVE corrections (id) AS (
-      SELECT id FROM reports
+    WITH RECURSIVE corrections (id, consideration) AS (
+      SELECT id, consideration FROM reports
       WHERE submission_id = ${replacesSubmissionId ?? null}
         AND phone_code = ${phoneCode}
         AND zone_id = ${zoneId}
       UNION
-      SELECT reports.id FROM corrections
+      SELECT reports.id, reports.consideration FROM corrections
       JOIN reports ON reports.replaces_id = corrections.id
       WHERE reports.phone_code = ${phoneCode}
     )
-    SELECT max(id) FROM corrections
+    SELECT id FROM corrections
+    ORDER BY consideration = 'replaced', id DESC
+    LIMIT 1
+  )`;
+}
+
+/**
+ * Une correction gardée sans réseau peut arriver après une autre, plus récente :
+ * elle rejoint alors l'historique sans prendre sa place. Elle reste toujours
+ * plus récente que la réponse qu'elle désigne, même si l'heure du téléphone a
+ * changé entre-temps.
+ */
+function isOutdated(submission: ReportSubmission, observedAt: number): SQL {
+  return sql`EXISTS (
+    SELECT 1 FROM reports
+    WHERE id = replaced_id
+      AND submission_id <> ${submission.replacesSubmissionId ?? null}
+      AND observed_at > ${observedAt}
   )`;
 }

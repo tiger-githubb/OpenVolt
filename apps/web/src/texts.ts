@@ -132,11 +132,37 @@ export const texts = {
       "Pour l’instant, vous êtes la seule personne à le signaler ici. Vérifiez votre disjoncteur\u00a0: le problème vient peut-être de chez vous.",
     correct: "Corriger ma réponse",
     keep: "Garder ma réponse",
+    /** On ne sait pas toujours si l'envoi est arrivé : ne pas l'affirmer. */
+    waiting: {
+      title: "Sera envoyé quand vous rouvrirez Ezo",
+      advice:
+        "L’envoi n’est pas confirmé. Votre réponse est gardée sur ce téléphone et ne comptera qu’une fois. Si vous laissez Ezo ouvert, il réessaie tout seul.",
+    },
+    /** Quand le navigateur refuse de garder la réponse. */
     failed: {
       title: "Votre réponse n’a pas pu être envoyée",
       advice:
-        "Vérifiez votre connexion, puis réessayez. Votre réponse ne comptera qu’une fois.",
+        "Laissez cette page ouverte\u00a0: Ezo réessaie tout seul. Votre réponse ne comptera qu’une fois.",
     },
+    /** Ce qu'est devenue une réponse qui n'attend plus. */
+    news: {
+      late: {
+        title: "Votre réponse est enregistrée",
+        advice:
+          "Elle date de plus de 2\u00a0h\u00a0: elle complète l’historique, sans changer la carte.",
+      },
+      expired: {
+        title: "Votre réponse ne sera plus envoyée",
+        advice:
+          "D’après l’heure de ce téléphone, elle date de plus de 24\u00a0h. Répondez à nouveau, selon ce que vous constatez maintenant.",
+      },
+      undated: {
+        title: "Votre réponse ne sera plus envoyée",
+        advice:
+          "L’heure de ce téléphone a changé\u00a0: Ezo ne sait plus de quand date votre réponse. Répondez à nouveau, selon ce que vous constatez maintenant.",
+      },
+    },
+    dismiss: "J’ai compris",
     retry: "Réessayer",
     change: "Changer de réponse",
     refusals: {
@@ -292,6 +318,16 @@ export function describeOwnAnswer(
   now: number,
 ) {
   return `${ANSWER_MEANINGS[answer].own}, ${describeAge(observedAt, now)}.`;
+}
+
+/** La réponse dont on annonce le sort, avec sa zone : ce n'est pas toujours la fiche ouverte. */
+export function describeNewsReport(
+  { answer, observedAt }: { answer: Answer; observedAt: number },
+  { zoneName, now }: { zoneName: string | undefined; now: number | undefined },
+) {
+  const place = zoneName ? ` pour ${zoneName}` : "";
+  const age = now === undefined ? "" : `, ${describeAge(observedAt, now)}`;
+  return `Votre réponse${place}\u00a0: ${ANSWER_MEANINGS[answer].last}${age}.`;
 }
 
 /** Les réponses qui ne vont pas dans le sens de l'état affiché. */

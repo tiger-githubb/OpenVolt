@@ -438,6 +438,9 @@ test("la suspension des réponses est relue à chaque mise à jour", async ({
   await no.click();
   await expect(suspended).toBeVisible();
   await advance(page, 61);
+  await expect(suspended).toHaveCount(0);
+  // La réponse refusée attend toujours, et on peut en changer.
+  await page.getByRole("button", { name: "Changer de réponse" }).click();
   await expect(no).toBeVisible();
 });
 

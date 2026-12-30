@@ -160,6 +160,17 @@ describe("POST /v1/reports", () => {
     });
   });
 
+  it("une réponse arrivée en retard ne remplace pas une plus récente du même téléphone", async () => {
+    const phoneCode = crypto.randomUUID();
+    await send({ phoneCode, answer: "power" });
+
+    expect((await send({ phoneCode, ageSeconds: 1800 })).zone).toMatchObject({
+      state: "power_unconfirmed",
+      outage: { count: 0 },
+      power: { count: 1 },
+    });
+  });
+
   it("un signalement observé il y a plus de 2 heures ne change pas la carte", async () => {
     const { zone } = await send({ ageSeconds: 2 * HOUR_SECONDS + 1 });
 
@@ -323,6 +334,44 @@ describe("Correction", () => {
         { answer: "power", consideration: "replaced" },
         { answer: "outage", consideration: "counted" },
       ]);
+    });
+
+    it("ne remplace pas une correction plus récente quand elle arrive après elle", async () => {
+      await post(first);
+      advance({ minutes: 10 });
+      await post(buildCorrection({ answer: "outage" }));
+      advance({ minutes: 5 });
+      const delayed = buildCorrection({ ageSeconds: 10 * 60 });
+      const { zone } = await send(delayed);
+
+      expect(zone).toMatchObject({ outage: { count: 1 }, power: { count: 0 } });
+      expect(await readHistory()).toEqual([
+        { answer: "outage", consideration: "replaced" },
+        { answer: "outage", consideration: "counted" },
+        { answer: "power", consideration: "replaced" },
+      ]);
+
+      // Un nouvel essai n'y change rien, et la suivante corrige la bonne.
+      await post(delayed);
+      await post(buildCorrection());
+      expect(await readHistory()).toEqual([
+        { answer: "outage", consideration: "replaced" },
+        { answer: "outage", consideration: "replaced" },
+        { answer: "power", consideration: "replaced" },
+        { answer: "power", consideration: "counted" },
+      ]);
+    });
+
+    it("ne change pas la carte quand elle arrive plus de 2 heures après", async () => {
+      await post(first);
+      advance({ minutes: 100 });
+      await post(buildCorrection({ answer: "outage" }));
+      advance({ minutes: 60 });
+      const { zone } = await send(
+        buildCorrection({ ageSeconds: 2.5 * HOUR_SECONDS }),
+      );
+
+      expect(zone).toMatchObject({ outage: { count: 1 }, power: { count: 0 } });
     });
 
     it("est refusée une fois les liens effacés", async () => {

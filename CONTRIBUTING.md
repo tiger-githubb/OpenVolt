@@ -26,6 +26,14 @@ Vérifiez que <http://localhost:8787/health> renvoie `"status":"ok"`.
 
 Les agents d'IA sont acceptés. [AGENTS.md](AGENTS.md) leur donne les règles du projet, et vous restez responsable de ce que vous proposez.
 
+Pour installer les skills du projet, à la version choisie par les mainteneurs :
+
+```bash
+npx skills install
+```
+
+Ils viennent de [shadcn](https://github.com/shadcn-ui/ui), [Cloudflare](https://github.com/cloudflare/skills) et [Vercel](https://github.com/vercel-labs/agent-skills). La liste est dans `skills-lock.json`. Leurs fichiers ne sont pas copiés dans le dépôt.
+
 ## Proposer une modification
 
 1. Pour un changement important, ouvrez d'abord une issue.

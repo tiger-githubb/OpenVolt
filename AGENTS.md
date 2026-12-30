@@ -6,6 +6,7 @@ Projet open source qui construit **Ezo**, une carte simple des coupures d'élect
 - **Pour le périmètre et les règles produit** : [docs/brief-v1.md](docs/brief-v1.md) fait référence. Les pages `architecture`, `roadmap`, `fonctionnement`, `sources` et `recherche` décrivent des pistes à long terme, pas la V1.
 - **Avant d'écrire ou de relire du code** : [docs/standards-de-code.md](docs/standards-de-code.md).
 - **Avant de toucher à l'interface** : [docs/design-system.md](docs/design-system.md).
+- **Avant de travailler sur shadcn, React ou Cloudflare Workers** : utiliser le skill correspondant. S'il manque, lancer `npx skills install`.
 - **Avant d'ouvrir une PR** : [CONTRIBUTING.md](CONTRIBUTING.md). `pnpm check` doit passer.
 
 ## Garde-fous

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://localhost:8790";
+// Un autre port permet de tester deux copies du dépôt en même temps.
+const port = process.env.PREVIEW_PORT ?? "8790";
+const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -12,7 +14,7 @@ export default defineConfig({
   ],
   // Le site compilé est servi par le vrai Worker, comme en ligne.
   webServer: {
-    command: "node --run preview",
+    command: `npx wrangler dev --port ${port}`,
     cwd: "../api",
     url: `${baseURL}/health`,
     reuseExistingServer: !process.env.CI,

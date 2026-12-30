@@ -26,6 +26,14 @@ Vérifiez que <http://localhost:8787/health> renvoie `"status":"ok"`.
 
 Les agents d'IA sont acceptés. [AGENTS.md](AGENTS.md) leur donne les règles du projet, et vous restez responsable de ce que vous proposez.
 
+Pour installer les skills du projet, à la version choisie par les mainteneurs :
+
+```bash
+npx skills install
+```
+
+Ils viennent de [shadcn](https://github.com/shadcn-ui/ui), [Cloudflare](https://github.com/cloudflare/skills), [Vercel](https://github.com/vercel-labs/agent-skills) et [Addy Osmani](https://github.com/addyosmani/agent-skills). La liste est dans `skills-lock.json`. Leurs fichiers ne sont pas copiés dans le dépôt.
+
 ## Proposer une modification
 
 1. Pour un changement important, ouvrez d'abord une issue.
@@ -34,7 +42,9 @@ Les agents d'IA sont acceptés. [AGENTS.md](AGENTS.md) leur donne les règles du
 4. Suivez les [standards de code](docs/standards-de-code.md) et le [design system](docs/design-system.md), puis lancez `pnpm check`.
 5. Ouvrez une Pull Request vers `main` et remplissez le modèle.
 
-`pnpm format` corrige la mise en forme. Les PR sont fusionnées en squash.
+`pnpm format` corrige la mise en forme.
+
+Le titre de la PR devient le message du commit. Il commence par `feat:`, `fix:`, `docs:`, `refactor:`, `test:` ou `chore:`, suivi de ce qui change. Un remaniement de code existant a sa propre PR.
 
 ## Fournir des preuves
 

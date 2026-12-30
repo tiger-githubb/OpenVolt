@@ -66,6 +66,16 @@ pnpm deploy:staging
 
 Cette commande compile le site avec la mention « Test, données fictives », applique les migrations, met en ligne et charge les réponses fictives. Elles s'effacent de la carte en deux heures environ : `pnpm seed:staging` les recharge et remplace toutes les réponses de la base de test.
 
+## Mettre à jour la production
+
+Réservé aux mainteneurs, depuis `main` à jour et avec la CI réussie :
+
+```bash
+pnpm deploy:production
+```
+
+La production ne reçoit jamais de données fictives. Les signalements y sont suspendus jusqu'à la fin de #22 : les reprendre demande l'accord d'un mainteneur, depuis le tableau de bord.
+
 ## Choisir une tâche
 
 - Une **spec** est une issue qui décrit un résultat attendu. Ses sous-issues sont les **tâches**.

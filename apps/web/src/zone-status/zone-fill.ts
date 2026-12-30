@@ -18,7 +18,21 @@ export const STATE_FILLS: Record<ZoneState, string[]> = {
   no_information: ["fill-no-information"],
 };
 
-export function findStatusFill({ state, shade }: ZoneStatus) {
+export const NO_OUTAGE_FILL = "fill-no-outage";
+
+/**
+ * Personne ne signale de coupure en ce moment. Une dernière réponse « pas de
+ * courant » empêche de le dire : la coupure a pu durer sans nouvelle réponse.
+ */
+export function hasNoReportedOutage({ state, lastReport }: ZoneStatus) {
+  return state === "no_information" && lastReport?.answer !== "outage";
+}
+
+export function findStatusFill(status: ZoneStatus) {
+  const { state, shade } = status;
+  if (hasNoReportedOutage(status)) {
+    return NO_OUTAGE_FILL;
+  }
   return STATE_FILLS[state][(shade ?? 1) - 1];
 }
 

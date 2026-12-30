@@ -26,6 +26,7 @@ Les composants utilisent des noms de rôle, jamais une valeur écrite sur place.
 | Coupure probable        | Orange, du clair au profond | 3 à 4, 5 à 9, 10+ |
 | Électricité à confirmer | Bleu très pâle, puis pâle   | 1, 2              |
 | Électricité disponible  | Bleu, moyen puis soutenu    | 3 à 5, 6+         |
+| Pas de coupure signalée | Bleu très clair             | aucun             |
 | Aucune information      | Blanc cassé                 | aucun             |
 | Pas encore ouvert       | Gris, avec un cadenas       | aucun             |
 

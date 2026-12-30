@@ -96,7 +96,7 @@ for (const [name, status, lines] of [
   [
     "aucun participant",
     {},
-    ["Aucune information", "Pas encore de réponse ici"],
+    ["Pas de coupure signalée", "Pas encore de réponse ici"],
   ],
   [
     "aucune réponse récente",
@@ -145,7 +145,9 @@ test("la fiche prévient d'une zone étendue", async ({ page }) => {
     localStorage.setItem("ezo.home-zone", "z044");
     dispatchEvent(new StorageEvent("storage"));
   });
-  await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
+  await expect(
+    findPanel(page).getByText("Pas de coupure signalée"),
+  ).toBeVisible();
   await expect(findPanel(page).getByText(extended)).toHaveCount(0);
 });
 
@@ -181,7 +183,9 @@ test("chaque état et chaque nuance a sa couleur sur la carte", async ({
   });
   await simulateStatuses(page, described, { lockedIds: ["z001"] });
   await openWithHomeZone(page, BE_KPOTA);
-  await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
+  await expect(
+    findPanel(page).getByText("Pas de coupure signalée"),
+  ).toBeVisible();
 
   const fills = await Promise.all(
     Object.keys(described).map((id) => readFill(page, id)),
@@ -198,6 +202,7 @@ test("la légende nomme chaque couleur", async ({ page }) => {
 
   await expect(page.getByRole("list", { name: "Légende" })).toHaveText(
     [
+      "Pas de coupure signalée",
       "Coupure à confirmer",
       "Coupure probable",
       "Électricité à confirmer",
@@ -216,7 +221,9 @@ test("une zone verrouillée par les mainteneurs n'affiche aucun état", async ({
   await openWithHomeZone(page, BE_KPOTA);
 
   await expect(findPanel(page).getByText("Pas encore ouvert")).toBeVisible();
-  await expect(findPanel(page).getByText("Aucune information")).toHaveCount(0);
+  await expect(
+    findPanel(page).getByText("Pas de coupure signalée"),
+  ).toHaveCount(0);
 });
 
 test("toucher une autre zone ouvre sa fiche, puis on revient à la sienne", async ({
@@ -232,7 +239,7 @@ test("toucher une autre zone ouvre sa fiche, puis on revient à la sienne", asyn
   });
   await openWithHomeZone(page, "z063");
   const panel = findPanel(page);
-  await expect(panel.getByText("Aucune information")).toBeVisible();
+  await expect(panel.getByText("Pas de coupure signalée")).toBeVisible();
 
   await touchZone(page, { id: "z043", hasTouch });
 
@@ -281,7 +288,9 @@ test("le chargement est annoncé, sans laisser croire qu'il y a du courant", asy
   // Mouvements réduits : l'icône ne tourne pas.
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   sendAnswer(undefined);
-  await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
+  await expect(
+    findPanel(page).getByText("Pas de coupure signalée"),
+  ).toBeVisible();
   await expect(loading).toHaveCount(0);
 });
 
@@ -300,10 +309,10 @@ for (const [name, response] of [
     await expect(panel.getByRole("alert")).toContainText(
       "État des zones indisponible",
     );
-    await expect(panel.getByText("Aucune information")).toHaveCount(0);
+    await expect(panel.getByText("Pas de coupure signalée")).toHaveCount(0);
 
     isFailing = false;
     await panel.getByRole("button", { name: "Réessayer" }).click();
-    await expect(panel.getByText("Aucune information")).toBeVisible();
+    await expect(panel.getByText("Pas de coupure signalée")).toBeVisible();
   });
 }

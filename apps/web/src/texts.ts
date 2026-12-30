@@ -5,6 +5,8 @@ import {
 } from "@openvolt/core/confidence";
 import type { Zone } from "@openvolt/core/zones";
 
+import { hasNoReportedOutage } from "./zone-status/zone-fill";
+
 /** Tous les textes affichés, réunis ici pour pouvoir être traduits. */
 export const texts = {
   app: {
@@ -79,6 +81,7 @@ export const texts = {
       power_unconfirmed: "Électricité à confirmer",
       power_available: "Électricité disponible",
     },
+    noOutage: "Pas de coupure signalée",
     partialOutage: "Coupure probable, partielle",
     returnToConfirm: "Retour de l’électricité à confirmer",
     noParticipant: "Pas encore de réponse ici",
@@ -189,7 +192,11 @@ export function describePlace(zone: Zone) {
     : zone.prefecture;
 }
 
-export function describeState({ state, isPartial }: ZoneStatus) {
+export function describeState(status: ZoneStatus) {
+  const { state, isPartial } = status;
+  if (hasNoReportedOutage(status)) {
+    return texts.zoneStatus.noOutage;
+  }
   return isPartial
     ? texts.zoneStatus.partialOutage
     : texts.zoneStatus.states[state];

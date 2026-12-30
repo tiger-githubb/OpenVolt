@@ -42,6 +42,7 @@ _Avoid_ : retour du courant, probablement disponible
 
 **Aucune information** :
 État d'une **zone** sans **signalement** depuis plus de 2 heures. Il ne signifie jamais que l'électricité est disponible.
+Si la dernière réponse n'était pas « pas de courant », l'écran affiche « Pas de coupure signalée » : personne n'a signalé de coupure, ce qui ne prouve pas qu'il y a du courant.
 _Avoid_ : pas de coupure, état inconnu
 
 **Coupure programmée** :

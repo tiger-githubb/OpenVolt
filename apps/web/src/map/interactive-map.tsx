@@ -18,6 +18,8 @@ import { addSurroundings, LOME_BOUNDS, TOGO_BOUNDS } from "./view";
 export type ZoneMapProps = MarkedZones & {
   /** Toucher une zone la propose, ou ouvre sa fiche. */
   onPick: (zone: Zone) => void;
+  /** Chercher sa zone avec sa position. */
+  onLocate: (() => void) | undefined;
   /** Pour ne voir que la carte. */
   areControlsHidden: boolean;
 };
@@ -137,6 +139,7 @@ export function InteractiveMap(props: ZoneMapProps & { shapes: MapShapes }) {
         >
           {areControlsHidden ? null : (
             <MapControls
+              onLocate={props.onLocate}
               isOverview={isOverview}
               onZoomIn={() => controllerRef.current?.zoomIn()}
               onZoomOut={() => controllerRef.current?.zoomOut()}

@@ -132,7 +132,9 @@ test("ouvrir une zone coupée accélère les mises à jour", async ({
   const service = await simulateService(page, countCalls(OTHER, outage));
   await openWithHomeZone(page, "z063");
   await advance(page, 1);
-  await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
+  await expect(
+    findPanel(page).getByText("Pas de coupure signalée"),
+  ).toBeVisible();
   await advance(page, 70);
   expect(service.calls).toBe(1);
 

@@ -16,13 +16,15 @@ import { type Ref, useRef, useState } from "react";
 import { useArrivalFocus } from "../arrival-focus";
 import { PanelTitle } from "../panel-title";
 import { describePlace, texts } from "../texts";
-import { PositionChoice } from "./position-choice";
+import { PositionChoice, type PositionSearch } from "./position-choice";
 import { searchZones } from "./search-zones";
 
 type ZoneChooserProps = {
   /** Définir sa zone, ou seulement en consulter une autre. */
   purpose: "home" | "visit";
   takesFocus: boolean;
+  /** La recherche de position déjà lancée depuis la carte. */
+  positionSearch?: PositionSearch | undefined;
   onChoose: (zone: Zone) => void;
   /** Absent à la première visite : il faut choisir. */
   onBack: (() => void) | undefined;
@@ -78,7 +80,11 @@ export function ZoneChooser(props: ZoneChooserProps) {
       <ZoneResults ref={resultsRef} results={results} onChoose={onChoose} />
       {/* Reste monté : une recherche de position en cours continue. */}
       <div className={results ? "hidden" : "flex flex-col gap-3"}>
-        <PositionChoice onChoose={onChoose} />
+        <PositionChoice
+          key={props.positionSearch?.id}
+          search={props.positionSearch}
+          onChoose={onChoose}
+        />
       </div>
     </form>
   );

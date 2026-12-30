@@ -16,7 +16,7 @@ Un compte aide à limiter les abus, mais décourage la participation et oblige �
 
 ## Conséquences
 
-- Une personne motivée peut contourner les limites en changeant de code.
+- Une personne peut facilement se faire passer pour plusieurs téléphones, par exemple avec des fenêtres privées. Ce risque est accepté au départ.
 - Le suivi d'un même téléphone sur plusieurs mois est volontairement impossible.
 - Changer de téléphone ou effacer les données du navigateur fait perdre la zone retenue.
 

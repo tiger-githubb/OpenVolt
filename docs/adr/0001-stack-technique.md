@@ -12,7 +12,7 @@ OpenVolt démarre avec un budget de 0 $. La V1 doit recevoir des signalements ci
 - API avec Hono sur Cloudflare Workers.
 - Base Cloudflare D1, avec Drizzle.
 - Monorepo pnpm et TypeScript.
-- Mise à jour de la carte par polling versionné.
+- Mise à jour de la carte par polling.
 - Code sous licence AGPL-3.0.
 
 ## Raisons

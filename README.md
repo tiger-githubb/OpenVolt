@@ -1,6 +1,6 @@
 # OpenVolt
 
-**Quand le courant se coupe, comment savoir si la panne touche aussi le reste du quartier ?**
+**Quand le courant se coupe, comment savoir si la coupure touche aussi le reste du quartier ?**
 
 OpenVolt est une initiative communautaire open source, indépendante et sans vocation commerciale. Elle construit **Ezo**, une carte très simple des coupures. En commençant au Togo, nous voulons construire une carte qui aide chacun à repérer les coupures d’électricité, à suivre leur étendue et à savoir où le courant est revenu.
 
@@ -58,4 +58,4 @@ Pour signaler une faille de sécurité, suivez la [politique de sécurité](SECU
 
 Copyright (C) 2026 tiger-githubb et les contributeurs d’OpenVolt.
 
-Le code est publié sous licence [AGPL-3.0](LICENSE). Si vous proposez une version modifiée en ligne, vous devez offrir son code source à ses utilisateurs, sous la même licence. La licence n’accorde aucun droit sur le nom et le logo OpenVolt.
+Le code est publié sous licence [AGPL-3.0](LICENSE). Si vous proposez une version modifiée en ligne, vous devez offrir son code source à ses utilisateurs, sous la même licence. La licence n’accorde aucun droit sur les noms et logos OpenVolt et Ezo.

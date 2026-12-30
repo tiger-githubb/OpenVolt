@@ -99,3 +99,29 @@ export type ReportRefusal = (typeof REPORT_REFUSALS)[number];
 export const reportRefusalSchema = z.object({
   error: z.object({ code: z.enum(REPORT_REFUSALS), message: z.string() }),
 });
+
+export const openingRequestSchema = z.object({
+  prefectureId: z.string().check(z.maxLength(20)),
+  /** Pseudonyme aléatoire de ce téléphone. */
+  phoneCode: z.uuid(),
+});
+
+export type OpeningRequest = z.infer<typeof openingRequestSchema>;
+
+/** Ne dit pas si ce téléphone avait déjà fait la demande. */
+export const openingReceiptSchema = z.object({ prefectureId: z.string() });
+
+export type OpeningReceipt = z.infer<typeof openingReceiptSchema>;
+
+/** Les raisons de refuser une demande d'ouverture. */
+export const OPENING_REFUSALS = [
+  "invalid_request",
+  "unknown_prefecture",
+  "prefecture_open",
+] as const;
+
+export type OpeningRefusal = (typeof OPENING_REFUSALS)[number];
+
+export const openingRefusalSchema = z.object({
+  error: z.object({ code: z.enum(OPENING_REFUSALS), message: z.string() }),
+});

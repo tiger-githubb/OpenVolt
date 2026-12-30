@@ -25,7 +25,7 @@ Ouvrez <http://localhost:8787> : la première page d'Ezo s'affiche et se met à 
 pnpm seed
 ```
 
-Cette commande remplace les signalements de votre base locale par des réponses fictives, qui montrent chaque état et chaque nuance. Rechargez la page, au besoin après une minute : l'API garde l'état des zones 60 secondes. Les réponses vieillissent comme de vraies, et la carte redevient blanche en un peu moins de deux heures. Relancez alors la commande.
+Cette commande remplace les signalements et les demandes d'ouverture de votre base locale par des données fictives, qui montrent chaque état et chaque nuance. Rechargez la page, au besoin après une minute : l'API garde l'état des zones 60 secondes. Les réponses vieillissent comme de vraies, et la carte redevient blanche en un peu moins de deux heures. Relancez alors la commande.
 
 ### Modifier la base
 

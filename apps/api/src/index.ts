@@ -1,4 +1,7 @@
 import {
+  type OpeningReceipt,
+  type OpeningRefusal,
+  openingRequestSchema,
   type ReportReceipt,
   type ReportRefusal,
   reportSubmissionSchema,
@@ -10,6 +13,10 @@ import { adminRoutes } from "./admin/admin-routes";
 import { authRoutes } from "./admin/auth-routes";
 import type { Bindings } from "./bindings";
 import { describeApi } from "./openapi";
+import {
+  OPENING_REFUSAL_ANSWERS,
+  receiveOpeningRequest,
+} from "./opening-requests";
 import { receiveReport, REFUSALS } from "./reports";
 import {
   type CalculatedStatuses,
@@ -19,7 +26,7 @@ import {
 import { listZones } from "./zones";
 
 const STATUS_CACHE_SECONDS = 60;
-const LONGEST_REPORT_BYTES = 2048;
+const LONGEST_BODY_BYTES = 2048;
 
 const app = new Hono<{ Bindings: Bindings }>();
 
@@ -55,7 +62,7 @@ function refuseReport(c: Context, code: ReportRefusal) {
 app.post(
   "/v1/reports",
   bodyLimit({
-    maxSize: LONGEST_REPORT_BYTES,
+    maxSize: LONGEST_BODY_BYTES,
     onError: (c) => refuseReport(c, "invalid_request"),
   }),
   async (c) => {
@@ -68,6 +75,34 @@ app.post(
     return "refusal" in result
       ? refuseReport(c, result.refusal)
       : c.json(result satisfies ReportReceipt, 201);
+  },
+);
+
+function refuseOpening(c: Context, code: OpeningRefusal) {
+  const { httpStatus, message } = OPENING_REFUSAL_ANSWERS[code];
+  return c.json({ error: { code, message } }, httpStatus);
+}
+
+app.post(
+  "/v1/opening-requests",
+  bodyLimit({
+    maxSize: LONGEST_BODY_BYTES,
+    onError: (c) => refuseOpening(c, "invalid_request"),
+  }),
+  async (c) => {
+    const body: unknown = await c.req.json().catch(() => undefined);
+    const request = openingRequestSchema.safeParse(body);
+    if (!request.success) {
+      return refuseOpening(c, "invalid_request");
+    }
+    const result = await receiveOpeningRequest(
+      c.env.DB,
+      request.data,
+      new Date(),
+    );
+    return "refusal" in result
+      ? refuseOpening(c, result.refusal)
+      : c.json(result satisfies OpeningReceipt, 201);
   },
 );
 

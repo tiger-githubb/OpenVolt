@@ -7,7 +7,8 @@ import {
 import {
   errorSchema,
   healthSchema,
-  REPORT_REFUSALS,
+  openingReceiptSchema,
+  openingRequestSchema,
   reportReceiptSchema,
   reportSubmissionSchema,
   zoneListSchema,
@@ -18,6 +19,7 @@ import * as z from "zod/mini";
 
 import { ACTION_REFUSALS } from "./admin/admin-routes";
 import { ACCESS_REFUSALS } from "./admin/session";
+import { OPENING_REFUSAL_ANSWERS } from "./opening-requests";
 import { REFUSALS } from "./reports";
 
 const SCHEMA_PATH = "#/components/schemas/";
@@ -49,6 +51,15 @@ sharedSchemas.add(reportSubmissionSchema, {
 sharedSchemas.add(reportReceiptSchema, {
   id: "ReportReceipt",
   description: "Le nouvel état de la zone, signalement compris.",
+});
+sharedSchemas.add(openingRequestSchema, {
+  id: "OpeningRequest",
+  description:
+    "Le souhait de voir une préfecture ouverte aux signalements. `prefectureId` est l'identifiant d'une zone de type « prefecture ». Un téléphone compte une fois par préfecture.",
+});
+sharedSchemas.add(openingReceiptSchema, {
+  id: "OpeningReceipt",
+  description: "La préfecture demandée. Aucune date n'est promise.",
 });
 sharedSchemas.add(detailedReportPageSchema, {
   id: "DetailedReportPage",
@@ -106,18 +117,20 @@ function describeRead(id: string, summary: string, schemaName: string) {
   };
 }
 
+type Refusals = Record<string, { httpStatus: number; message: string }>;
+
 /** Un même statut HTTP peut couvrir plusieurs refus. */
-function describeRefusals() {
+function describeRefusals(refusals: Refusals) {
   const byStatus = Map.groupBy(
-    REPORT_REFUSALS,
-    (code) => REFUSALS[code].httpStatus,
+    Object.entries(refusals),
+    ([, { httpStatus }]) => httpStatus,
   );
   return Object.fromEntries(
     [...byStatus].map(([httpStatus, group]) => [
       httpStatus,
       describeAnswer(
         group
-          .map((code) => `\`${code}\` : ${REFUSALS[code].message}`)
+          .map(([code, { message }]) => `\`${code}\` : ${message}`)
           .join(". "),
         "Error",
       ),
@@ -125,19 +138,24 @@ function describeRefusals() {
   );
 }
 
-function describeReportSubmission() {
-  const { content } = describeAnswer("", "ReportSubmission");
+type SendDescription = {
+  id: string;
+  summary: string;
+  bodySchema: string;
+  accepted: ReturnType<typeof describeAnswer>;
+  refusals: Refusals;
+};
+
+function describeSend(send: SendDescription) {
+  const { content } = describeAnswer("", send.bodySchema);
   return {
     post: {
-      operationId: "sendReport",
-      summary: "Envoyer un signalement",
+      operationId: send.id,
+      summary: send.summary,
       requestBody: { required: true, content },
       responses: {
-        "201": describeAnswer(
-          "Signalement pris en compte. Un envoi répété reçoit la même réponse",
-          "ReportReceipt",
-        ),
-        ...describeRefusals(),
+        "201": send.accepted,
+        ...describeRefusals(send.refusals),
         "500": describeAnswer("Erreur interne", "Error"),
       },
     },
@@ -297,7 +315,26 @@ export function describeApi() {
         "État de toutes les zones ouvertes",
         "ZoneStatusList",
       ),
-      "/v1/reports": describeReportSubmission(),
+      "/v1/reports": describeSend({
+        id: "sendReport",
+        summary: "Envoyer un signalement",
+        bodySchema: "ReportSubmission",
+        accepted: describeAnswer(
+          "Signalement pris en compte. Un envoi répété reçoit la même réponse",
+          "ReportReceipt",
+        ),
+        refusals: REFUSALS,
+      }),
+      "/v1/opening-requests": describeSend({
+        id: "requestOpening",
+        summary: "Demander l'ouverture d'une préfecture",
+        bodySchema: "OpeningRequest",
+        accepted: describeAnswer(
+          "Demande enregistrée. Une demande répétée reçoit la même réponse",
+          "OpeningReceipt",
+        ),
+        refusals: OPENING_REFUSAL_ANSWERS,
+      }),
       ...authPaths,
       "/v1/admin/reports": describeReportPages(),
       "/v1/admin/reports/{id}/visibility": describeVisibilityChange(),

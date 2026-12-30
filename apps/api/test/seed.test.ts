@@ -35,3 +35,19 @@ it("les données fictives montrent chaque état, chaque nuance et chaque précis
   expect(silent.some(({ lastReport }) => lastReport)).toBe(true);
   expect(silent.some(({ lastReport }) => !lastReport)).toBe(true);
 });
+
+it("les données fictives comptent des demandes d'ouverture par préfecture", async () => {
+  await env.DB.prepare(seed).run();
+  const { results } = await env.DB.prepare(
+    `SELECT prefecture_id, count(*) AS requests, count(phone_code) AS phones
+     FROM opening_requests GROUP BY prefecture_id ORDER BY requests DESC`,
+  ).all();
+
+  expect(results).toEqual([
+    { prefecture_id: "p12", requests: 12, phones: 12 },
+    { prefecture_id: "p01", requests: 5, phones: 5 },
+    // Les codes ont été effacés, les demandes restent comptées.
+    { prefecture_id: "p03", requests: 3, phones: 0 },
+    { prefecture_id: "p18", requests: 1, phones: 1 },
+  ]);
+});

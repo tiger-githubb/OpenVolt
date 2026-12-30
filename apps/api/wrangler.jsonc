@@ -33,6 +33,10 @@
     },
     "production": {
       "name": "ezo",
+      // Une seule adresse publique : `workers.dev` reste à la version de test.
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "ezo.aristidekarbou.me", "custom_domain": true }],
       "d1_databases": [
         {
           "binding": "DB",

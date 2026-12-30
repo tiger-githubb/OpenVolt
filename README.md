@@ -4,7 +4,7 @@
 
 OpenVolt est une initiative communautaire open source, indépendante et sans vocation commerciale. Elle construit **Ezo**, une carte très simple des coupures. En commençant au Togo, nous voulons construire une carte qui aide chacun à repérer les coupures d’électricité, à suivre leur étendue et à savoir où le courant est revenu.
 
-> **Phase actuelle : développement de la V1.** En local, on peut déjà définir sa zone, voir l’état des zones sur la carte, lister les coupures en ce moment et répondre à « Avez-vous du courant ? ». Le site est en ligne, avec les signalements suspendus en attendant le lancement. Une version de test, avec des données fictives, permet d’essayer tout le parcours. Aucun vrai signalement n’est encore collecté. Le périmètre est décrit dans le [brief V1](docs/brief-v1.md).
+> **Phase actuelle : développement de la V1.** En local, on peut déjà définir sa zone, voir l’état des zones sur la carte, lister les coupures en ce moment et répondre à « Avez-vous du courant ? ». Le site est en ligne sur [ezo.aristidekarbou.me](https://ezo.aristidekarbou.me), avec les signalements suspendus en attendant le lancement. Une [version de test](https://ezo-staging.dev-aristidekarbou.workers.dev), avec des données fictives, permet d’essayer tout le parcours. Aucun vrai signalement n’est encore collecté. Le périmètre est décrit dans le [brief V1](docs/brief-v1.md).
 
 ## Un « Waze de l’électricité »
 

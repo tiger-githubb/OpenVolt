@@ -1,8 +1,8 @@
-# Feuille de route préliminaire
+# Feuille de route de la recherche
 
 [Accueil](../README.md) · [Recherche](recherche.md) · [Architecture](architecture.md)
 
-**La fondation technique démarre pendant que les étapes 1 à 4 restent ouvertes à la discussion.** Elle utilise uniquement des données fictives. Le [brief V1](brief-v1.md) fixe la stack, la licence et le périmètre du prototype. Aucune échéance ni zone pilote n’est arrêtée, et aucun vrai signalement ne sera accepté avant la validation des règles de confidentialité.
+**La fondation technique démarre pendant que les étapes 1 à 4 restent ouvertes à la discussion.** Elle utilise uniquement des données fictives. Le [brief V1](brief-v1.md) fixe la stack, la licence et le périmètre du prototype. La roadmap du produit se trouve dans le brief. Le tableau ci-dessous décrit le travail de recherche mené en parallèle.
 
 | Étape                                      | Travail proposé                                                                                                               | Ce qui permettrait de passer à la suite                                                            |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |

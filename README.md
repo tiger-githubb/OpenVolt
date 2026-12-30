@@ -2,7 +2,7 @@
 
 **Quand le courant se coupe, comment savoir si la panne touche aussi le reste du quartier ?**
 
-OpenVolt est une initiative communautaire open source et sans vocation commerciale. En commençant au Togo, nous voulons construire une carte qui aide chacun à repérer les coupures d’électricité, à suivre leur étendue et à savoir où le courant est revenu.
+OpenVolt est une initiative communautaire open source, indépendante et sans vocation commerciale. Elle construit **Ezo**, une carte très simple des coupures. En commençant au Togo, nous voulons construire une carte qui aide chacun à repérer les coupures d’électricité, à suivre leur étendue et à savoir où le courant est revenu.
 
 > **Phase actuelle : fondation technique.** Le dépôt contient la documentation et une API minimale en cours de construction. La carte n’existe pas encore et ce dépôt ne collecte aucun signalement. Le périmètre est décrit dans le [brief V1](docs/brief-v1.md).
 
@@ -10,7 +10,7 @@ OpenVolt est une initiative communautaire open source et sans vocation commercia
 
 Une personne signale une coupure. D’autres précisent si elles ont encore du courant. Au même moment, plusieurs connexions fixes disparaissent dans le secteur. Ensemble, ces observations pourraient aider à délimiter la panne.
 
-Mais si toutes les connexions dépendent du même opérateur et que les habitants confirment avoir du courant, la piste d’une panne Internet devient plus plausible. Et quand les observations manquent, la carte doit pouvoir afficher **« état inconnu »**.
+Mais si toutes les connexions dépendent du même opérateur et que les habitants confirment avoir du courant, la piste d’une panne Internet devient plus plausible. Et quand les observations manquent, la carte doit pouvoir afficher **« aucune information »**.
 
 ## Ce que nous voulons rendre possible
 
@@ -30,6 +30,8 @@ Le projet démarre avec un budget de **0 $**. Nous privilégions les infrastruct
 | Que pourrait-on collecter et publier sans exposer les habitants ?   | [Confidentialité et consentement](docs/confidentialite.md) |
 | Comment organiser les applications et le moteur d’analyse ?         | [Pistes d’architecture](docs/architecture.md)              |
 | Par quoi commencer et quelles décisions restent ouvertes ?          | [Feuille de route](docs/roadmap.md)                        |
+
+Le [glossaire](GLOSSARY.md) définit les termes utilisés par le projet.
 
 ## Lancer le projet
 

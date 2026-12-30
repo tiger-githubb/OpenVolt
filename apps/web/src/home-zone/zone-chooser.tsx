@@ -15,8 +15,8 @@ import { Label } from "@openvolt/ui/components/label";
 import { Map, Search } from "lucide-react";
 import { type Ref, useRef, useState } from "react";
 
+import { PanelTitle } from "../panel-title";
 import { describePlace, texts } from "../texts";
-import { PanelTitle } from "./panel-title";
 import { PositionChoice } from "./position-choice";
 import { searchZones } from "./search-zones";
 

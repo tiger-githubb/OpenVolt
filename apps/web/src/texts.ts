@@ -1,5 +1,8 @@
 import type { ZoneStatus } from "@openvolt/core/api";
-import type { Answer } from "@openvolt/core/confidence";
+import {
+  type Answer,
+  MILLISECONDS_PER_MINUTE,
+} from "@openvolt/core/confidence";
 import type { Zone } from "@openvolt/core/zones";
 
 /** Tous les textes affichés, réunis ici pour pouvoir être traduits. */
@@ -186,7 +189,7 @@ const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 
 /** Par exemple « il y a 6 min », « il y a 1 h 10 » ou « il y a 3 jours ». */
 function describeAge(time: number, now: number) {
-  const minutes = Math.floor((now - time) / 60_000);
+  const minutes = Math.floor((now - time) / MILLISECONDS_PER_MINUTE);
   if (minutes < 1) {
     return "à l’instant";
   }
@@ -221,14 +224,31 @@ export function describeAnswers(group: AnswerGroup, now: number) {
   return `${count}\u00a0${count === 1 ? "réponse" : "réponses"}${describeLastAge(group, now)}`;
 }
 
+const ANSWER_MEANINGS: Record<
+  Answer,
+  { own: string; last: string; oneContrary: string; manyContrary: string }
+> = {
+  power: {
+    own: "Courant disponible",
+    last: "courant disponible",
+    oneContrary: "réponse contraire indique du courant",
+    manyContrary: "réponses contraires indiquent du courant",
+  },
+  outage: {
+    own: "Pas de courant",
+    last: "pas de courant",
+    oneContrary: "réponse contraire signale une absence de courant",
+    manyContrary: "réponses contraires signalent une absence de courant",
+  },
+};
+
 /** La réponse donnée sur ce téléphone. */
 export function describeOwnAnswer(
   answer: Answer,
   observedAt: number,
   now: number,
 ) {
-  const meaning = answer === "power" ? "Courant disponible" : "Pas de courant";
-  return `${meaning}, ${describeAge(observedAt, now)}.`;
+  return `${ANSWER_MEANINGS[answer].own}, ${describeAge(observedAt, now)}.`;
 }
 
 /** Les réponses qui ne vont pas dans le sens de l'état affiché. */
@@ -237,22 +257,14 @@ export function describeContraryAnswers(
   group: AnswerGroup,
   now: number,
 ) {
+  const { oneContrary, manyContrary } = ANSWER_MEANINGS[answer];
   const { count } = group;
-  const isSingle = count === 1;
-  const subject = isSingle
-    ? "1\u00a0réponse contraire"
-    : `${count}\u00a0réponses contraires`;
-  const meaning =
-    answer === "power"
-      ? `${isSingle ? "indique" : "indiquent"} du courant`
-      : `${isSingle ? "signale" : "signalent"} une absence de courant`;
-  return `${subject} ${meaning}${describeLastAge(group, now)}`;
+  return `${count}\u00a0${count === 1 ? oneContrary : manyContrary}${describeLastAge(group, now)}`;
 }
 
 export function describeLastReport(
   { answer, observedAt }: NonNullable<ZoneStatus["lastReport"]>,
   now: number,
 ) {
-  const meaning = answer === "power" ? "courant disponible" : "pas de courant";
-  return `Dernière réponse\u00a0: ${meaning}, ${describeAge(Date.parse(observedAt), now)}`;
+  return `Dernière réponse\u00a0: ${ANSWER_MEANINGS[answer].last}, ${describeAge(Date.parse(observedAt), now)}`;
 }

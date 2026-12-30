@@ -15,29 +15,30 @@ export type MarkedZones = {
   shownZone: Zone | undefined;
 };
 
-/**
- * Le nom d'une zone repérée s'affiche même s'il dépasse d'elle. Ma zone passe
- * d'abord : l'autre est déjà nommée dans le panneau.
- */
-function findRoom({ zone, bounds }: ZoneShape, marked: MarkedZones) {
+/** Ma zone passe d'abord : l'autre est déjà nommée dans le panneau. */
+function findRank({ zone }: ZoneShape, marked: MarkedZones) {
   if (zone === marked.homeZone) {
-    return Infinity;
+    return 0;
   }
-  return zone === marked.shownZone
-    ? Number.MAX_VALUE
-    : bounds.right - bounds.left;
+  return zone === marked.shownZone ? 1 : 2;
+}
+
+function measureWidth({ bounds }: ZoneShape) {
+  return bounds.right - bounds.left;
 }
 
 function toLabel(shape: ZoneShape, marked: MarkedZones): MapLabel {
   const { zone, label } = shape;
   const isHome = zone === marked.homeZone;
+  const isMarked = isHome || zone === marked.shownZone;
   const lock = isLocked(zone, marked.statuses) ? "lock" : undefined;
   return {
     key: zone.id,
     text: zone.name,
     tone: lock ? "locked" : "zone",
     icon: isHome ? "home" : lock,
-    room: findRoom(shape, marked),
+    // Le nom d'une zone repérée s'affiche même s'il dépasse d'elle.
+    room: isMarked ? Infinity : measureWidth(shape),
     ...label,
   };
 }
@@ -48,9 +49,13 @@ export function orderLabels(
   marked: MarkedZones,
 ): MapLabel[] {
   return [
-    ...zones
-      .map((shape) => toLabel(shape, marked))
-      .sort((first, second) => second.room - first.room),
+    ...[...zones]
+      .sort(
+        (first, second) =>
+          findRank(first, marked) - findRank(second, marked) ||
+          measureWidth(second) - measureWidth(first),
+      )
+      .map((shape) => toLabel(shape, marked)),
     ...surroundingLabels,
   ];
 }

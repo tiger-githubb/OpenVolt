@@ -56,7 +56,9 @@ export function HomePage() {
   const [chosenStep, setStep] = useState<ChosenStep>();
   const step = findStep(homeZone, chosenStep);
   // Avant le choix de sa zone, l'état des zones n'est ni demandé ni affiché.
-  const { state, retry, applyReceipt } = useZoneStatuses(Boolean(homeZone));
+  const { state, retry, applyReceipt } = useZoneStatuses({
+    isEnabled: Boolean(homeZone),
+  });
   const isConsulting = step?.name === "home" || step?.name === "visit";
 
   return (

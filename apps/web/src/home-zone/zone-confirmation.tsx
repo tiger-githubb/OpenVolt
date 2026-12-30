@@ -1,9 +1,9 @@
 import type { Zone } from "@openvolt/core/zones";
 import { Button } from "@openvolt/ui/components/button";
 
+import { PanelTitle } from "../panel-title";
 import { describePlace, texts } from "../texts";
 import { LockedNotice } from "./locked-notice";
-import { PanelTitle } from "./panel-title";
 
 type ZoneConfirmationProps = {
   zone: Zone;

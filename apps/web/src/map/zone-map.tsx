@@ -1,7 +1,7 @@
 import { Button } from "@openvolt/ui/components/button";
-import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { LoadingIcon } from "../loading-icon";
 import { texts } from "../texts";
 import { loadMapShapes, type MapShapes } from "./contours";
 import { InteractiveMap, type ZoneMapProps } from "./interactive-map";
@@ -56,7 +56,7 @@ export function ZoneMap(props: ZoneMapProps) {
       >
         {state.status === "loading" ? (
           <p className="flex items-center gap-2">
-            <LoaderCircle aria-hidden className="size-4 animate-spin" />
+            <LoadingIcon />
             {texts.map.loading}
           </p>
         ) : (

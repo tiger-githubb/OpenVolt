@@ -17,7 +17,7 @@ type NoticeProps = {
 /** Un message lu en entier par un lecteur d'écran quand il reçoit le focus. */
 export function Notice({ icon, title, takesFocus, children }: NoticeProps) {
   const id = useId();
-  const ref = useArrivalFocus<HTMLDivElement>(takesFocus);
+  const ref = useArrivalFocus<HTMLDivElement>({ takesFocus });
   return (
     <Alert
       ref={ref}

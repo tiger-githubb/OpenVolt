@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useArrivalFocus } from "../arrival-focus";
+import { useArrivalFocus } from "./arrival-focus";
 
 type PanelTitleProps = {
   children: ReactNode;
@@ -9,7 +9,7 @@ type PanelTitleProps = {
 };
 
 export function PanelTitle({ children, takesFocus }: PanelTitleProps) {
-  const titleRef = useArrivalFocus<HTMLHeadingElement>(takesFocus);
+  const titleRef = useArrivalFocus<HTMLHeadingElement>({ takesFocus });
 
   return (
     <h2

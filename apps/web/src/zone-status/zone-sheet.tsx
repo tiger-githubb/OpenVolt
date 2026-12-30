@@ -2,7 +2,7 @@ import type { Zone } from "@openvolt/core/zones";
 import { MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { PanelTitle } from "../home-zone/panel-title";
+import { PanelTitle } from "../panel-title";
 import { describePlace, texts } from "../texts";
 import { ZoneState } from "./zone-state";
 import type { ZoneStatusesState } from "./zone-statuses";

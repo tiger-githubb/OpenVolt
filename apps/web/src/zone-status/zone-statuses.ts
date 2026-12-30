@@ -36,7 +36,7 @@ function findClockGap(calculatedAt: string) {
 }
 
 /** Rien n'est demandé tant que `isEnabled` est faux. */
-export function useZoneStatuses(isEnabled: boolean) {
+export function useZoneStatuses({ isEnabled }: { isEnabled: boolean }) {
   const [state, setState] = useState<ZoneStatusesState>({ status: "loading" });
   const [attempt, setAttempt] = useState(1);
 

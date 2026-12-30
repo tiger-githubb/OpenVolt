@@ -1,9 +1,9 @@
 import type { Answer } from "@openvolt/core/confidence";
 import { Button } from "@openvolt/ui/components/button";
-import { LoaderCircle } from "lucide-react";
 import { useId } from "react";
 
 import { useArrivalFocus } from "../arrival-focus";
+import { LoadingIcon } from "../loading-icon";
 import { texts } from "../texts";
 
 type QuestionProps = {
@@ -18,7 +18,7 @@ type QuestionProps = {
 export function Question(props: QuestionProps) {
   const { isHome, isAfterOutage, isSending, takesFocus, onAnswer } = props;
   const titleId = useId();
-  const titleRef = useArrivalFocus<HTMLHeadingElement>(takesFocus);
+  const titleRef = useArrivalFocus<HTMLHeadingElement>({ takesFocus });
   const labels = isAfterOutage
     ? texts.report.answersAfterOutage
     : texts.report.answers;
@@ -52,7 +52,7 @@ export function Question(props: QuestionProps) {
       ))}
       {isSending ? (
         <p role="status" className="flex items-center gap-2 text-sm">
-          <LoaderCircle aria-hidden className="size-4 animate-spin" />
+          <LoadingIcon />
           {texts.report.sending}
         </p>
       ) : (

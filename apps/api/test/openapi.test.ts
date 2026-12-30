@@ -38,6 +38,13 @@ describe("GET /v1/openapi.json", () => {
       "/v1/zones",
       "/v1/zones/status",
       "/v1/reports",
+      "/v1/auth/github",
+      "/v1/auth/github/callback",
+      "/v1/auth/logout",
+      "/v1/admin/reports",
+      "/v1/admin/reports/{id}/visibility",
+      "/v1/admin/suspension",
+      "/v1/admin/zones/status",
     ]);
     expect(document.components.schemas.ZoneStatusList?.required).toEqual(
       Object.keys(zoneStatusListSchema.shape),

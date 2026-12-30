@@ -1,0 +1,20 @@
+# Connexion au tableau de bord des mainteneurs. Facultatif : sans ce fichier,
+# Ezo fonctionne et le tableau de bord refuse tout le monde.
+#
+# Copier ce fichier en « .dev.vars », qui n'est jamais envoyé sur GitHub. Les
+# valeurs ci-dessous utilisent GitHub simulé : lancer aussi `pnpm dev:github`.
+
+# Signe les cookies. Laissé vide exprès : créer sa propre valeur avec
+# node -p "crypto.randomBytes(32).toString('base64url')"
+SESSION_SECRET=""
+
+# L'application OAuth de GitHub. GitHub simulé accepte n'importe quelle valeur.
+GITHUB_CLIENT_ID="client-fictif"
+GITHUB_CLIENT_SECRET="secret-fictif"
+
+# Identifiants numériques GitHub autorisés, séparés par des virgules. Celui-ci
+# est le mainteneur fictif de GitHub simulé et n'existe pas sur GitHub.
+MAINTAINER_GITHUB_IDS="999999999999"
+
+# Remplace GitHub. Ignoré en ligne : l'API ne l'accepte que sur localhost.
+SIMULATED_GITHUB_ORIGIN="http://localhost:8789"

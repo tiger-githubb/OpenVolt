@@ -18,12 +18,15 @@ import { addSurroundings, LOME_BOUNDS, TOGO_BOUNDS } from "./view";
 export type ZoneMapProps = MarkedZones & {
   /** Toucher une zone la propose, ou ouvre sa fiche. */
   onPick: (zone: Zone) => void;
+  /** Pour ne voir que la carte. */
+  areControlsHidden: boolean;
 };
 
 type LabelPlacer = ReturnType<typeof createLabelPlacer>;
 
 export function InteractiveMap(props: ZoneMapProps & { shapes: MapShapes }) {
-  const { shapes, statuses, homeZone, shownZone, onPick } = props;
+  const { shapes, statuses, homeZone, shownZone, onPick, areControlsHidden } =
+    props;
   const surfaceRef = useRef<SVGSVGElement>(null);
   const drawingRef = useRef<SVGGElement>(null);
   const labelsRef = useRef<SVGGElement>(null);
@@ -132,24 +135,26 @@ export function InteractiveMap(props: ZoneMapProps & { shapes: MapShapes }) {
           ref={freeAreaRef}
           className="flex min-h-0 flex-1 flex-col items-end justify-end"
         >
-          <MapControls
-            isOverview={isOverview}
-            onZoomIn={() => controllerRef.current?.zoomIn()}
-            onZoomOut={() => controllerRef.current?.zoomOut()}
-            onToggleOverview={() =>
-              controllerRef.current?.goTo(
-                isOverview ? LOME_BOUNDS : TOGO_BOUNDS,
-              )
-            }
-            onShowHome={
-              homeShape
-                ? () =>
-                    controllerRef.current?.goTo(
-                      addSurroundings(homeShape.bounds),
-                    )
-                : undefined
-            }
-          />
+          {areControlsHidden ? null : (
+            <MapControls
+              isOverview={isOverview}
+              onZoomIn={() => controllerRef.current?.zoomIn()}
+              onZoomOut={() => controllerRef.current?.zoomOut()}
+              onToggleOverview={() =>
+                controllerRef.current?.goTo(
+                  isOverview ? LOME_BOUNDS : TOGO_BOUNDS,
+                )
+              }
+              onShowHome={
+                homeShape
+                  ? () =>
+                      controllerRef.current?.goTo(
+                        addSurroundings(homeShape.bounds),
+                      )
+                  : undefined
+              }
+            />
+          )}
         </div>
         <MapSources />
       </div>

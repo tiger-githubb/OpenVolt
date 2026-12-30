@@ -11,6 +11,7 @@ import {
 import type { Zone } from "@openvolt/core/zones";
 import { Button } from "@openvolt/ui/components/button";
 import { CircleAlert, CircleCheck, CirclePause } from "lucide-react";
+import { useState } from "react";
 
 import { describeOwnAnswer, texts } from "../texts";
 import { usePhoneTime } from "../zone-status/phone-time";
@@ -41,18 +42,32 @@ export function ReportPanel({ zone, state, ...props }: ReportPanelProps) {
   return statuses?.areReportsSuspended ? (
     <SuspendedNotice takesFocus={false} />
   ) : (
-    <OpenReportPanel status={status} {...props} />
+    <OpenReportPanel
+      status={status}
+      calculatedAt={statuses?.calculatedAt}
+      {...props}
+    />
   );
 }
 
 type OpenReportPanelProps = {
   status: ZoneStatus;
+  calculatedAt: string | undefined;
   isHome: boolean;
   onReceipt: (receipt: ReportReceipt) => void;
 };
 
-function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
+function OpenReportPanel(props: OpenReportPanelProps) {
+  const { status, calculatedAt, isHome, onReceipt } = props;
   const { step, setStep, send } = useReportStep(onReceipt);
+  // La mise à jour suivante dit si les réponses sont encore suspendues.
+  const [checkedAt, setCheckedAt] = useState(calculatedAt);
+  if (checkedAt !== calculatedAt) {
+    setCheckedAt(calculatedAt);
+    if (isSuspension(step)) {
+      setStep({ name: "ready" });
+    }
+  }
   const now = usePhoneTime();
   const lastAnswer = useLastAnswer(status.id, now);
   const replacesSubmissionId = findReplacedSubmission(step);
@@ -78,7 +93,7 @@ function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
       />
     );
   }
-  if (step.name === "refused" && step.code === "reports_suspended") {
+  if (isSuspension(step)) {
     return <SuspendedNotice takesFocus />;
   }
 
@@ -102,7 +117,7 @@ function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
       />
       {isCorrecting && step.name !== "sending" ? (
         <Button
-          variant="outline"
+          variant="ghost"
           onClick={() => {
             setStep({ name: "accepted" });
           }}
@@ -112,6 +127,10 @@ function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
       ) : null}
     </>
   );
+}
+
+function isSuspension(step: Step) {
+  return step.name === "refused" && step.code === "reports_suspended";
 }
 
 type FailedReportProps = { onRetry: () => void; onChange: () => void };
@@ -126,10 +145,12 @@ function FailedReport({ onRetry, onChange }: FailedReportProps) {
       >
         {texts.report.failed.advice}
       </Notice>
-      <Button onClick={onRetry}>{texts.report.retry}</Button>
-      <Button variant="outline" onClick={onChange}>
-        {texts.report.change}
-      </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button onClick={onRetry}>{texts.report.retry}</Button>
+        <Button variant="outline" onClick={onChange}>
+          {texts.report.change}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -143,7 +164,7 @@ function RefusedNotice({ code }: { code: ReportRefusal }) {
   );
 }
 
-function SuspendedNotice({ takesFocus }: { takesFocus: boolean }) {
+export function SuspendedNotice({ takesFocus }: { takesFocus: boolean }) {
   const { title, advice } = texts.report.refusals.reports_suspended;
   return (
     <Notice
@@ -180,23 +201,22 @@ function LastResult(props: LastResultProps) {
   }
   const isAlone = answer === "outage" && status.outage.count <= 1;
   return (
-    <div className="flex flex-col gap-2">
-      <Notice
-        icon={<CircleCheck aria-hidden />}
-        title={texts.report.accepted}
-        takesFocus={step.name === "accepted"}
-      >
-        <p>{describeOwnAnswer(answer, observedAt, now)}</p>
-        {isAlone ? <p>{texts.report.checkBreaker}</p> : null}
-      </Notice>
-      <Button
-        variant="outline"
-        onClick={() => {
-          onCorrect(submissionId);
-        }}
-      >
-        {texts.report.correct}
-      </Button>
-    </div>
+    <Notice
+      icon={<CircleCheck aria-hidden />}
+      title={describeOwnAnswer(answer)}
+      takesFocus={step.name === "accepted"}
+      action={
+        <Button
+          variant="link"
+          onClick={() => {
+            onCorrect(submissionId);
+          }}
+        >
+          {texts.report.correct}
+        </Button>
+      }
+    >
+      {isAlone ? texts.report.checkBreaker : null}
+    </Notice>
   );
 }

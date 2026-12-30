@@ -33,9 +33,7 @@ test("on lit l'état de sa zone, le nombre de réponses et leur ancienneté", as
   const panel = findPanel(page);
   await expect(panel.getByRole("heading", { name: "Bè-Kpota" })).toBeVisible();
   await expect(panel.getByText("Coupure probable")).toBeVisible();
-  await expect(
-    panel.getByText("4 réponses, la dernière il y a 6 min"),
-  ).toBeVisible();
+  await expect(panel.getByText("4 réponses, il y a 6 min")).toBeVisible();
   await expect(panel.getByText(/contraire|partielle|retour/i)).toHaveCount(0);
 });
 
@@ -58,9 +56,9 @@ for (const [name, status, lines] of [
     },
     [
       "Coupure probable",
-      "4 réponses, la dernière il y a 6 min",
+      "4 réponses, il y a 6 min",
       "Retour de l’électricité à confirmer",
-      "1 réponse contraire indique du courant, il y a 3 min",
+      "1 réponse contraire, il y a 3 min",
     ],
   ],
   [
@@ -70,10 +68,7 @@ for (const [name, status, lines] of [
       isPartial: true,
       power: { count: 3, lastObservedAt: minutesAgo(5) },
     },
-    [
-      "Coupure probable, partielle",
-      "3 réponses contraires indiquent du courant, la dernière il y a 5 min",
-    ],
+    ["Coupure probable, partielle", "3 réponses contraires, il y a 5 min"],
   ],
   [
     "du courant malgré une absence ancienne",
@@ -85,8 +80,8 @@ for (const [name, status, lines] of [
     },
     [
       "Électricité disponible",
-      "6 réponses, la dernière il y a 9 min",
-      "1 réponse contraire signale une absence de courant, il y a 1 h 10",
+      "6 réponses, il y a 9 min",
+      "1 réponse contraire, il y a 1 h 10",
     ],
   ],
   [
@@ -96,26 +91,17 @@ for (const [name, status, lines] of [
       shade: 2,
       power: { count: 2, lastObservedAt: minutesAgo(60) },
     },
-    ["Électricité à confirmer", "2 réponses, la dernière il y a 1 h"],
+    ["Électricité à confirmer", "2 réponses, il y a 1 h"],
   ],
   [
     "aucun participant",
     {},
-    [
-      "Aucune information",
-      "Pas encore de participants ici",
-      "On ne sait pas s’il y a du courant.",
-    ],
+    ["Aucune information", "Pas encore de réponse ici"],
   ],
   [
     "aucune réponse récente",
     { lastReport: { answer: "outage", observedAt: minutesAgo(300) } },
-    [
-      "Aucune information",
-      "Pas d’information récente",
-      "Dernière réponse : pas de courant, il y a 5 h",
-      "On ne sait pas s’il y a du courant.",
-    ],
+    ["Aucune information", "Dernière réponse : pas de courant, il y a 5 h"],
   ],
   [
     "une dernière réponse de plusieurs jours",
@@ -143,19 +129,17 @@ test("l'ancienneté avance pendant la visite, sans l'horloge du téléphone", as
   await openWithHomeZone(page, BE_KPOTA);
   await expect(findPanel(page).getByText(/il y a 6\smin/)).toBeVisible();
 
-  await page.clock.runFor("05:00");
+  // Sans mise à jour, seule l'heure de la page fait avancer l'ancienneté.
+  await page.route("**/v1/zones/status", (route) => route.abort());
+  // L'heure affichée est relue toutes les 15 secondes.
+  await page.clock.runFor("05:15");
   await expect(findPanel(page).getByText(/il y a 11\smin/)).toBeVisible();
 });
 
-test("la fiche prévient d'une zone étendue ou aux limites provisoires", async ({
-  page,
-}) => {
-  const extended =
-    "Zone étendue : une coupure peut n’en toucher qu’une partie.";
-  const provisional = "Les limites de cette zone sont provisoires.";
+test("la fiche prévient d'une zone étendue", async ({ page }) => {
+  const extended = "Grande zone : la coupure peut être partielle.";
   await openWithHomeZone(page, "z083");
   await expect(findPanel(page).getByText(extended)).toBeVisible();
-  await expect(findPanel(page).getByText(provisional)).toBeVisible();
 
   await page.evaluate(() => {
     localStorage.setItem("ezo.home-zone", "z044");
@@ -163,7 +147,6 @@ test("la fiche prévient d'une zone étendue ou aux limites provisoires", async 
   });
   await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
   await expect(findPanel(page).getByText(extended)).toHaveCount(0);
-  await expect(findPanel(page).getByText(provisional)).toHaveCount(0);
 });
 
 async function readFill(page: Page, id: string) {
@@ -173,26 +156,27 @@ async function readFill(page: Page, id: string) {
 test("chaque état et chaque nuance a sa couleur sur la carte", async ({
   page,
 }) => {
-  const group = { count: 1, lastObservedAt: minutesAgo(5) };
+  const silent = { count: 0, lastObservedAt: null };
   const shown = [
-    ["outage_unconfirmed", 1],
-    ["outage_unconfirmed", 2],
-    ["outage_likely", 1],
-    ["outage_likely", 2],
-    ["outage_likely", 3],
-    ["power_unconfirmed", 1],
-    ["power_unconfirmed", 2],
-    ["power_available", 1],
-    ["power_available", 2],
-    ["no_information", null],
+    ["outage_unconfirmed", 1, 1],
+    ["outage_unconfirmed", 2, 2],
+    ["outage_likely", 1, 3],
+    ["outage_likely", 2, 5],
+    ["outage_likely", 3, 10],
+    ["power_unconfirmed", 1, 1],
+    ["power_unconfirmed", 2, 2],
+    ["power_available", 1, 3],
+    ["power_available", 2, 6],
+    ["no_information", null, 0],
   ] as const;
   const described: SimulatedStatuses = {};
-  shown.forEach(([state, shade], index) => {
+  shown.forEach(([state, shade, count], index) => {
+    const group = { count, lastObservedAt: minutesAgo(5) };
     described[`z0${index + 10}`] = {
       state,
       shade,
-      outage: group,
-      power: group,
+      outage: state.startsWith("outage") ? group : silent,
+      power: state.startsWith("power") ? group : silent,
     };
   });
   await simulateStatuses(page, described, { lockedIds: ["z001"] });
@@ -210,7 +194,7 @@ test("chaque état et chaque nuance a sa couleur sur la carte", async ({
 
 test("la légende nomme chaque couleur", async ({ page }) => {
   await openWithHomeZone(page, BE_KPOTA);
-  await page.getByText("Comprendre les couleurs").click();
+  await page.getByText("Légende et infos").click();
 
   await expect(page.getByRole("list", { name: "Légende" })).toHaveText(
     [
@@ -220,7 +204,7 @@ test("la légende nomme chaque couleur", async ({ page }) => {
       "Électricité disponible",
       "Aucune information",
       "Pas encore ouvert",
-      "Limites provisoires, à vérifier",
+      "Limites provisoires",
     ].join(""),
   );
 });
@@ -255,17 +239,15 @@ test("toucher une autre zone ouvre sa fiche, puis on revient à la sienne", asyn
   await expect(
     panel.getByRole("heading", { name: "Tokoin-Aéroport" }),
   ).toBeVisible();
-  await expect(panel.getByText("Ma zone", { exact: true })).toHaveCount(0);
   // Consulter une autre zone ne change pas la sienne.
   await expect(
     page.getByRole("img", { name: "Ma zone : Hédzranawoé" }),
   ).toBeAttached();
 
-  await panel.getByRole("button", { name: "Revenir à Ma zone" }).click();
+  await page.getByRole("tab", { name: "Ma zone" }).click();
   await expect(
     panel.getByRole("heading", { name: "Hédzranawoé" }),
   ).toBeVisible();
-  await expect(panel.getByText("Ma zone", { exact: true })).toBeVisible();
 });
 
 for (const [name, answer] of [
@@ -294,7 +276,7 @@ test("le chargement est annoncé, sans laisser croire qu'il y a du courant", asy
   });
   await openWithHomeZone(page, BE_KPOTA);
 
-  const loading = findPanel(page).getByText("Chargement de l’état des zones…");
+  const loading = findPanel(page).getByText("Chargement…");
   await expect(loading).toBeVisible();
   // Mouvements réduits : l'icône ne tourne pas.
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
@@ -316,7 +298,7 @@ for (const [name, response] of [
 
     const panel = findPanel(page);
     await expect(panel.getByRole("alert")).toContainText(
-      "L’état des zones n’a pas pu être chargé",
+      "État des zones indisponible",
     );
     await expect(panel.getByText("Aucune information")).toHaveCount(0);
 

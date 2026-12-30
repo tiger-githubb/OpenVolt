@@ -6,11 +6,15 @@ const CLOCK_STEP_MILLISECONDS = 15_000;
 export function usePhoneTime() {
   const [time, setTime] = useState(() => Date.now());
   useEffect(() => {
-    const timer = setInterval(() => {
+    const update = () => {
       setTime(Date.now());
-    }, CLOCK_STEP_MILLISECONDS);
+    };
+    const timer = setInterval(update, CLOCK_STEP_MILLISECONDS);
+    // Un onglet caché s'endort : à son retour, l'ancienneté a beaucoup changé.
+    document.addEventListener("visibilitychange", update);
     return () => {
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
     };
   }, []);
   return time;

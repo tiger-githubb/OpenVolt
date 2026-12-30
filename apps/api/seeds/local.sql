@@ -51,7 +51,39 @@ SELECT
   (unixepoch() - (last + number * gap) * 60) * 1000,
   (unixepoch() - (last + number * gap) * 60) * 1000,
   'counted',
-  'telephone-fictif-' || zone_id || '-' || answer || '-' || number,
+  -- Un code différent pour chaque téléphone, de la forme attendue par l'API.
+  printf(
+    '%s%s%02x00-0000-4000-8000-000000000000',
+    substr(zone_id, 2),
+    iif(answer = 'outage', 'a', 'b'),
+    number
+  ),
   'envoi-fictif-' || zone_id || '-' || answer || '-' || number
 FROM scenarios
-JOIN numbers ON number < phones;
+JOIN numbers ON number < phones
+-- Leur numéro suit l'ordre de réception, comme en vrai.
+ORDER BY last + number * gap DESC;
+
+-- Pour le tableau de bord : des signalements qui ne changent pas la carte.
+WITH
+  scenarios (zone_id, answer, observed, received, consideration, phone_code) AS (
+    VALUES
+      -- Corrigé par le même téléphone, dans une zone au courant disponible
+      ('z035', 'outage', 2, 2, 'replaced', '035b0000-0000-4000-8000-000000000000'),
+      -- Reçu trop tard
+      ('z055', 'outage', 260, 1, 'late', '055c0000-0000-4000-8000-000000000000'),
+      -- Le code du téléphone a déjà été effacé
+      ('z006', 'outage', 400, 0, 'late', NULL)
+  )
+INSERT INTO reports (
+  zone_id, answer, observed_at, received_at, consideration, phone_code
+)
+SELECT
+  zone_id,
+  answer,
+  (unixepoch() - observed * 60) * 1000,
+  (unixepoch() - received * 60) * 1000,
+  consideration,
+  phone_code
+FROM scenarios
+ORDER BY received DESC;

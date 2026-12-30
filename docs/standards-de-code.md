@@ -32,7 +32,7 @@ Une règle désactivée sur une ligne demande un commentaire qui explique pourqu
 ## Langue
 
 - Les identifiants sont en anglais. L'interface, la documentation, les commentaires et les noms de tests sont en français.
-- Les textes affichés sont regroupés dans un seul module, `apps/web/src/texts.ts`, prêts à être traduits.
+- Les textes affichés sont regroupés dans un seul module, `apps/web/src/texts.ts`, prêts à être traduits. Ceux du tableau de bord sont à part, dans `apps/web/src/dashboard/dashboard-texts.ts`, pour ne pas alourdir la page des habitants.
 
 | Glossaire               | Code                 |
 | ----------------------- | -------------------- |

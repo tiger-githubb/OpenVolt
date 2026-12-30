@@ -56,7 +56,7 @@ Ne créer ni dossier vide, ni route factice pour les éléments exclus.
 - **Ma zone** : l'état de sa zone, la question et le partage.
 - **En ce moment** : les coupures probables, puis les coupures à confirmer, de la plus récente à la plus ancienne.
 
-La carte reste visible dans les deux onglets. Sur ordinateur, ils sont dans un panneau à gauche. Sur téléphone, dans un panneau en bas.
+La carte reste visible dans les deux onglets. Sur ordinateur, ils sont dans un panneau à gauche. Sur téléphone, dans un panneau en bas. Le panneau se cache pour voir la carte en entier, puis se rouvre avec le bouton qui garde le nom et la couleur de la zone.
 
 ### États affichés
 
@@ -76,18 +76,19 @@ La couleur n'est jamais le seul moyen de comprendre un état.
 ### Fiche d'une zone
 
 > **Bè-Kpota**
-> Coupure probable · 4 réponses, la dernière il y a 6 min
-> Avez-vous du courant en ce moment ?
-> `Oui, j'ai du courant` `Non, pas de courant`
+> Coupure probable
+> 4 réponses, il y a 6 min
+> Avez-vous du courant ?
+> `Oui` `Non`
 
 - La fiche montre l'état avant de proposer une action. Le ton est professionnel et neutre.
 - Le participant décrit ce qu'il constate chez lui. Ezo en déduit s'il s'agit d'une coupure.
-- Si ce téléphone a déjà signalé une absence de courant, les boutons deviennent `Toujours pas de courant` et `Le courant est revenu`.
+- Si ce téléphone a déjà signalé une absence de courant, les boutons deviennent `C'est revenu` et `Toujours pas`.
 - Après une réponse, la fiche la confirme et permet de la corriger. Une correction ajoute un signalement et marque le précédent comme remplacé.
 - La fiche d'une autre zone rappelle de répondre seulement pour un endroit où l'on constate soi-même la situation.
 - À la première absence de courant signalée dans une zone, la fiche conseille de vérifier le disjoncteur et propose de partager le lien de la zone avec des voisins.
-- Une phrase courte précise qu'un logement alimenté par un groupe, une batterie ou du solaire répond « Non, pas de courant » si le réseau public est absent.
-- Une zone blanche distingue « Pas encore de participants ici » et « Pas d'information récente ». Dans le second cas, elle rappelle la dernière réponse, par exemple « Pas de courant, il y a 5 h ».
+- Une phrase courte rappelle de ne pas compter un groupe, une batterie ou du solaire : seul le réseau public compte.
+- Une zone blanche distingue « Pas encore de réponse ici » et « Pas d'information récente ». Dans le second cas, elle rappelle la dernière réponse, par exemple « Pas de courant, il y a 5 h ».
 - Une zone étendue précise que la coupure peut n'en toucher qu'une partie.
 - Une zone verrouillée propose seulement « Demander l'ouverture ».
 

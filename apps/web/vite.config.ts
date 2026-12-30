@@ -3,7 +3,8 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-const API_ORIGIN = "http://localhost:8788";
+// L'API voit l'adresse du site : GitHub y renvoie les mainteneurs.
+const API_PROXY = { target: "http://localhost:8788", changeOrigin: false };
 
 export default defineConfig({
   server: {
@@ -11,7 +12,7 @@ export default defineConfig({
     strictPort: true,
     // En ligne, un seul Worker sert le site et l'API. En local, le site relaie
     // ces adresses vers l'API pour garder la même adresse.
-    proxy: { "/health": API_ORIGIN, "/v1": API_ORIGIN },
+    proxy: { "/health": API_PROXY, "/v1": API_PROXY },
   },
   plugins: [
     tailwindcss(),

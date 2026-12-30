@@ -1,0 +1,7 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // Un GitHub fictif, pour le développement seulement. Ne pas le déployer.
+  "name": "ezo-simulated-github",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+}

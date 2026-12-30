@@ -37,6 +37,16 @@ pnpm --filter @openvolt/api db:generate --name ce_qui_change
 
 L'API est décrite en OpenAPI 3.1 sur <http://localhost:8787/v1/openapi.json>.
 
+### Ouvrir le tableau de bord
+
+Le tableau de bord des mainteneurs est sur <http://localhost:8787/tableau-de-bord>. Sans configuration, il refuse tout le monde. Pour s'y connecter sans compte OAuth, un GitHub simulé tourne sur votre ordinateur :
+
+1. Copiez `apps/api/.dev.vars.example` en `apps/api/.dev.vars`.
+2. Donnez à `SESSION_SECRET` la valeur affichée par `node -p "crypto.randomBytes(32).toString('base64url')"`.
+3. Lancez `pnpm dev:github` dans un second terminal, puis relancez `pnpm dev`.
+
+La page « GitHub simulé » propose un mainteneur fictif et une personne non autorisée. En ligne, l'API ignore ce GitHub simulé. Safari refuse les cookies de session en local : utilisez Chrome ou Firefox.
+
 ## Lancer les tests de parcours
 
 Ils ouvrent le site compilé dans un vrai navigateur, à installer une seule fois :
@@ -45,6 +55,16 @@ Ils ouvrent le site compilé dans un vrai navigateur, à installer une seule foi
 pnpm --filter @openvolt/web exec playwright install --only-shell chromium
 pnpm test:e2e
 ```
+
+## Mettre à jour la version de test
+
+Réservé aux mainteneurs, qui ont accès au compte Cloudflare. Avec plusieurs comptes, indiquer le bon dans la variable `CLOUDFLARE_ACCOUNT_ID`. Depuis `main` à jour :
+
+```bash
+pnpm deploy:staging
+```
+
+Cette commande compile le site avec la mention « Test, données fictives », applique les migrations, met en ligne et charge les réponses fictives. Elles s'effacent de la carte en deux heures environ : `pnpm seed:staging` les recharge et remplace toutes les réponses de la base de test.
 
 ## Choisir une tâche
 

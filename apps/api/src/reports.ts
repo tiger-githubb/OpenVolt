@@ -123,7 +123,9 @@ export async function receiveReport(
     return { refusal: "invalid_request" };
   }
   return {
-    calculatedAt: now.toISOString(),
+    // Après l'enregistrement : un état lu juste avant, sans ce signalement,
+    // porte ainsi une heure plus ancienne et le téléphone l'écarte.
+    calculatedAt: new Date().toISOString(),
     zone: describeZone({ id: zoneId, countedReports, lastReport }, now),
   };
 }

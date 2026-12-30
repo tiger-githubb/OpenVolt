@@ -13,9 +13,11 @@ const STATES: ZoneState[] = [
   "no_information",
 ];
 
+const REPOSITORY_URL = "https://github.com/tiger-githubb/OpenVolt";
+
 const ROW_CLASSES = "grid grid-cols-[3rem_1fr] items-center gap-2";
 
-/** Fermée au départ : sur téléphone, elle cacherait la carte. */
+/** La légende et ce qu'il faut savoir d'Ezo, fermées au départ. */
 export function MapLegend() {
   return (
     <details className="group/legend text-sm">
@@ -54,7 +56,14 @@ export function MapLegend() {
           {texts.map.provisionalLimits}
         </li>
       </ul>
-      <p className="text-muted-foreground">{texts.legend.shades}</p>
+      <div className="flex flex-col gap-1 text-muted-foreground">
+        <p>{texts.legend.shades}</p>
+        <p>{texts.legend.outlines}</p>
+        <p>{texts.home.independence}</p>
+        <a href={REPOSITORY_URL} className="underline underline-offset-2">
+          {texts.home.projectLink}
+        </a>
+      </div>
     </details>
   );
 }

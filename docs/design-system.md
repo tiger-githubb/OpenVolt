@@ -5,6 +5,8 @@ Il vit dans `packages/ui`. Ce guide fixe les règles ; les valeurs exactes sont 
 ## Principes
 
 - **L'état d'abord.** On comprend la situation avant de voir une action.
+- **La carte d'abord.** Le panneau se cache et se rouvre. Une fois caché, il ne reste sur la carte que le bouton qui le rouvre et les sources.
+- **Le moins de texte possible.** Une phrase reste seulement si elle change ce que la personne fait. Les précisions vont dans « Légende et infos ».
 - **Peu d'éléments.** Une seule question ou action principale par écran. « Oui » et « Non » ont la même importance.
 - **Le panneau se détache de la carte**, en clair comme en sombre.
 - **La couleur a un sens.** Le bleu, le jaune et l'orange sont réservés aux états. Le reste de l'interface est neutre.
@@ -34,7 +36,7 @@ Les composants utilisent des noms de rôle, jamais une valeur écrite sur place.
 3. Créer une variante si la différence sert à plusieurs écrans.
 4. Garder dans `apps/web` ce qui parle de zones ou de signalements, comme la carte ou la fiche d'une zone.
 
-Une icône accompagne un texte et représente une chose reconnaissable. Un bouton sans texte visible porte un nom accessible.
+Une icône représente une chose reconnaissable. Seule, elle sert aux gestes courants : fermer, revenir, modifier, zoomer. Le bouton porte alors un nom accessible. Un bouton au texte court, comme « Oui », porte un nom complet : « Oui, j'ai du courant ».
 
 ## Vérifier un écran
 

@@ -1,5 +1,4 @@
 import type { Zone } from "@openvolt/core/zones";
-import { Button } from "@openvolt/ui/components/button";
 import {
   InputGroup,
   InputGroupAddon,
@@ -11,8 +10,7 @@ import {
   ItemDescription,
   ItemTitle,
 } from "@openvolt/ui/components/item";
-import { Label } from "@openvolt/ui/components/label";
-import { Map, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { type Ref, useRef, useState } from "react";
 
 import { useArrivalFocus } from "../arrival-focus";
@@ -24,16 +22,14 @@ import { searchZones } from "./search-zones";
 type ZoneChooserProps = {
   /** Définir sa zone, ou seulement en consulter une autre. */
   purpose: "home" | "visit";
-  /** Ma zone, où l'on peut revenir. À la première visite, il faut choisir. */
-  homeZone: Zone | null | undefined;
   takesFocus: boolean;
   onChoose: (zone: Zone) => void;
-  onBackHome: () => void;
+  /** Absent à la première visite : il faut choisir. */
+  onBack: (() => void) | undefined;
 };
 
 export function ZoneChooser(props: ZoneChooserProps) {
-  const { purpose, homeZone, takesFocus, onChoose, onBackHome } = props;
-  const { title, searchLabel, mapHint } = texts.homeZone.purposes[purpose];
+  const { purpose, takesFocus, onChoose, onBack } = props;
   const isVisit = purpose === "visit";
   const [query, setQuery] = useState("");
   /** Sur téléphone, le panneau prend tout l'écran pour rester au-dessus du clavier. */
@@ -54,17 +50,18 @@ export function ZoneChooser(props: ZoneChooserProps) {
         resultsRef.current?.querySelector("button")?.focus();
       }}
     >
-      <PanelTitle takesFocus={takesFocus && !isVisit}>{title}</PanelTitle>
-      <Label htmlFor="zone-search">{searchLabel}</Label>
+      <PanelTitle takesFocus={takesFocus && !isVisit} onBack={onBack}>
+        {isVisit ? texts.outages.search : texts.homeZone.define}
+      </PanelTitle>
       <InputGroup>
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
         <InputGroupInput
           ref={searchRef}
-          id="zone-search"
           type="search"
-          placeholder={texts.homeZone.searchExample}
+          aria-label={texts.homeZone.searchLabel}
+          placeholder={texts.homeZone.searchLabel}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -82,28 +79,7 @@ export function ZoneChooser(props: ZoneChooserProps) {
       {/* Reste monté : une recherche de position en cours continue. */}
       <div className={results ? "hidden" : "flex flex-col gap-3"}>
         <PositionChoice onChoose={onChoose} />
-        <p className={isSearching ? "max-sm:hidden" : ""}>{mapHint}</p>
       </div>
-      {isSearching ? (
-        <Button
-          variant="outline"
-          className="sm:hidden"
-          onClick={() => {
-            setQuery("");
-            setIsSearching(false);
-          }}
-        >
-          <Map aria-hidden data-icon="inline-start" />
-          {texts.homeZone.showMap}
-        </Button>
-      ) : null}
-      {homeZone ? (
-        <Button variant="ghost" onClick={onBackHome}>
-          {isVisit
-            ? texts.zoneStatus.backHome
-            : texts.homeZone.keep(homeZone.name)}
-        </Button>
-      ) : null}
     </form>
   );
 }

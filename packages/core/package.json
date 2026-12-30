@@ -4,8 +4,11 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
+    "./admin": "./src/admin.ts",
+    "./aging": "./src/aging.ts",
     "./api": "./src/api.ts",
     "./confidence": "./src/confidence.ts",
+    "./outages": "./src/outages.ts",
     "./zones": "./src/zones.ts"
   },
   "scripts": {

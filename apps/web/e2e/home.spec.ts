@@ -5,9 +5,8 @@ test("la première page présente Ezo et son indépendance", async ({ page }) =>
 
   await expect(page).toHaveTitle(/Ezo/);
   await expect(page.getByRole("heading", { name: "Ezo" })).toBeVisible();
-  await expect(
-    page.getByText("Ce n’est pas un service officiel"),
-  ).toBeVisible();
+  await page.getByText("Légende et infos").click();
+  await expect(page.getByText(/pas un service officiel/)).toBeVisible();
 });
 
 test("la première page se lit avant le JavaScript", async ({ browser }) => {

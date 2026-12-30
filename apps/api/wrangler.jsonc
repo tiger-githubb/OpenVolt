@@ -18,14 +18,18 @@
     "issues": { "enabled": false },
   },
   "logpush": false,
-  // Une base locale, créée par wrangler. L'identifiant des bases en ligne
-  // (`database_id`) sera ajouté par la tâche qui les crée.
+  // Une base locale, créée par wrangler. Celle de production n'existe pas
+  // encore : son identifiant (`database_id`) sera ajouté à sa création.
   "d1_databases": [{ "binding": "DB", "database_name": "openvolt-local" }],
   "env": {
     "staging": {
       "name": "ezo-staging",
       "d1_databases": [
-        { "binding": "DB", "database_name": "openvolt-staging" },
+        {
+          "binding": "DB",
+          "database_name": "openvolt-staging",
+          "database_id": "820090bc-7736-432e-8f63-28616a619462",
+        },
       ],
     },
     "production": {

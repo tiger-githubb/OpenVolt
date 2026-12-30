@@ -14,11 +14,11 @@ import {
   describeAnswers,
   describeContraryAnswers,
   describeLastReport,
+  describeState,
   texts,
 } from "../texts";
 import { ColorSample } from "./color-sample";
 import { LockedNotice } from "./locked-notice";
-import { usePhoneTime } from "./phone-time";
 import { findStatusFill, isLocked } from "./zone-fill";
 import type { ZoneStatusesState } from "./zone-statuses";
 
@@ -35,34 +35,30 @@ export function ZoneStateSummary(props: ZoneStateSummaryProps) {
   const status = statuses?.byId.get(zone.id);
 
   if (statuses && status) {
-    return (
-      <OpenZoneState
-        zone={zone}
-        status={status}
-        clockGapMilliseconds={statuses.clockGapMilliseconds}
-      />
-    );
+    return <OpenZoneState zone={zone} status={status} now={statuses.now} />;
   }
   // Une préfecture est verrouillée, même si l'API ne répond pas.
   const isZoneLocked = isLocked(zone, statuses?.byId);
   return (
     <>
-      {isZoneLocked ? (
-        <LockedNotice explanation={texts.zoneStatus.lockedExplanation} />
-      ) : null}
-      {state.status === "loading" && !isZoneLocked ? (
-        <p role="status" className="flex items-center gap-2">
-          <LoadingIcon />
-          {texts.zoneStatus.loading}
-        </p>
-      ) : null}
+      {isZoneLocked ? <LockedNotice /> : null}
+      {state.status === "loading" && !isZoneLocked ? <LoadingStatuses /> : null}
       {/* Utile aussi à une zone verrouillée : la carte n'a pas ses couleurs. */}
-      {state.status === "failed" ? <FailedLoading onRetry={onRetry} /> : null}
+      {state.status === "failed" ? <FailedStatuses onRetry={onRetry} /> : null}
     </>
   );
 }
 
-function FailedLoading({ onRetry }: { onRetry: () => void }) {
+export function LoadingStatuses() {
+  return (
+    <p role="status" className="flex items-center gap-2">
+      <LoadingIcon />
+      {texts.zoneStatus.loading}
+    </p>
+  );
+}
+
+export function FailedStatuses({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex flex-col gap-2">
       <Alert>
@@ -80,30 +76,21 @@ function FailedLoading({ onRetry }: { onRetry: () => void }) {
 type OpenZoneStateSummaryProps = {
   zone: Zone;
   status: ZoneStatus;
-  clockGapMilliseconds: number;
+  now: number;
 };
 
 function OpenZoneState(props: OpenZoneStateSummaryProps) {
-  const { zone, status, clockGapMilliseconds } = props;
-  const now = usePhoneTime() + clockGapMilliseconds;
-
+  const { zone, status, now } = props;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1">
       <p className="flex items-center gap-2 text-lg font-semibold">
         <ColorSample fills={[findStatusFill(status)]} />
-        {status.isPartial
-          ? texts.zoneStatus.partialOutage
-          : texts.zoneStatus.states[status.state]}
+        {describeState(status)}
       </p>
       <StateDetails status={status} now={now} />
       {zone.isExtended ? (
         <p className="text-sm text-muted-foreground">
           {texts.zoneStatus.extended}
-        </p>
-      ) : null}
-      {zone.source === "provisional" ? (
-        <p className="text-sm text-muted-foreground">
-          {texts.zoneStatus.provisional}
         </p>
       ) : null}
     </div>
@@ -115,27 +102,27 @@ function StateDetails({ status, now }: { status: ZoneStatus; now: number }) {
   if (!leading) {
     const { lastReport } = status;
     return (
-      <>
-        <p>
-          {lastReport
-            ? texts.zoneStatus.noRecentReport
-            : texts.zoneStatus.noParticipant}
-        </p>
-        {lastReport ? <p>{describeLastReport(lastReport, now)}</p> : null}
-        <p>{texts.zoneStatus.unknown}</p>
-      </>
+      <p className="text-muted-foreground">
+        {lastReport
+          ? describeLastReport(lastReport, now)
+          : texts.zoneStatus.noParticipant}
+      </p>
     );
   }
 
   const contrary = leading === "outage" ? "power" : "outage";
   return (
     <>
-      <p>{describeAnswers(status[leading], now)}</p>
+      <p className="text-muted-foreground">
+        {describeAnswers(status[leading], now)}
+      </p>
       {status.isReturnToConfirm ? (
         <p className="font-medium">{texts.zoneStatus.returnToConfirm}</p>
       ) : null}
       {status[contrary].count > 0 ? (
-        <p>{describeContraryAnswers(contrary, status[contrary], now)}</p>
+        <p className="text-muted-foreground">
+          {describeContraryAnswers(status[contrary], now)}
+        </p>
       ) : null}
     </>
   );

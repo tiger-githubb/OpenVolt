@@ -7,6 +7,7 @@ import {
   useMatch,
 } from "@tanstack/react-router";
 
+import { IS_TEST_VERSION, TestVersionBadge } from "../test-version";
 import { texts } from "../texts";
 
 export const Route = createRootRoute({
@@ -20,6 +21,7 @@ export const Route = createRootRoute({
       },
       { title: texts.app.title },
       { name: "description", content: texts.app.description },
+      ...(IS_TEST_VERSION ? [{ name: "robots", content: "noindex" }] : []),
     ],
     links: [
       { rel: "stylesheet", href: stylesUrl },
@@ -42,6 +44,7 @@ function RootDocument() {
       </head>
       <body>
         <Outlet />
+        <TestVersionBadge />
         {isNotFoundFile ? null : <Scripts />}
       </body>
     </html>

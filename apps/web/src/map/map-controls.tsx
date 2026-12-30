@@ -17,13 +17,12 @@ export function MapControls(props: MapControlsProps) {
     props;
   const overviewName = isOverview ? texts.map.backToLome : texts.map.showTogo;
   return (
-    <div
-      // Sur téléphone, quatre boutons empilés dépasseraient de la carte.
-      className={`pointer-events-auto m-3 grid rounded-xl bg-card p-0.5 shadow-lg ring-1 ring-foreground/10 ${onShowHome ? "grid-cols-2 sm:grid-cols-1" : ""}`}
-    >
+    <div className="pointer-events-auto m-3 grid rounded-xl bg-card p-0.5 shadow-lg ring-1 ring-foreground/10">
       <Button
         variant="ghost"
         size="icon"
+        // Sur téléphone, on zoome avec deux doigts.
+        className="max-sm:hidden"
         aria-label={texts.map.zoomIn}
         onClick={onZoomIn}
       >
@@ -32,6 +31,7 @@ export function MapControls(props: MapControlsProps) {
       <Button
         variant="ghost"
         size="icon"
+        className="max-sm:hidden"
         aria-label={texts.map.zoomOut}
         onClick={onZoomOut}
       >

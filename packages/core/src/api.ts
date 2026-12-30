@@ -49,7 +49,10 @@ export const zoneStatusSchema = z.object({
 export type ZoneStatus = z.infer<typeof zoneStatusSchema>;
 
 export const zoneStatusListSchema = z.object({
+  /** Peut dater d'une minute, à cause du cache. */
   calculatedAt: z.iso.datetime(),
+  /** L'heure du serveur à l'envoi, seule référence pour les anciennetés. */
+  sentAt: z.iso.datetime(),
   areReportsSuspended: z.boolean(),
   /** Seulement les zones ouvertes. */
   zones: z.array(zoneStatusSchema),

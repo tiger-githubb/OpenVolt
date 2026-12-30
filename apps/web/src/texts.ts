@@ -16,32 +16,27 @@ export const texts = {
   home: {
     question: "Est-ce seulement chez moi, ou tout le quartier\u00a0?",
     projectLink: "Voir le projet sur GitHub",
-    independence:
-      "Ezo est un projet indépendant. Ce n’est pas un service officiel.",
+    independence: "Projet indépendant, pas un service officiel.",
+  },
+  testVersion: "Test, données fictives",
+  panel: {
+    hide: "Masquer le panneau",
+    show: (content: string) => `Afficher le panneau\u00a0: ${content}`,
+    back: "Retour",
+  },
+  tabs: {
+    name: "Affichage",
+    home: "Ma zone",
+    outages: "En ce moment",
   },
   homeZone: {
-    name: "Ma zone",
     change: "Changer de zone",
-    keep: (zoneName: string) => `Garder ${zoneName}`,
-    /** Les textes de la recherche, selon ce qu'on cherche. */
-    purposes: {
-      home: {
-        title: "Définissez votre zone",
-        searchLabel: "Votre quartier ou votre préfecture",
-        mapHint: "Vous pouvez aussi toucher votre zone sur la carte.",
-      },
-      visit: {
-        title: "Voir une autre zone",
-        searchLabel: "Quartier ou préfecture",
-        mapHint: "Vous pouvez aussi toucher une zone sur la carte.",
-      },
-    },
-    searchExample: "Par exemple\u00a0: Bè-Kpota",
-    showMap: "Voir la carte",
+    define: "Définissez votre zone",
+    searchLabel: "Quartier ou préfecture",
     results: "Zones trouvées",
     countResults: (count: number) => {
       if (count === 0) {
-        return "Aucune zone trouvée. Essayez un quartier voisin ou votre préfecture.";
+        return "Aucune zone trouvée. Essayez un quartier voisin.";
       }
       return count === 1 ? "1 zone trouvée" : `${count} zones trouvées`;
     },
@@ -50,19 +45,16 @@ export const texts = {
     positionPrivacy: "Votre position reste sur ce téléphone.",
     positionProblems: {
       denied: {
-        title: "La localisation n’est pas autorisée",
-        advice:
-          "Cherchez votre quartier par son nom ou touchez-le sur la carte.",
+        title: "Localisation non autorisée",
+        advice: "Cherchez votre quartier par son nom.",
       },
       unavailable: {
-        title: "Votre position n’a pas pu être trouvée",
-        advice:
-          "Réessayez, cherchez votre quartier par son nom ou touchez-le sur la carte.",
+        title: "Position introuvable",
+        advice: "Réessayez, ou cherchez votre quartier par son nom.",
       },
       outside: {
         title: "Vous êtes en dehors des zones d’Ezo",
-        advice:
-          "Cherchez par son nom le quartier qui vous intéresse ou touchez-le sur la carte.",
+        advice: "Cherchez un quartier par son nom.",
       },
     },
     nearby: {
@@ -70,21 +62,15 @@ export const texts = {
       advice: (zoneName: string) => `La zone la plus proche est ${zoneName}.`,
       show: (zoneName: string) => `Voir ${zoneName}`,
     },
-    lockedExplanation:
-      "Vous pouvez choisir cette zone et consulter la carte. Les réponses des habitants n’y sont pas encore acceptées.",
     confirmQuestion: "Est-ce votre zone\u00a0?",
     confirm: "C’est ma zone",
-    chooseAnother: "Choisir une autre zone",
+    chooseAnother: "Une autre zone",
   },
   zoneStatus: {
-    otherZone: "Autre zone",
-    visitAnother: "Voir une autre zone",
-    backHome: "Revenir à Ma zone",
-    loading: "Chargement de l’état des zones…",
-    failed: "L’état des zones n’a pas pu être chargé",
+    loading: "Chargement…",
+    failed: "État des zones indisponible",
     retry: "Réessayer",
-    lockedExplanation:
-      "Les réponses des habitants n’y sont pas encore acceptées. Vous pouvez consulter le reste de la carte.",
+    lockedExplanation: "On ne peut pas encore répondre ici.",
     unknown: "On ne sait pas s’il y a du courant.",
     states: {
       no_information: "Aucune information",
@@ -95,40 +81,42 @@ export const texts = {
     },
     partialOutage: "Coupure probable, partielle",
     returnToConfirm: "Retour de l’électricité à confirmer",
-    noParticipant: "Pas encore de participants ici",
-    noRecentReport: "Pas d’information récente",
-    extended:
-      "Zone étendue\u00a0: une coupure peut n’en toucher qu’une partie.",
-    provisional: "Les limites de cette zone sont provisoires.",
+    noParticipant: "Pas encore de réponse ici",
+    extended: "Grande zone\u00a0: la coupure peut être partielle.",
+  },
+  outages: {
+    title: "Coupures en ce moment",
+    list: "Zones coupées",
+    none: "Aucune coupure signalée",
+    noneExplanation: "Selon les réponses des habitants.",
+    search: "Rechercher une zone",
   },
   report: {
-    question: "Avez-vous du courant en ce moment\u00a0?",
+    question: "Avez-vous du courant\u00a0?",
     /** Les boutons, selon la dernière réponse de ce téléphone dans la zone. */
-    answers: { power: "Oui, j’ai du courant", outage: "Non, pas de courant" },
-    answersAfterOutage: {
-      power: "Le courant est revenu",
-      outage: "Toujours pas de courant",
+    answers: {
+      power: { label: "Oui", name: "Oui, j’ai du courant" },
+      outage: { label: "Non", name: "Non, pas de courant" },
     },
-    ownPower: (outageLabel: string) =>
-      `Avec un groupe, une batterie ou du solaire, répondez «\u00a0${outageLabel}\u00a0» si le réseau public est coupé.`,
-    otherZone:
-      "Répondez seulement si vous constatez vous-même la situation dans cette zone.",
-    sending: "Envoi de votre réponse…",
-    accepted: "Votre réponse est prise en compte",
-    checkBreaker:
-      "Pour l’instant, vous êtes la seule personne à le signaler ici. Vérifiez votre disjoncteur\u00a0: le problème vient peut-être de chez vous.",
-    correct: "Corriger ma réponse",
-    keep: "Garder ma réponse",
+    answersAfterOutage: {
+      power: { label: "C’est revenu", name: "C’est revenu, j’ai du courant" },
+      outage: { label: "Toujours pas", name: "Toujours pas de courant" },
+    },
+    ownPower: "Sans compter groupe, batterie ou solaire.",
+    otherZone: "Répondez seulement si vous y êtes.",
+    sending: "Envoi…",
+    checkBreaker: "Vérifiez aussi votre disjoncteur.",
+    correct: "Corriger",
+    keep: "Annuler",
     failed: {
-      title: "Votre réponse n’a pas pu être envoyée",
-      advice:
-        "Vérifiez votre connexion, puis réessayez. Votre réponse ne comptera qu’une fois.",
+      title: "Réponse non envoyée",
+      advice: "Vérifiez votre connexion.",
     },
     retry: "Réessayer",
-    change: "Changer de réponse",
+    change: "Modifier",
     refusals: {
       invalid_request: {
-        title: "Votre réponse n’a pas été comprise",
+        title: "Réponse non reçue",
         advice: "Rechargez la page, puis répondez à nouveau.",
       },
       unknown_zone: {
@@ -137,32 +125,31 @@ export const texts = {
       },
       invalid_age: {
         title: "Votre réponse est trop ancienne",
-        advice: "Répondez à nouveau, selon ce que vous constatez maintenant.",
+        advice: "Répondez à nouveau.",
       },
       reports_suspended: {
         title: "Les réponses sont suspendues",
-        advice:
-          "Ezo n’accepte pas de réponses pour le moment. Vous pouvez toujours consulter la carte.",
+        advice: "La carte reste consultable.",
       },
       zone_locked: {
         title: "Cette zone n’est pas encore ouverte",
-        advice: "Les réponses des habitants n’y sont pas acceptées.",
+        advice: "On ne peut pas encore répondre ici.",
       },
       invalid_replacement: {
         title: "Cette réponse ne peut plus être corrigée",
-        advice: "Répondez à nouveau, selon ce que vous constatez maintenant.",
+        advice: "Répondez à nouveau.",
       },
       zone_limit_reached: {
         title: "Vous avez déjà répondu pour 3\u00a0zones",
-        advice:
-          "C’est le maximum en une heure. Vous pourrez répondre ici un peu plus tard.",
+        advice: "Réessayez dans une heure.",
       },
     },
   },
   legend: {
-    title: "Comprendre les couleurs",
+    title: "Légende et infos",
     name: "Légende",
-    shades: "Une couleur plus soutenue indique plus de réponses.",
+    shades: "Plus la couleur est forte, plus il y a de réponses.",
+    outlines: "Contours simplifiés.",
   },
   map: {
     name: "Carte de Lomé et de ses environs",
@@ -176,9 +163,8 @@ export const texts = {
     showTogo: "Voir tout le Togo",
     backToLome: "Revenir à Lomé",
     showHome: "Voir Ma zone sur la carte",
-    sourcesChanged: ", contours simplifiés",
     homeMarker: (zoneName: string) => `Ma zone\u00a0: ${zoneName}`,
-    provisionalLimits: "Limites provisoires, à vérifier",
+    provisionalLimits: "Limites provisoires",
     locked: "Pas encore ouvert",
     ghana: "Ghana",
     benin: "Bénin",
@@ -199,15 +185,21 @@ export function describePlace(zone: Zone) {
   }
   // Seule la ville de Lomé vient d'OpenStreetMap.
   return zone.source === "openstreetmap"
-    ? `Ville de Lomé, préfecture\u00a0: ${zone.prefecture}`
-    : `Préfecture\u00a0: ${zone.prefecture}`;
+    ? `Lomé, ${zone.prefecture}`
+    : zone.prefecture;
+}
+
+export function describeState({ state, isPartial }: ZoneStatus) {
+  return isPartial
+    ? texts.zoneStatus.partialOutage
+    : texts.zoneStatus.states[state];
 }
 
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 
 /** Par exemple « il y a 6 min », « il y a 1 h 10 » ou « il y a 3 jours ». */
-function describeAge(time: number, now: number) {
+export function describeAge(time: number, now: number) {
   const minutes = Math.floor((now - time) / MILLISECONDS_PER_MINUTE);
   if (minutes < 1) {
     return "à l’instant";
@@ -228,14 +220,23 @@ function describeAge(time: number, now: number) {
   return `il y a ${days}\u00a0${days === 1 ? "jour" : "jours"}`;
 }
 
+/** De quand datent les données affichées. */
+export function describeDataAge(time: number, now: number) {
+  return `Pas à jour, dernières données ${describeAge(time, now)}`;
+}
+
 type AnswerGroup = ZoneStatus["outage"];
 
-function describeLastAge({ count, lastObservedAt }: AnswerGroup, now: number) {
+function describeLastAge({ lastObservedAt }: AnswerGroup, now: number) {
   if (!lastObservedAt) {
     return "";
   }
-  const age = describeAge(Date.parse(lastObservedAt), now);
-  return count === 1 ? `, ${age}` : `, la dernière ${age}`;
+  return `, ${describeAge(Date.parse(lastObservedAt), now)}`;
+}
+
+/** Pour la liste des coupures : l'état et son ancienneté suffisent. */
+export function describeOutage(status: ZoneStatus, now: number) {
+  return `${describeState(status)}${describeLastAge(status.outage, now)}`;
 }
 
 export function describeAnswers(group: AnswerGroup, now: number) {
@@ -243,47 +244,25 @@ export function describeAnswers(group: AnswerGroup, now: number) {
   return `${count}\u00a0${count === 1 ? "réponse" : "réponses"}${describeLastAge(group, now)}`;
 }
 
-const ANSWER_MEANINGS: Record<
-  Answer,
-  { own: string; last: string; oneContrary: string; manyContrary: string }
-> = {
-  power: {
-    own: "Courant disponible",
-    last: "courant disponible",
-    oneContrary: "réponse contraire indique du courant",
-    manyContrary: "réponses contraires indiquent du courant",
-  },
-  outage: {
-    own: "Pas de courant",
-    last: "pas de courant",
-    oneContrary: "réponse contraire signale une absence de courant",
-    manyContrary: "réponses contraires signalent une absence de courant",
-  },
+const ANSWER_MEANINGS: Record<Answer, string> = {
+  power: "courant disponible",
+  outage: "pas de courant",
 };
 
 /** La réponse donnée sur ce téléphone. */
-export function describeOwnAnswer(
-  answer: Answer,
-  observedAt: number,
-  now: number,
-) {
-  return `${ANSWER_MEANINGS[answer].own}, ${describeAge(observedAt, now)}.`;
+export function describeOwnAnswer(answer: Answer) {
+  return `Vous\u00a0: ${ANSWER_MEANINGS[answer]}`;
 }
 
 /** Les réponses qui ne vont pas dans le sens de l'état affiché. */
-export function describeContraryAnswers(
-  answer: Answer,
-  group: AnswerGroup,
-  now: number,
-) {
-  const { oneContrary, manyContrary } = ANSWER_MEANINGS[answer];
+export function describeContraryAnswers(group: AnswerGroup, now: number) {
   const { count } = group;
-  return `${count}\u00a0${count === 1 ? oneContrary : manyContrary}${describeLastAge(group, now)}`;
+  return `${count}\u00a0${count === 1 ? "réponse contraire" : "réponses contraires"}${describeLastAge(group, now)}`;
 }
 
 export function describeLastReport(
   { answer, observedAt }: NonNullable<ZoneStatus["lastReport"]>,
   now: number,
 ) {
-  return `Dernière réponse\u00a0: ${ANSWER_MEANINGS[answer].last}, ${describeAge(Date.parse(observedAt), now)}`;
+  return `Dernière réponse\u00a0: ${ANSWER_MEANINGS[answer]}, ${describeAge(Date.parse(observedAt), now)}`;
 }

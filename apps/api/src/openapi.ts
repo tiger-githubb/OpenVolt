@@ -1,4 +1,10 @@
 import {
+  ADMIN_REFUSALS,
+  detailedReportPageSchema,
+  suspensionChangeSchema,
+  visibilityChangeSchema,
+} from "@openvolt/core/admin";
+import {
   errorSchema,
   healthSchema,
   REPORT_REFUSALS,
@@ -10,6 +16,8 @@ import {
 } from "@openvolt/core/api";
 import * as z from "zod/mini";
 
+import { ACTION_REFUSALS } from "./admin/admin-routes";
+import { ACCESS_REFUSALS } from "./admin/session";
 import { REFUSALS } from "./reports";
 
 const SCHEMA_PATH = "#/components/schemas/";
@@ -30,7 +38,8 @@ sharedSchemas.add(zoneStatusSchema, {
 });
 sharedSchemas.add(zoneStatusListSchema, {
   id: "ZoneStatusList",
-  description: "L'état des zones ouvertes, calculé à l'heure indiquée.",
+  description:
+    "L'état des zones ouvertes, calculé à `calculatedAt` et gardé 60 secondes. `sentAt` est l'heure du serveur à l'envoi de la réponse.",
 });
 sharedSchemas.add(reportSubmissionSchema, {
   id: "ReportSubmission",
@@ -40,6 +49,19 @@ sharedSchemas.add(reportSubmissionSchema, {
 sharedSchemas.add(reportReceiptSchema, {
   id: "ReportReceipt",
   description: "Le nouvel état de la zone, signalement compris.",
+});
+sharedSchemas.add(detailedReportPageSchema, {
+  id: "DetailedReportPage",
+  description:
+    "Des signalements, du dernier reçu au plus ancien. `consideration` vaut « late » s'il est arrivé trop tard pour changer la carte, et « replaced » s'il a été corrigé. `shortPhoneCode` est le début du code du téléphone, ou `null` après son effacement. `isHidden` : masqué par un mainteneur, il ne compte plus.",
+});
+sharedSchemas.add(visibilityChangeSchema, {
+  id: "VisibilityChange",
+  description: "L'état voulu : masqué ou non.",
+});
+sharedSchemas.add(suspensionChangeSchema, {
+  id: "SuspensionChange",
+  description: "L'état voulu : signalements suspendus ou non.",
 });
 sharedSchemas.add(errorSchema, { id: "Error", description: "Un refus." });
 
@@ -122,6 +144,137 @@ function describeReportSubmission() {
   };
 }
 
+function describeAccessRefusals() {
+  return Object.fromEntries(
+    ADMIN_REFUSALS.map((code) => {
+      const { httpStatus, message } = ACCESS_REFUSALS[code];
+      return [
+        String(httpStatus),
+        describeAnswer(`\`${code}\` : ${message}`, "Error"),
+      ];
+    }),
+  );
+}
+
+/** Une lecture réservée aux mainteneurs. */
+function describeAdminRead(id: string, summary: string, schemaName: string) {
+  const { get } = describeRead(id, summary, schemaName);
+  return {
+    ...get,
+    security: [{ maintainerSession: [] }],
+    responses: { ...get.responses, ...describeAccessRefusals() },
+  };
+}
+
+function describeActionRefusal(code: keyof typeof ACTION_REFUSALS) {
+  const { httpStatus, message } = ACTION_REFUSALS[code];
+  return {
+    [httpStatus]: describeAnswer(`\`${code}\` : ${message}`, "Error"),
+  };
+}
+
+/** Une action réservée aux mainteneurs, à demander depuis le même site. */
+function describeAdminAction(id: string, summary: string, schemaName: string) {
+  const { content } = describeAnswer("", schemaName);
+  return {
+    operationId: id,
+    summary,
+    description:
+      "Répéter la demande n'a pas d'effet de plus. Une requête venue d'un autre site est refusée (403).",
+    security: [{ maintainerSession: [] }],
+    requestBody: { required: true, content },
+    responses: {
+      "200": describeAnswer(
+        "C'est fait. L'état des zones ouvertes, sans le cache public",
+        "ZoneStatusList",
+      ),
+      ...describeActionRefusal("invalid_request"),
+      ...describeAccessRefusals(),
+      "500": describeAnswer("Erreur interne", "Error"),
+    },
+  };
+}
+
+function describeVisibilityChange() {
+  const action = describeAdminAction(
+    "changeReportVisibility",
+    "Masquer ou rétablir un signalement",
+    "VisibilityChange",
+  );
+  return {
+    put: {
+      ...action,
+      parameters: [
+        {
+          name: "id",
+          in: "path",
+          required: true,
+          schema: { type: "integer", minimum: 0 },
+        },
+      ],
+      responses: {
+        ...action.responses,
+        ...describeActionRefusal("unknown_report"),
+      },
+    },
+  };
+}
+
+function describeReportPages() {
+  const summary = "Derniers signalements reçus, page par page";
+  const read = describeAdminRead(
+    "listDetailedReports",
+    summary,
+    "DetailedReportPage",
+  );
+  return {
+    get: {
+      ...read,
+      parameters: [
+        {
+          name: "before",
+          in: "query",
+          description: "Le `nextBefore` de la page précédente.",
+          schema: { type: "integer", minimum: 0 },
+        },
+      ],
+      responses: {
+        ...read.responses,
+        ...describeActionRefusal("invalid_request"),
+      },
+    },
+  };
+}
+
+function describeRedirect(id: string, summary: string, description: string) {
+  return {
+    get: { operationId: id, summary, responses: { "302": { description } } },
+  };
+}
+
+const authPaths = {
+  "/v1/auth/github": describeRedirect(
+    "startSignIn",
+    "Commencer la connexion d'un mainteneur",
+    "Vers GitHub, ou vers le tableau de bord si la connexion n'est pas configurée",
+  ),
+  "/v1/auth/github/callback": describeRedirect(
+    "finishSignIn",
+    "Terminer la connexion, au retour de GitHub",
+    "Vers le tableau de bord, avec la raison après le `#` en cas d'échec",
+  ),
+  "/v1/auth/logout": {
+    post: {
+      operationId: "signOut",
+      summary: "Fermer la session",
+      responses: {
+        "204": { description: "Session fermée" },
+        "403": describeAnswer("Requête venue d'un autre site", "Error"),
+      },
+    },
+  },
+};
+
 export function describeApi() {
   return {
     openapi: "3.1.1",
@@ -145,7 +298,34 @@ export function describeApi() {
         "ZoneStatusList",
       ),
       "/v1/reports": describeReportSubmission(),
+      ...authPaths,
+      "/v1/admin/reports": describeReportPages(),
+      "/v1/admin/reports/{id}/visibility": describeVisibilityChange(),
+      "/v1/admin/suspension": {
+        put: describeAdminAction(
+          "changeSuspension",
+          "Suspendre ou reprendre tous les signalements",
+          "SuspensionChange",
+        ),
+      },
+      "/v1/admin/zones/status": {
+        get: describeAdminRead(
+          "listFreshZoneStatuses",
+          "État des zones ouvertes, sans le cache public",
+          "ZoneStatusList",
+        ),
+      },
     },
-    components: { schemas: describeSchemas() },
+    components: {
+      schemas: describeSchemas(),
+      securitySchemes: {
+        maintainerSession: {
+          type: "apiKey",
+          in: "cookie",
+          name: "__Host-ezo-session",
+          description: "Ouverte par la connexion GitHub, pour 7 jours.",
+        },
+      },
+    },
   };
 }

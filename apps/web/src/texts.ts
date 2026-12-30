@@ -19,8 +19,12 @@ export const texts = {
     independence:
       "Ezo est un projet indépendant. Ce n’est pas un service officiel.",
   },
+  tabs: {
+    name: "Affichage",
+    home: "Ma zone",
+    outages: "En ce moment",
+  },
   homeZone: {
-    name: "Ma zone",
     change: "Changer de zone",
     keep: (zoneName: string) => `Garder ${zoneName}`,
     /** Les textes de la recherche, selon ce qu'on cherche. */
@@ -100,6 +104,14 @@ export const texts = {
     extended:
       "Zone étendue\u00a0: une coupure peut n’en toucher qu’une partie.",
     provisional: "Les limites de cette zone sont provisoires.",
+  },
+  outages: {
+    title: "Coupures en ce moment",
+    list: "Zones coupées",
+    none: "Aucune coupure signalée",
+    noneExplanation:
+      "Cela ne veut pas dire qu’il y a du courant partout\u00a0: Ezo dépend des réponses des habitants.",
+    backToList: "Revenir à la liste",
   },
   report: {
     question: "Avez-vous du courant en ce moment\u00a0?",
@@ -201,6 +213,12 @@ export function describePlace(zone: Zone) {
   return zone.source === "openstreetmap"
     ? `Ville de Lomé, préfecture\u00a0: ${zone.prefecture}`
     : `Préfecture\u00a0: ${zone.prefecture}`;
+}
+
+export function describeState({ state, isPartial }: ZoneStatus) {
+  return isPartial
+    ? texts.zoneStatus.partialOutage
+    : texts.zoneStatus.states[state];
 }
 
 const MINUTES_PER_HOUR = 60;

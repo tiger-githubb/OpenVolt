@@ -14,6 +14,7 @@ import {
   describeAnswers,
   describeContraryAnswers,
   describeLastReport,
+  describeState,
   texts,
 } from "../texts";
 import { ColorSample } from "./color-sample";
@@ -50,19 +51,23 @@ export function ZoneStateSummary(props: ZoneStateSummaryProps) {
       {isZoneLocked ? (
         <LockedNotice explanation={texts.zoneStatus.lockedExplanation} />
       ) : null}
-      {state.status === "loading" && !isZoneLocked ? (
-        <p role="status" className="flex items-center gap-2">
-          <LoadingIcon />
-          {texts.zoneStatus.loading}
-        </p>
-      ) : null}
+      {state.status === "loading" && !isZoneLocked ? <LoadingStatuses /> : null}
       {/* Utile aussi à une zone verrouillée : la carte n'a pas ses couleurs. */}
-      {state.status === "failed" ? <FailedLoading onRetry={onRetry} /> : null}
+      {state.status === "failed" ? <FailedStatuses onRetry={onRetry} /> : null}
     </>
   );
 }
 
-function FailedLoading({ onRetry }: { onRetry: () => void }) {
+export function LoadingStatuses() {
+  return (
+    <p role="status" className="flex items-center gap-2">
+      <LoadingIcon />
+      {texts.zoneStatus.loading}
+    </p>
+  );
+}
+
+export function FailedStatuses({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex flex-col gap-2">
       <Alert>
@@ -91,9 +96,7 @@ function OpenZoneState(props: OpenZoneStateSummaryProps) {
     <div className="flex flex-col gap-2">
       <p className="flex items-center gap-2 text-lg font-semibold">
         <ColorSample fills={[findStatusFill(status)]} />
-        {status.isPartial
-          ? texts.zoneStatus.partialOutage
-          : texts.zoneStatus.states[status.state]}
+        {describeState(status)}
       </p>
       <StateDetails status={status} now={now} />
       {zone.isExtended ? (

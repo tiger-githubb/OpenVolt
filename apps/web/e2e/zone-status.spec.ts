@@ -255,7 +255,7 @@ test("toucher une autre zone ouvre sa fiche, puis on revient à la sienne", asyn
   await expect(
     panel.getByRole("heading", { name: "Tokoin-Aéroport" }),
   ).toBeVisible();
-  await expect(panel.getByText("Ma zone", { exact: true })).toHaveCount(0);
+  await expect(panel.getByText("Autre zone", { exact: true })).toBeVisible();
   // Consulter une autre zone ne change pas la sienne.
   await expect(
     page.getByRole("img", { name: "Ma zone : Hédzranawoé" }),
@@ -265,7 +265,7 @@ test("toucher une autre zone ouvre sa fiche, puis on revient à la sienne", asyn
   await expect(
     panel.getByRole("heading", { name: "Hédzranawoé" }),
   ).toBeVisible();
-  await expect(panel.getByText("Ma zone", { exact: true })).toBeVisible();
+  await expect(panel.getByText("Autre zone", { exact: true })).toHaveCount(0);
 });
 
 for (const [name, answer] of [

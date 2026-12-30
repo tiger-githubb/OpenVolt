@@ -143,7 +143,7 @@ function RefusedNotice({ code }: { code: ReportRefusal }) {
   );
 }
 
-function SuspendedNotice({ takesFocus }: { takesFocus: boolean }) {
+export function SuspendedNotice({ takesFocus }: { takesFocus: boolean }) {
   const { title, advice } = texts.report.refusals.reports_suspended;
   return (
     <Notice

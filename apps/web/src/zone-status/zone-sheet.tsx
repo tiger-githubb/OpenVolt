@@ -1,5 +1,4 @@
 import type { Zone } from "@openvolt/core/zones";
-import { MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { PanelTitle } from "../panel-title";
@@ -23,10 +22,10 @@ export function ZoneSheet(props: ZoneSheetProps) {
   return (
     <article className="flex flex-col gap-4">
       <div>
-        <p className="flex items-center gap-1.5 font-medium">
-          {isHome ? <MapPin aria-hidden className="size-4" /> : null}
-          {isHome ? texts.homeZone.name : texts.zoneStatus.otherZone}
-        </p>
+        {/* L'onglet choisi dit déjà « Ma zone ». */}
+        {isHome ? null : (
+          <p className="font-medium">{texts.zoneStatus.otherZone}</p>
+        )}
         <PanelTitle takesFocus={takesFocus}>{zone.name}</PanelTitle>
         <p className="text-muted-foreground">{describePlace(zone)}</p>
       </div>

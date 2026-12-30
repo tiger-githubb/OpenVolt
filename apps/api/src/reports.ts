@@ -72,7 +72,7 @@ export async function receiveReport(
   const refusal = findRefusal(submission, now);
   const observedAt = now.getTime() - ageSeconds * 1000;
 
-  const [, , [stored], [decision], countedReports, [lastReport]] =
+  const [, , [stored], [decision], countedReports, [lastReport], [zone]] =
     await database.batch([
       database
         .insert(reports)
@@ -126,7 +126,15 @@ export async function receiveReport(
     // Après l'enregistrement : un état lu juste avant, sans ce signalement,
     // porte ainsi une heure plus ancienne et le téléphone l'écarte.
     calculatedAt: new Date().toISOString(),
-    zone: describeZone({ id: zoneId, countedReports, lastReport }, now),
+    zone: describeZone(
+      {
+        id: zoneId,
+        countedReports,
+        lastReport,
+        teamPowerAt: zone?.teamPowerAt,
+      },
+      now,
+    ),
   };
 }
 

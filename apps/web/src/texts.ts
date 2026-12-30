@@ -5,7 +5,7 @@ import {
 } from "@openvolt/core/confidence";
 import type { Zone } from "@openvolt/core/zones";
 
-import { hasNoReportedOutage } from "./zone-status/zone-fill";
+import { findShownState } from "./zone-status/zone-fill";
 
 /** Tous les textes affichés, réunis ici pour pouvoir être traduits. */
 export const texts = {
@@ -19,6 +19,10 @@ export const texts = {
     question: "Est-ce seulement chez moi, ou tout le quartier\u00a0?",
     projectLink: "Voir le projet sur GitHub",
     independence: "Projet indépendant, pas un service officiel.",
+  },
+  theme: {
+    useDark: "Passer en sombre",
+    useLight: "Passer en clair",
   },
   testVersion: "Test, données fictives",
   panel: {
@@ -75,13 +79,12 @@ export const texts = {
     lockedExplanation: "On ne peut pas encore répondre ici.",
     unknown: "On ne sait pas s’il y a du courant.",
     states: {
-      no_information: "Aucune information",
+      no_information: "On ne sait pas",
       outage_unconfirmed: "Coupure à confirmer",
       outage_likely: "Coupure probable",
       power_unconfirmed: "Électricité à confirmer",
       power_available: "Électricité disponible",
     },
-    noOutage: "Pas de coupure signalée",
     partialOutage: "Coupure probable, partielle",
     returnToConfirm: "Retour de l’électricité à confirmer",
     noParticipant: "Pas encore de réponse ici",
@@ -193,13 +196,9 @@ export function describePlace(zone: Zone) {
 }
 
 export function describeState(status: ZoneStatus) {
-  const { state, isPartial } = status;
-  if (hasNoReportedOutage(status)) {
-    return texts.zoneStatus.noOutage;
-  }
-  return isPartial
+  return status.isPartial
     ? texts.zoneStatus.partialOutage
-    : texts.zoneStatus.states[state];
+    : texts.zoneStatus.states[findShownState(status)];
 }
 
 const MINUTES_PER_HOUR = 60;
@@ -265,6 +264,10 @@ export function describeOwnAnswer(answer: Answer) {
 export function describeContraryAnswers(group: AnswerGroup, now: number) {
   const { count } = group;
   return `${count}\u00a0${count === 1 ? "réponse contraire" : "réponses contraires"}${describeLastAge(group, now)}`;
+}
+
+export function describeTeamPower(teamPowerAt: string, now: number) {
+  return `Selon l’équipe Ezo, ${describeAge(Date.parse(teamPowerAt), now)}`;
 }
 
 export function describeLastReport(

@@ -93,15 +93,28 @@ for (const [name, status, lines] of [
     },
     ["Électricité à confirmer", "2 réponses, il y a 1 h"],
   ],
+  ["aucun participant", {}, ["On ne sait pas", "Pas encore de réponse ici"]],
   [
-    "aucun participant",
-    {},
-    ["Pas de coupure signalée", "Pas encore de réponse ici"],
+    "du courant noté par l'équipe",
+    { teamPowerAt: minutesAgo(120) },
+    [
+      "Électricité à confirmer",
+      "Selon l’équipe Ezo, il y a 2 h",
+      "Pas encore de réponse ici",
+    ],
+  ],
+  [
+    "du courant noté par l'équipe, puis une absence de courant",
+    {
+      teamPowerAt: minutesAgo(400),
+      lastReport: { answer: "outage", observedAt: minutesAgo(300) },
+    },
+    ["On ne sait pas", "Dernière réponse : pas de courant, il y a 5 h"],
   ],
   [
     "aucune réponse récente",
     { lastReport: { answer: "outage", observedAt: minutesAgo(300) } },
-    ["Aucune information", "Dernière réponse : pas de courant, il y a 5 h"],
+    ["On ne sait pas", "Dernière réponse : pas de courant, il y a 5 h"],
   ],
   [
     "une dernière réponse de plusieurs jours",
@@ -146,7 +159,7 @@ test("la fiche prévient d'une zone étendue", async ({ page }) => {
     dispatchEvent(new StorageEvent("storage"));
   });
   await expect(
-    findPanel(page).getByText("Pas de coupure signalée"),
+    findPanel(page).getByText("On ne sait pas", { exact: true }),
   ).toBeVisible();
   await expect(findPanel(page).getByText(extended)).toHaveCount(0);
 });
@@ -184,7 +197,7 @@ test("chaque état et chaque nuance a sa couleur sur la carte", async ({
   await simulateStatuses(page, described, { lockedIds: ["z001"] });
   await openWithHomeZone(page, BE_KPOTA);
   await expect(
-    findPanel(page).getByText("Pas de coupure signalée"),
+    findPanel(page).getByText("On ne sait pas", { exact: true }),
   ).toBeVisible();
 
   const fills = await Promise.all(
@@ -202,12 +215,11 @@ test("la légende nomme chaque couleur", async ({ page }) => {
 
   await expect(page.getByRole("list", { name: "Légende" })).toHaveText(
     [
-      "Pas de coupure signalée",
       "Coupure à confirmer",
       "Coupure probable",
       "Électricité à confirmer",
       "Électricité disponible",
-      "Aucune information",
+      "On ne sait pas",
       "Pas encore ouvert",
       "Limites provisoires",
     ].join(""),
@@ -222,7 +234,7 @@ test("une zone verrouillée par les mainteneurs n'affiche aucun état", async ({
 
   await expect(findPanel(page).getByText("Pas encore ouvert")).toBeVisible();
   await expect(
-    findPanel(page).getByText("Pas de coupure signalée"),
+    findPanel(page).getByText("On ne sait pas", { exact: true }),
   ).toHaveCount(0);
 });
 
@@ -239,7 +251,9 @@ test("toucher une autre zone ouvre sa fiche, puis on revient à la sienne", asyn
   });
   await openWithHomeZone(page, "z063");
   const panel = findPanel(page);
-  await expect(panel.getByText("Pas de coupure signalée")).toBeVisible();
+  await expect(
+    panel.getByText("On ne sait pas", { exact: true }),
+  ).toBeVisible();
 
   await touchZone(page, { id: "z043", hasTouch });
 
@@ -289,7 +303,7 @@ test("le chargement est annoncé, sans laisser croire qu'il y a du courant", asy
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   sendAnswer(undefined);
   await expect(
-    findPanel(page).getByText("Pas de coupure signalée"),
+    findPanel(page).getByText("On ne sait pas", { exact: true }),
   ).toBeVisible();
   await expect(loading).toHaveCount(0);
 });
@@ -309,10 +323,14 @@ for (const [name, response] of [
     await expect(panel.getByRole("alert")).toContainText(
       "État des zones indisponible",
     );
-    await expect(panel.getByText("Pas de coupure signalée")).toHaveCount(0);
+    await expect(
+      panel.getByText("On ne sait pas", { exact: true }),
+    ).toHaveCount(0);
 
     isFailing = false;
     await panel.getByRole("button", { name: "Réessayer" }).click();
-    await expect(panel.getByText("Pas de coupure signalée")).toBeVisible();
+    await expect(
+      panel.getByText("On ne sait pas", { exact: true }),
+    ).toBeVisible();
   });
 }

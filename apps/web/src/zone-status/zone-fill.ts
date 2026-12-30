@@ -18,22 +18,18 @@ export const STATE_FILLS: Record<ZoneState, string[]> = {
   no_information: ["fill-no-information"],
 };
 
-export const NO_OUTAGE_FILL = "fill-no-outage";
-
 /**
- * Personne ne signale de coupure en ce moment. Une dernière réponse « pas de
- * courant » empêche de le dire : la coupure a pu durer sans nouvelle réponse.
+ * L'état à montrer. Sans réponse récente, le courant noté par l'équipe compte
+ * comme une présence de courant à confirmer.
  */
-export function hasNoReportedOutage({ state, lastReport }: ZoneStatus) {
-  return state === "no_information" && lastReport?.answer !== "outage";
+export function findShownState({ state, teamPowerAt }: ZoneStatus): ZoneState {
+  return state === "no_information" && teamPowerAt !== null
+    ? "power_unconfirmed"
+    : state;
 }
 
 export function findStatusFill(status: ZoneStatus) {
-  const { state, shade } = status;
-  if (hasNoReportedOutage(status)) {
-    return NO_OUTAGE_FILL;
-  }
-  return STATE_FILLS[state][(shade ?? 1) - 1];
+  return STATE_FILLS[findShownState(status)][(status.shade ?? 1) - 1];
 }
 
 /** L'état de chaque zone ouverte, ou `undefined` tant qu'il n'est pas connu. */

@@ -44,9 +44,9 @@ Ne créer ni dossier vide, ni route factice pour les éléments exclus.
 
 1. Ezo demande d'abord « Définissez votre zone ». La recherche, la position et la carte permettent de la choisir.
 2. La personne confirme avec « C'est ma zone ».
-3. Elle voit alors l'état de sa zone et la carte en direct.
+3. Elle voit alors l'état de sa zone et peut répondre.
 
-- Avant ce choix, les zones sont visibles sans leur état.
+- La carte montre l'état des zones dès l'arrivée, avant ce choix.
 - Un lien partagé propose directement la zone du lien. La personne confirme, ou en choisit une autre.
 - Une personne qui vit hors des zones ouvertes choisit sa préfecture. Son onglet **Ma zone** affiche alors « Pas encore ouvert » et « Demander l'ouverture ». Elle peut consulter le reste de la carte sans faire de demande.
 - Un lien partagé place la zone après un `#`. Cette partie de l'adresse n'est pas envoyée au serveur.
@@ -63,12 +63,11 @@ La carte reste visible dans les deux onglets. Sur ordinateur, ils sont dans un p
 
 | Couleur               | Texte                   | Nuances, selon le nombre de téléphones |
 | --------------------- | ----------------------- | -------------------------------------- |
-| Bleu pâle             | Électricité à confirmer | 1, 2                                   |
-| Bleu                  | Électricité disponible  | 3 à 5, 6 ou plus                       |
+| Vert pâle             | Électricité à confirmer | 1, 2                                   |
+| Vert                  | Électricité disponible  | 3 à 5, 6 ou plus                       |
 | Jaune                 | Coupure à confirmer     | 1, 2                                   |
 | Orange                | Coupure probable        | 3 à 4, 5 à 9, 10 ou plus               |
-| Bleu très clair       | Pas de coupure signalée |                                        |
-| Blanc                 | Aucune information      |                                        |
+| Blanc                 | On ne sait pas          |                                        |
 | Gris, avec un cadenas | Pas encore ouvert       |                                        |
 
 Le nombre et l'ancienneté affichés viennent toujours du groupe qui donne son état à la zone (voir la partie 5). S'il existe des réponses contraires, la fiche les indique à part, avec leur propre ancienneté. Une nuance montre combien de personnes ont répondu, pas la gravité.
@@ -90,7 +89,8 @@ La couleur n'est jamais le seul moyen de comprendre un état.
 - La fiche d'une autre zone rappelle de répondre seulement pour un endroit où l'on constate soi-même la situation.
 - À la première absence de courant signalée dans une zone, la fiche conseille de vérifier le disjoncteur et propose de partager le lien de la zone avec des voisins.
 - Une phrase courte rappelle de ne pas compter un groupe, une batterie ou du solaire : seul le réseau public compte.
-- Sans réponse récente, une zone affiche « Pas de coupure signalée ». Ce n'est pas une mesure : Ezo n'affirme pas qu'il y a du courant. Si la dernière réponse était « pas de courant », elle affiche « Aucune information ». Dans les deux cas, elle rappelle la dernière réponse, par exemple « Pas de courant, il y a 5 h ».
+- Sans réponse récente, une zone affiche « On ne sait pas » et rappelle la dernière réponse, par exemple « Pas de courant, il y a 5 h ».
+- L'équipe peut noter qu'il y a du courant dans une zone, par exemple au lancement. Sans réponse récente, la zone affiche alors « Électricité à confirmer » et « Selon l'équipe Ezo », avec l'ancienneté. Cette note n'est jamais comptée comme une réponse d'habitant. Elle dure 7 jours et s'efface dès qu'une absence de courant est signalée après elle.
 - Une zone étendue précise que la coupure peut n'en toucher qu'une partie.
 - Une zone verrouillée propose seulement « Demander l'ouverture ».
 
@@ -117,7 +117,7 @@ Pour chaque zone, seule la **dernière réponse de chaque téléphone** compte, 
 
 | Pas de courant | Disponible | Résultat                                                                                                                |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 0              | 0          | Aucune information, avec le rappel de la dernière réponse                                                               |
+| 0              | 0          | Aucune information (« On ne sait pas »), avec le rappel de la dernière réponse, ou le courant noté par l'équipe         |
 | 0              | 1 ou 2     | Électricité à confirmer                                                                                                 |
 | 0              | 3 ou plus  | Électricité disponible                                                                                                  |
 | 1 ou 2         | 0 à 2      | Coupure à confirmer                                                                                                     |

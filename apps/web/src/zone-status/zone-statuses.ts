@@ -136,16 +136,11 @@ function isInOutage(state: ZoneStatusesState, zoneId: string | undefined) {
   return status ? findLeadingAnswer(status.state) === "outage" : false;
 }
 
-type ZoneStatusesOptions = {
-  /** Rien n'est demandé tant que c'est faux. */
-  isEnabled: boolean;
-  /** Ma zone et la zone ouverte : une coupure y accélère les mises à jour. */
-  watchedIds: (string | undefined)[];
-};
-
-/** L'état des zones, mis à jour tant que la page est visible. */
-export function useZoneStatuses(options: ZoneStatusesOptions) {
-  const { isEnabled, watchedIds } = options;
+/**
+ * L'état des zones, mis à jour tant que la page est visible. Une coupure dans
+ * une zone de `watchedIds` accélère les mises à jour.
+ */
+export function useZoneStatuses(watchedIds: (string | undefined)[]) {
   const [loading, setLoading] = useState<Loading>({ status: "loading" });
   const phoneTime = usePhoneTime();
   const state = useMemo(
@@ -169,12 +164,9 @@ export function useZoneStatuses(options: ZoneStatusesOptions) {
   );
 
   useEffect(() => {
-    if (!isEnabled) {
-      return;
-    }
     refresher.start();
     return refresher.stop;
-  }, [isEnabled, refresher]);
+  }, [refresher]);
 
   const period = watchedIds.some((id) => isInOutage(state, id))
     ? OUTAGE_PERIOD_MILLISECONDS

@@ -3,6 +3,7 @@ import { env, exports } from "cloudflare:workers";
 import { drizzle } from "drizzle-orm/d1";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import notePower from "../operations/note-lome-power.sql?raw";
 import { reports, settings } from "../src/database/schema";
 import { countRowsRead } from "./count-rows-read";
 
@@ -74,6 +75,20 @@ describe("GET /v1/zones/status", () => {
       outage: { count: 4, lastObservedAt: "2026-06-01T11:54:00.000Z" },
       power: { count: 1, lastObservedAt: "2026-06-01T11:57:00.000Z" },
       lastReport: { answer: "power", observedAt: "2026-06-01T11:57:00.000Z" },
+      teamPowerAt: null,
+    });
+  });
+
+  it("garde le courant noté par l'équipe à part des réponses", async () => {
+    await env.DB.prepare(notePower).run();
+    const { zones } = await readStatuses();
+    const noted = zones.filter(({ teamPowerAt }) => teamPowerAt !== null);
+    expect(noted).toHaveLength(90);
+    expect(noted.some(({ id }) => id === "z077" || id >= "z093")).toBe(false);
+    expect(await readZone()).toMatchObject({
+      state: "no_information",
+      power: { count: 0 },
+      lastReport: null,
     });
   });
 

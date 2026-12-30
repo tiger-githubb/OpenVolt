@@ -74,7 +74,9 @@ Réservé aux mainteneurs, depuis `main` à jour et avec la CI réussie :
 pnpm deploy:production
 ```
 
-La production ne reçoit jamais de données fictives. Les signalements y sont suspendus jusqu'à la fin de #22 : les reprendre demande l'accord d'un mainteneur, depuis le tableau de bord.
+Si l'équipe sait qu'il y a du courant dans le Grand Lomé, `pnpm note-power:production` l'indique sur la carte pendant 7 jours, avec la mention « Selon l'équipe Ezo ». Ne la lancez pas sans information récente. `pnpm note-power:staging` fait de même sur le site de test.
+
+La production ne reçoit jamais de données fictives. Les signalements y sont ouverts depuis le 30 décembre 2026. Un mainteneur peut les suspendre depuis le tableau de bord.
 
 ## Choisir une tâche
 

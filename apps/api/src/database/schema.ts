@@ -45,6 +45,8 @@ export const reports = sqliteTable(
 export const zoneStatuses = sqliteTable("zone_statuses", {
   zoneId: text("zone_id").primaryKey(),
   status: text({ enum: ["open", "locked"] }).notNull(),
+  /** Quand l'équipe a noté qu'il y avait du courant. */
+  teamPowerAt: integer("team_power_at", { mode: "timestamp_ms" }),
 });
 
 /** Une seule ligne, ajoutée quand un mainteneur change un réglage. */

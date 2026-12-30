@@ -5,6 +5,7 @@ import {
   findOldestCountedTime,
   type Report,
 } from "@openvolt/core/confidence";
+import { keepTeamPower } from "@openvolt/core/team-power";
 import { zones } from "@openvolt/core/zones";
 import {
   and,
@@ -62,7 +63,10 @@ async function readDatabase(d1: D1Database, now: Date) {
   const [openZones, countedReports, lastReports, [currentSettings]] =
     await database.batch([
       database
-        .select({ zoneId: zoneStatuses.zoneId })
+        .select({
+          zoneId: zoneStatuses.zoneId,
+          teamPowerAt: zoneStatuses.teamPowerAt,
+        })
         .from(zoneStatuses)
         .where(isOpen),
       database
@@ -98,7 +102,7 @@ async function readDatabase(d1: D1Database, now: Date) {
     ]);
 
   return {
-    openZoneIds: new Set(openZones.map(({ zoneId }) => zoneId)),
+    openZones: new Map(openZones.map((zone) => [zone.zoneId, zone])),
     countedReports: Map.groupBy(countedReports, ({ zoneId }) => zoneId),
     lastReports: new Map(lastReports.map((report) => [report.zoneId, report])),
     areReportsSuspended: currentSettings?.areReportsSuspended ?? false,
@@ -113,18 +117,26 @@ type StoredZone = {
   id: string;
   countedReports: Report[] | undefined;
   lastReport: LastReport | undefined;
+  teamPowerAt: Date | null | undefined;
 };
 
 /** L'état d'une zone n'est jamais enregistré. */
 export function describeZone(stored: StoredZone, now: Date): ZoneStatus {
-  const { id, countedReports = [], lastReport } = stored;
+  const { id, countedReports = [], teamPowerAt } = stored;
   const evaluation = evaluateZone(countedReports, now);
+  const lastReport = stored.lastReport
+    ? writeLastReport(stored.lastReport)
+    : null;
   return {
     id,
     ...evaluation,
     outage: writeGroup(evaluation.outage),
     power: writeGroup(evaluation.power),
-    lastReport: lastReport ? writeLastReport(lastReport) : null,
+    lastReport,
+    teamPowerAt: keepTeamPower(
+      { teamPowerAt: teamPowerAt?.toISOString() ?? null, lastReport },
+      now,
+    ),
   };
 }
 
@@ -146,6 +158,10 @@ export function selectZoneReports(
       .where(and(isInZone, isKnown))
       .orderBy(...latestFirst)
       .limit(1),
+    database
+      .select({ teamPowerAt: zoneStatuses.teamPowerAt })
+      .from(zoneStatuses)
+      .where(eq(zoneStatuses.zoneId, zoneId)),
   ] as const;
 }
 
@@ -167,13 +183,14 @@ export async function calculateZoneStatuses(
     calculatedAt: now.toISOString(),
     areReportsSuspended: stored.areReportsSuspended,
     zones: zones
-      .filter(({ id }) => stored.openZoneIds.has(id))
+      .filter(({ id }) => stored.openZones.has(id))
       .map(({ id }) =>
         describeZone(
           {
             id,
             countedReports: stored.countedReports.get(id),
             lastReport: stored.lastReports.get(id),
+            teamPowerAt: stored.openZones.get(id)?.teamPowerAt,
           },
           now,
         ),

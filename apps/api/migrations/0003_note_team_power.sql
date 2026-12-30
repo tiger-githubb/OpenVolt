@@ -1,0 +1,1 @@
+ALTER TABLE `zone_statuses` ADD `team_power_at` integer;

@@ -1,6 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
-import { openWithHomeZone, test } from "./simulated-api";
+import {
+  minutesAgo,
+  openWithHomeZone,
+  simulateStatuses,
+  test,
+} from "./simulated-api";
 import { touchZone } from "./touch-zone";
 
 const findSearch = (page: Page) =>
@@ -126,12 +131,9 @@ test("la position trouve la zone sans quitter le téléphone", async ({
   await expect(
     page.getByRole("tab", { name: "Ma zone", selected: true }),
   ).toBeVisible();
-  // L'état des zones est demandé en bloc : rien n'indique laquelle est choisie.
-  await expect
-    .poll(() => requests.map((url) => new URL(url)))
-    .toEqual([
-      expect.objectContaining({ pathname: "/v1/zones/status", search: "" }),
-    ]);
+  // L'état de toutes les zones est déjà là : le choix n'envoie rien.
+  await page.waitForLoadState("networkidle");
+  expect(requests).toEqual([]);
 });
 
 test("une position dans une préfecture verrouillée la propose", async ({
@@ -410,24 +412,18 @@ test("tout le parcours se fait au clavier, sans la carte", async ({ page }) => {
   await expect(findTitle(page, "Amoutivé (périphérie)")).toBeFocused();
 });
 
-test("avant le choix, aucun état n'est affiché ni demandé", async ({
+test("la carte montre l'état des zones avant le choix de la sienne", async ({
   page,
 }) => {
-  const apiRequests: string[] = [];
-  page.on("request", (request) => {
-    if (new URL(request.url()).pathname.startsWith("/v1")) {
-      apiRequests.push(request.url());
-    }
-  });
+  await simulateStatuses(page, { z044: { teamPowerAt: minutesAgo(60) } });
   await openMap(page);
-  await page.waitForLoadState("networkidle");
 
-  expect(apiRequests).toEqual([]);
-  await expect(
-    page
-      .getByText(/coupure (probable|à confirmer)|électricité|information/i)
-      .filter({ visible: true }),
-  ).toHaveCount(0);
+  await expect(page.locator('[data-zone-id="z044"]')).toHaveClass(
+    /fill-power-unconfirmed-1/,
+  );
+  await expect(page.locator('[data-zone-id="z077"]')).toHaveClass(
+    /fill-no-information/,
+  );
 });
 
 test("sur téléphone, la recherche garde ses résultats au-dessus du clavier", async ({
@@ -493,7 +489,9 @@ test("on consulte une autre zone par la recherche, au clavier, sans changer la s
   await page.keyboard.press("Enter");
 
   await expect(findTitle(page, "Bè-Kpota")).toBeFocused();
-  await expect(page.getByText("Pas de coupure signalée").first()).toBeVisible();
+  await expect(
+    page.getByText("On ne sait pas", { exact: true }).first(),
+  ).toBeVisible();
   await expectHomeZoneKept(page);
 });
 

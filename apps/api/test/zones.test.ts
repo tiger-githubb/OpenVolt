@@ -31,7 +31,9 @@ describe("GET /v1/zones", () => {
         "UPDATE zone_statuses SET status = 'locked' WHERE zone_id = 'z001'",
       ),
       env.DB.prepare("DELETE FROM zone_statuses WHERE zone_id = 'z002'"),
-      env.DB.prepare("INSERT INTO zone_statuses VALUES ('z999', 'open')"),
+      env.DB.prepare(
+        "INSERT INTO zone_statuses (zone_id, status) VALUES ('z999', 'open')",
+      ),
     ]);
     const zones = await readZones();
     const findStatus = (id: string) =>

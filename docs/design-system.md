@@ -9,7 +9,8 @@ Il vit dans `packages/ui`. Ce guide fixe les règles ; les valeurs exactes sont 
 - **Le moins de texte possible.** Une phrase reste seulement si elle change ce que la personne fait. Les précisions vont dans « Légende et infos ».
 - **Peu d'éléments.** Une seule question ou action principale par écran. « Oui » et « Non » ont la même importance.
 - **Le panneau se détache de la carte**, en clair comme en sombre.
-- **La couleur a un sens.** Le bleu, le jaune et l'orange sont réservés aux états. Le reste de l'interface est neutre.
+- **Clair par défaut.** Le thème du téléphone ne compte pas. Un bouton de la carte passe en sombre, et ce choix est retenu.
+- **La couleur a un sens.** Le vert, le jaune et l'orange sont réservés aux états. Le reste de l'interface est neutre.
 - **Un état se lit sans couleur**, grâce à son texte.
 
 ## Couleurs
@@ -24,11 +25,12 @@ Les composants utilisent des noms de rôle, jamais une valeur écrite sur place.
 | ----------------------- | --------------------------- | ----------------- |
 | Coupure à confirmer     | Jaune, du pâle au soutenu   | 1, 2              |
 | Coupure probable        | Orange, du clair au profond | 3 à 4, 5 à 9, 10+ |
-| Électricité à confirmer | Bleu très pâle, puis pâle   | 1, 2              |
-| Électricité disponible  | Bleu, moyen puis soutenu    | 3 à 5, 6+         |
-| Pas de coupure signalée | Bleu très clair             | aucun             |
-| Aucune information      | Blanc cassé                 | aucun             |
+| Électricité à confirmer | Vert pâle, puis moyen       | 1, 2              |
+| Électricité disponible  | Vert, vif puis soutenu      | 3 à 5, 6+         |
+| On ne sait pas          | Blanc cassé                 | aucun             |
 | Pas encore ouvert       | Gris, avec un cadenas       | aucun             |
+
+Le courant noté par l'équipe prend le premier vert d'« Électricité à confirmer ». La fiche dit d'où il vient.
 
 ## Composants
 

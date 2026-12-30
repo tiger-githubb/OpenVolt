@@ -8,6 +8,8 @@ beforeEach(async () => {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM reports"),
     env.DB.prepare("DELETE FROM settings"),
-    env.DB.prepare("UPDATE zone_statuses SET status = 'open'"),
+    env.DB.prepare(
+      "UPDATE zone_statuses SET status = 'open', team_power_at = NULL",
+    ),
   ]);
 });

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { texts } from "../texts";
+import { ThemeButton } from "../theme";
 
 type MapControlsProps = {
   isOverview: boolean;
@@ -27,6 +28,7 @@ export function MapControls(props: MapControlsProps) {
   const overviewName = isOverview ? texts.map.backToLome : texts.map.showTogo;
   return (
     <div className="pointer-events-auto m-3 grid rounded-xl bg-card p-0.5 shadow-lg ring-1 ring-foreground/10">
+      <ThemeButton />
       <Button
         variant="ghost"
         size="icon"

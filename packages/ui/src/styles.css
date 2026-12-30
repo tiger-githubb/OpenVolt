@@ -3,11 +3,11 @@
 
 @source ".";
 
-/* Le thème suit le réglage du téléphone. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Clair par défaut. La personne peut passer en sombre avec le bouton de la carte. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --radius: 0.75rem;
 
   /* Interface */
@@ -41,51 +41,49 @@
   --outage-likely-1: #ffac66;
   --outage-likely-2: #fb8238;
   --outage-likely-3: #ee5a22;
-  --power-unconfirmed-1: #d3e9fb;
-  --power-unconfirmed-2: #a9d3f5;
-  --power-available-1: #74b9ee;
-  --power-available-2: #4a9fe0;
-  --no-outage: #e6f2fc;
+  --power-unconfirmed-1: #c3e9d0;
+  --power-unconfirmed-2: #97d7ae;
+  --power-available-1: #5fc088;
+  --power-available-2: #34a267;
   --no-information: #f5f5f2;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 14%);
-    --input: oklch(0.52 0 0);
-    --ring: oklch(0.65 0 0);
+.dark {
+  color-scheme: dark;
 
-    --map-water: #1a2c35;
-    --map-land: #26292c;
-    --map-outline: #1c1e20;
-    --map-locked: #313539;
-    --map-zone: #3a3d41;
-    --map-provisional: #7c838a;
-    --map-surroundings: #9db0b8;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(0.52 0 0);
+  --ring: oklch(0.65 0 0);
 
-    --outage-unconfirmed-1: #85733a;
-    --outage-unconfirmed-2: #c79f2c;
-    --outage-likely-1: #e58a3f;
-    --outage-likely-2: #f27a35;
-    --outage-likely-3: #f0602c;
-    --power-unconfirmed-1: #41637d;
-    --power-unconfirmed-2: #3d78a3;
-    --power-available-1: #3b8fcc;
-    --power-available-2: #4aa3e6;
-    --no-outage: #3a4b58;
-    --no-information: #3a3d41;
-  }
+  --map-water: #1a2c35;
+  --map-land: #26292c;
+  --map-outline: #1c1e20;
+  --map-locked: #313539;
+  --map-zone: #3a3d41;
+  --map-provisional: #7c838a;
+  --map-surroundings: #9db0b8;
+
+  --outage-unconfirmed-1: #85733a;
+  --outage-unconfirmed-2: #c79f2c;
+  --outage-likely-1: #e58a3f;
+  --outage-likely-2: #f27a35;
+  --outage-likely-3: #f0602c;
+  --power-unconfirmed-1: #3c6650;
+  --power-unconfirmed-2: #3a8560;
+  --power-available-1: #37a36d;
+  --power-available-2: #49c386;
+  --no-information: #3a3d41;
 }
 
 @theme inline {
@@ -128,7 +126,6 @@
   --color-power-unconfirmed-2: var(--power-unconfirmed-2);
   --color-power-available-1: var(--power-available-1);
   --color-power-available-2: var(--power-available-2);
-  --color-no-outage: var(--no-outage);
   --color-no-information: var(--no-information);
 }
 

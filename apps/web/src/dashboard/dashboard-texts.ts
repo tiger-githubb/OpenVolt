@@ -92,7 +92,7 @@ export const dashboardTexts = {
     jump: "Aller à l’état des zones",
     none: "Aucune zone n’a de réponse récente.",
     silent: (count: number) =>
-      `Aucune information\u00a0: ${count} ${count === 1 ? "zone" : "zones"}`,
+      `On ne sait pas\u00a0: ${count} ${count === 1 ? "zone" : "zones"}`,
   },
 };
 

@@ -23,6 +23,7 @@ function describeZone(
     outage: group(times.outage),
     power: group(times.power),
     lastReport: null,
+    teamPowerAt: null,
   };
 }
 

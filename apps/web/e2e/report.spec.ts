@@ -218,7 +218,7 @@ for (const [name, fail] of [
     await expect(findNotice(page, FAILED)).toBeFocused();
     await expect(findNotice(page, CONFIRMED)).toHaveCount(0);
     await expect(
-      findPanel(page).getByText("Pas de coupure signalée"),
+      findPanel(page).getByText("On ne sait pas", { exact: true }),
     ).toBeVisible();
 
     isFailing = false;
@@ -279,7 +279,7 @@ for (const [status, code, title] of [
     await expect(findNotice(page, title)).toBeFocused();
     await expect(findNotice(page, CONFIRMED)).toHaveCount(0);
     await expect(
-      findPanel(page).getByText("Pas de coupure signalée"),
+      findPanel(page).getByText("On ne sait pas", { exact: true }),
     ).toBeVisible();
   });
 }
@@ -369,7 +369,7 @@ test("pendant une suspension, la fiche l'explique sans proposer de répondre", a
   const notice = findNotice(page, "Les réponses sont suspendues");
   await expect(notice).toBeVisible();
   await expect(
-    findPanel(page).getByText("Pas de coupure signalée"),
+    findPanel(page).getByText("On ne sait pas", { exact: true }),
   ).toBeVisible();
   await expect(findButton(page, NO)).toHaveCount(0);
 

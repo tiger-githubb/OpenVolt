@@ -1,5 +1,6 @@
 import type { ZoneStatus } from "./api";
 import { type AnswerGroup, evaluateGroups } from "./confidence";
+import { keepTeamPower } from "./team-power";
 
 type WrittenGroup = ZoneStatus["outage"];
 
@@ -32,5 +33,6 @@ export function ageZoneStatus(status: ZoneStatus, now: Date): ZoneStatus {
     ...evaluation,
     outage: writeGroup(evaluation.outage),
     power: writeGroup(evaluation.power),
+    teamPowerAt: keepTeamPower(status, now),
   };
 }

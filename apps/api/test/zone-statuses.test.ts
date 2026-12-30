@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { reports, settings } from "../src/database/schema";
+import { countRowsRead } from "./count-rows-read";
 
 const NOW = new Date("2026-06-01T12:00:00.000Z");
 const STATUS_URL = "https://ezo.test/v1/zones/status";
@@ -154,7 +155,9 @@ describe("GET /v1/zones/status", () => {
   });
 
   it("indique que les signalements sont suspendus", async () => {
-    await database.insert(settings).values({ id: 1, reportsSuspended: true });
+    await database
+      .insert(settings)
+      .values({ id: 1, reportsSuspended: true });
 
     expect((await readStatuses()).reportsSuspended).toBe(true);
   });
@@ -192,14 +195,7 @@ describe("GET /v1/zones/status", () => {
        WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 5000)
        SELECT 'z044', 'outage', i, i, 'counted' FROM n`,
     ).run();
-    let rowsRead = 0;
-    const batch = env.DB.batch.bind(env.DB);
-    vi.spyOn(env.DB, "batch").mockImplementation(async (statements) => {
-      const results = await batch(statements);
-      rowsRead = results.reduce((sum, { meta }) => sum + meta.rows_read, 0);
-      return results;
-    });
-    await readStatuses();
+    const rowsRead = await countRowsRead(readStatuses);
 
     expect(rowsRead).toBeGreaterThan(0);
     expect(rowsRead).toBeLessThan(1000);

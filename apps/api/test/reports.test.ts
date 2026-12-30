@@ -7,6 +7,8 @@ import {
 import { env, exports } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { countRowsRead } from "./count-rows-read";
+
 const NOW = new Date("2026-06-01T12:00:00.000Z");
 const REPORTS_URL = "https://ezo.test/v1/reports";
 const STATUS_URL = "https://ezo.test/v1/zones/status";
@@ -255,6 +257,77 @@ describe("Correction", () => {
     ]);
   });
 
+  describe("d'une réponse déjà corrigée, quand le téléphone ne l'a pas su", () => {
+    const first = buildSubmission();
+    const buildCorrection = (values: Partial<ReportSubmission> = {}) =>
+      buildSubmission({
+        phoneCode: first.phoneCode,
+        answer: "power",
+        replacesSubmissionId: first.submissionId,
+        ...values,
+      });
+
+    it("remplace la correction précédente", async () => {
+      await post(first);
+      await post(buildCorrection());
+      const { zone } = await send(buildCorrection({ answer: "outage" }));
+
+      expect(zone).toMatchObject({ outage: { count: 1 }, power: { count: 0 } });
+      expect(await readHistory()).toEqual([
+        { answer: "outage", consideration: "replaced" },
+        { answer: "power", consideration: "replaced" },
+        { answer: "outage", consideration: "counted" },
+      ]);
+    });
+
+    it("n'en garde qu'une quand les corrections arrivent ensemble", async () => {
+      await post(first);
+      await Promise.all(
+        Array.from({ length: 4 }, () => post(buildCorrection())),
+      );
+
+      const history = await readHistory();
+      expect(history.map(({ consideration }) => consideration)).toEqual([
+        "replaced",
+        "replaced",
+        "replaced",
+        "replaced",
+        "counted",
+      ]);
+    });
+
+    it("ne change rien quand une correction dépassée est envoyée à nouveau", async () => {
+      const lost = buildCorrection();
+      const latest = buildCorrection({ answer: "outage" });
+      for (const submission of [first, lost, latest, lost, latest]) {
+        await readReceipt(await post(submission));
+      }
+
+      expect(await readHistory()).toEqual([
+        { answer: "outage", consideration: "replaced" },
+        { answer: "power", consideration: "replaced" },
+        { answer: "outage", consideration: "counted" },
+      ]);
+    });
+
+    it("est refusée une fois les liens effacés", async () => {
+      await post(first);
+      await post(buildCorrection());
+      await env.DB.prepare(
+        "UPDATE reports SET phone_code = NULL, submission_id = NULL, replaces_id = NULL",
+      ).run();
+
+      await expectRefusal(await post(buildCorrection()), [
+        409,
+        "invalid_replacement",
+      ]);
+      expect(await readHistory()).toEqual([
+        { answer: "outage", consideration: "replaced" },
+        { answer: "power", consideration: "counted" },
+      ]);
+    });
+  });
+
   it.each([
     {
       name: "d'un autre téléphone",
@@ -423,16 +496,16 @@ describe("Vie privée et quota", () => {
        WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 5000)
        SELECT 'z044', 'outage', i, i, 'counted', 'telephone-' || i FROM n`,
     ).run();
-    let rowsRead = 0;
-    const batch = env.DB.batch.bind(env.DB);
-    vi.spyOn(env.DB, "batch").mockImplementation(async (statements) => {
-      const results = await batch(statements);
-      rowsRead = results.reduce((sum, { meta }) => sum + meta.rows_read, 0);
-      return results;
+    const report = buildSubmission();
+    const correction = buildSubmission({
+      phoneCode: report.phoneCode,
+      replacesSubmissionId: report.submissionId,
     });
-    await send();
 
-    expect(rowsRead).toBeGreaterThan(0);
-    expect(rowsRead).toBeLessThan(50);
+    for (const submission of [report, correction]) {
+      const rowsRead = await countRowsRead(() => send(submission));
+      expect(rowsRead).toBeGreaterThan(0);
+      expect(rowsRead).toBeLessThan(50);
+    }
   });
 });

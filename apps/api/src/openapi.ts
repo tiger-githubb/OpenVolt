@@ -1,8 +1,8 @@
 import {
   errorSchema,
   healthSchema,
+  REPORT_REFUSALS,
   reportReceiptSchema,
-  type ReportRefusal,
   reportSubmissionSchema,
   zoneListSchema,
   zoneStatusListSchema,
@@ -35,7 +35,7 @@ sharedSchemas.add(zoneStatusListSchema, {
 sharedSchemas.add(reportSubmissionSchema, {
   id: "ReportSubmission",
   description:
-    "Ce qu'une personne constate chez elle. `ageSeconds` est l'ancienneté de l'observation, de 0 à 24 heures. Répéter un envoi avec le même `submissionId` ne compte qu'une fois. `replacesSubmissionId` désigne l'envoi corrigé, du même téléphone et de la même zone.",
+    "Ce qu'une personne constate chez elle. `ageSeconds` est l'ancienneté de l'observation, de 0 à 24 heures. Répéter un envoi avec le même `submissionId` ne compte qu'une fois. `replacesSubmissionId` désigne l'envoi corrigé, du même téléphone et de la même zone. S'il a déjà été corrigé, sa dernière correction est remplacée.",
 });
 sharedSchemas.add(reportReceiptSchema, {
   id: "ReportReceipt",
@@ -86,8 +86,10 @@ function describeRead(id: string, summary: string, schemaName: string) {
 
 /** Un même statut HTTP peut couvrir plusieurs refus. */
 function describeRefusals() {
-  const codes = Object.keys(REFUSALS) as ReportRefusal[];
-  const byStatus = Map.groupBy(codes, (code) => REFUSALS[code].httpStatus);
+  const byStatus = Map.groupBy(
+    REPORT_REFUSALS,
+    (code) => REFUSALS[code].httpStatus,
+  );
   return Object.fromEntries(
     [...byStatus].map(([httpStatus, group]) => [
       httpStatus,

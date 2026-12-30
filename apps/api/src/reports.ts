@@ -11,8 +11,8 @@ import { drizzle } from "drizzle-orm/d1";
 import { reports } from "./database/schema";
 import { describeZone, selectZoneReports } from "./zone-statuses";
 
-const LONGEST_ZONE_COUNT = 3;
-const ZONE_COUNT_MILLISECONDS = 60 * 60 * 1000;
+const MAXIMUM_ZONES_PER_PHONE = 3;
+const ZONE_LIMIT_PERIOD_MILLISECONDS = 60 * 60 * 1000;
 
 /** Pour une requête qui calcule une valeur sans lire de table. */
 const ONE_ROW = sql`(SELECT 1)`;
@@ -131,7 +131,7 @@ export async function receiveReport(
 /** La raison de refuser ce signalement d'après la base, ou NULL. */
 function findRefusal(submission: ReportSubmission, now: Date): SQL {
   const { zoneId, phoneCode, replacesSubmissionId } = submission;
-  const oldestReceived = now.getTime() - ZONE_COUNT_MILLISECONDS;
+  const oldestReceived = now.getTime() - ZONE_LIMIT_PERIOD_MILLISECONDS;
   return sql`CASE
     WHEN EXISTS (SELECT 1 FROM settings WHERE reports_suspended)
       THEN 'reports_suspended'
@@ -146,17 +146,31 @@ function findRefusal(submission: ReportSubmission, now: Date): SQL {
       WHERE phone_code = ${phoneCode}
         AND received_at > ${oldestReceived}
         AND zone_id <> ${zoneId}
-    ) >= ${LONGEST_ZONE_COUNT} THEN 'zone_limit_reached'
+    ) >= ${MAXIMUM_ZONES_PER_PHONE} THEN 'zone_limit_reached'
   END`;
 }
 
-/** On ne corrige que sa propre réponse, dans la même zone. */
+/**
+ * On ne corrige que sa propre réponse, dans la même zone. Si elle a déjà été
+ * corrigée sans que le téléphone le sache, c'est la dernière correction qui est
+ * remplacée : une seule réponse compte à la fin.
+ *
+ * `UNION` arrête la recherche si des liens tournaient en rond. Le code du
+ * téléphone évite de parcourir tout l'historique.
+ */
 function findReplacedId(submission: ReportSubmission): SQL {
   const { zoneId, phoneCode, replacesSubmissionId } = submission;
   return sql`(
-    SELECT id FROM reports
-    WHERE submission_id = ${replacesSubmissionId ?? null}
-      AND phone_code = ${phoneCode}
-      AND zone_id = ${zoneId}
+    WITH RECURSIVE corrections (id) AS (
+      SELECT id FROM reports
+      WHERE submission_id = ${replacesSubmissionId ?? null}
+        AND phone_code = ${phoneCode}
+        AND zone_id = ${zoneId}
+      UNION
+      SELECT reports.id FROM corrections
+      JOIN reports ON reports.replaces_id = corrections.id
+      WHERE reports.phone_code = ${phoneCode}
+    )
+    SELECT max(id) FROM corrections
   )`;
 }

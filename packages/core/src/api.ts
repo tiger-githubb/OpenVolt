@@ -50,7 +50,7 @@ export type ZoneStatus = z.infer<typeof zoneStatusSchema>;
 
 export const zoneStatusListSchema = z.object({
   calculatedAt: z.iso.datetime(),
-  reportsSuspended: z.boolean(),
+  areReportsSuspended: z.boolean(),
   /** Seulement les zones ouvertes. */
   zones: z.array(zoneStatusSchema),
 });

@@ -33,7 +33,7 @@ export function ReportPanel({ zone, state, ...props }: ReportPanelProps) {
   if (!status) {
     return null;
   }
-  return statuses?.reportsSuspended ? (
+  return statuses?.areReportsSuspended ? (
     <SuspendedNotice takesFocus={false} />
   ) : (
     <OpenReportPanel status={status} {...props} />

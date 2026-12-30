@@ -62,7 +62,7 @@ describe("GET /v1/zones/status", () => {
 
     expect(await readStatuses()).toMatchObject({
       calculatedAt: "2026-06-01T12:00:00.000Z",
-      reportsSuspended: false,
+      areReportsSuspended: false,
     });
     expect(await readZone()).toEqual({
       id: "z044",
@@ -157,9 +157,9 @@ describe("GET /v1/zones/status", () => {
   it("indique que les signalements sont suspendus", async () => {
     await database
       .insert(settings)
-      .values({ id: 1, reportsSuspended: true });
+      .values({ id: 1, areReportsSuspended: true });
 
-    expect((await readStatuses()).reportsSuspended).toBe(true);
+    expect((await readStatuses()).areReportsSuspended).toBe(true);
   });
 
   it("ne révèle jamais un code de téléphone, ni dans la réponse ni dans le journal", async () => {

@@ -16,7 +16,7 @@ export function minutesAgo(minutes: number) {
 
 const NO_ANSWER = { count: 0, lastObservedAt: null };
 
-export const SILENT_STATUS: Omit<ZoneStatus, "id"> = {
+const SILENT_STATUS: Omit<ZoneStatus, "id"> = {
   state: "no_information",
   shade: null,
   isPartial: false,
@@ -28,16 +28,19 @@ export const SILENT_STATUS: Omit<ZoneStatus, "id"> = {
 
 export type SimulatedStatuses = Record<string, Partial<ZoneStatus>>;
 
-type SimulatedSettings = { lockedIds?: string[]; reportsSuspended?: boolean };
+type SimulatedSettings = {
+  lockedIds?: string[];
+  areReportsSuspended?: boolean;
+};
 
 /** Toutes les zones ouvertes, muettes sauf celles qui sont décrites. */
 function buildStatusList(
   described: SimulatedStatuses,
-  { lockedIds = [], reportsSuspended = false }: SimulatedSettings,
+  { lockedIds = [], areReportsSuspended = false }: SimulatedSettings,
 ): ZoneStatusList {
   return {
     calculatedAt: CALCULATED_AT,
-    reportsSuspended,
+    areReportsSuspended,
     zones: zones
       .filter(({ id, kind }) => kind === "local" && !lockedIds.includes(id))
       .map(({ id }) => ({ id, ...SILENT_STATUS, ...described[id] })),

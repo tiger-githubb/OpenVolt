@@ -13,7 +13,7 @@ export type ZoneStatuses = {
   byId: ReadonlyMap<string, ZoneStatus>;
   /** À ajouter à l'heure du téléphone, souvent mal réglée, pour avoir celle du serveur. */
   clockGapMilliseconds: number;
-  reportsSuspended: boolean;
+  areReportsSuspended: boolean;
 };
 
 export type ZoneStatusesState =
@@ -51,11 +51,11 @@ export function useZoneStatuses(isEnabled: boolean) {
       }
     };
     fetchZoneStatuses().then(
-      ({ calculatedAt, reportsSuspended, zones }) => {
+      ({ calculatedAt, areReportsSuspended, zones }) => {
         const statuses = {
           byId: new Map(zones.map((zone) => [zone.id, zone])),
           clockGapMilliseconds: findClockGap(calculatedAt),
-          reportsSuspended,
+          areReportsSuspended,
         };
         finish({ status: "ready", statuses });
       },

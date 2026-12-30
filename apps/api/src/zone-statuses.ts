@@ -101,7 +101,7 @@ async function readDatabase(d1: D1Database, now: Date) {
     openZoneIds: new Set(openZones.map(({ zoneId }) => zoneId)),
     countedReports: Map.groupBy(countedReports, ({ zoneId }) => zoneId),
     lastReports: new Map(lastReports.map((report) => [report.zoneId, report])),
-    reportsSuspended: currentSettings?.reportsSuspended ?? false,
+    areReportsSuspended: currentSettings?.areReportsSuspended ?? false,
   };
 }
 
@@ -162,7 +162,7 @@ export async function calculateZoneStatuses(
 
   return {
     calculatedAt: now.toISOString(),
-    reportsSuspended: stored.reportsSuspended,
+    areReportsSuspended: stored.areReportsSuspended,
     zones: zones
       .filter(({ id }) => stored.openZoneIds.has(id))
       .map(({ id }) =>

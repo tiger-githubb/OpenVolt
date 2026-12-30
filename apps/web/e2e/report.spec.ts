@@ -303,7 +303,7 @@ test("une correction refusée laisse répondre à nouveau", async ({ page }) => 
 test("pendant une suspension, la fiche l'explique sans proposer de répondre", async ({
   page,
 }) => {
-  await simulateStatuses(page, {}, { reportsSuspended: true });
+  await simulateStatuses(page, {}, { areReportsSuspended: true });
   await openWithHomeZone(page, BE_KPOTA);
 
   await expect(findNotice(page, "Les réponses sont suspendues")).toBeVisible();

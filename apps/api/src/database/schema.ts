@@ -50,5 +50,7 @@ export const zoneStatuses = sqliteTable("zone_statuses", {
 /** Une seule ligne, ajoutée quand un mainteneur change un réglage. */
 export const settings = sqliteTable("settings", {
   id: integer().primaryKey(),
-  reportsSuspended: integer("reports_suspended", { mode: "boolean" }).notNull(),
+  areReportsSuspended: integer("reports_suspended", {
+    mode: "boolean",
+  }).notNull(),
 });

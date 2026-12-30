@@ -53,6 +53,22 @@ export function fitBounds(bounds: MapBounds, size: Size): MapView {
   };
 }
 
+/** Laisse voir les voisins : une zone seule à l'écran ne se reconnaît pas. */
+const SURROUNDINGS_RATIO = 0.75;
+const MINIMUM_SURROUNDINGS = 5;
+
+/** Agrandit un cadre pour montrer aussi ce qui entoure la zone. */
+export function addSurroundings(bounds: MapBounds): MapBounds {
+  const size = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top);
+  const margin = Math.max(size * SURROUNDINGS_RATIO, MINIMUM_SURROUNDINGS);
+  return {
+    left: bounds.left - margin,
+    top: bounds.top - margin,
+    right: bounds.right + margin,
+    bottom: bounds.bottom + margin,
+  };
+}
+
 export function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(maximum, Math.max(minimum, value));
 }

@@ -6,12 +6,14 @@ export type MapLabel = MapPoint & {
   key: string;
   text: string;
   tone: "zone" | "prefecture" | "surroundings";
+  /** Dessiné au-dessus du nom. */
+  icon?: "lock" | "home";
   /** Largeur de l'endroit nommé. Un nom trop long pour lui reste caché. */
   room: number;
 };
 
 const LINE_HEIGHT_PIXELS = 18;
-const LOCK_HEIGHT_PIXELS = 18;
+const ICON_HEIGHTS_PIXELS = { lock: 18, home: 34 };
 const MARGIN_PIXELS = 4;
 /** Un nom peut dépasser un peu de sa zone et rester clair. */
 const MAXIMUM_OVERFLOW = 1.1;
@@ -47,11 +49,11 @@ export function createLabelPlacer(group: SVGGElement, labels: MapLabel[]) {
   function toBox(label: MapLabel, width: number, scale: number): Box {
     const halfWidth = width / 2 + MARGIN_PIXELS;
     const halfHeight = LINE_HEIGHT_PIXELS / 2;
-    const lock = label.tone === "prefecture" ? LOCK_HEIGHT_PIXELS : 0;
+    const iconHeight = label.icon ? ICON_HEIGHTS_PIXELS[label.icon] : 0;
     return {
       left: label.x * scale - halfWidth,
       right: label.x * scale + halfWidth,
-      top: label.y * scale - halfHeight - lock,
+      top: label.y * scale - halfHeight - iconHeight,
       bottom: label.y * scale + halfHeight,
     };
   }

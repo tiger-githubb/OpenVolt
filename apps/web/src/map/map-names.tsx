@@ -1,20 +1,48 @@
-import { Lock } from "lucide-react";
+import type { Zone } from "@openvolt/core/zones";
+import { Lock, MapPin } from "lucide-react";
 
-import type { MapShapes } from "./contours";
+import { texts } from "../texts";
+import type { MapShapes, ZoneShape } from "./contours";
 import type { MapLabel } from "./map-labels";
 import { surroundingLabels } from "./surroundings";
 
-/** Les plus grandes zones d'abord : leur nom situe les autres. */
-export function orderLabels({ zones }: MapShapes): MapLabel[] {
-  const zoneLabels = zones.map(({ zone, label, width }): MapLabel => ({
+export type MarkedZones = {
+  /** Ma zone, repérée par un marqueur. */
+  homeZone: Zone | null | undefined;
+  /** La zone présentée dans le panneau. */
+  shownZone: Zone | undefined;
+};
+
+function toLabel(shape: ZoneShape, marked: MarkedZones): MapLabel {
+  const { zone, label, bounds } = shape;
+  const isHome = zone === marked.homeZone;
+  const lock = zone.kind === "prefecture" ? "lock" : undefined;
+  return {
     key: zone.id,
     text: zone.name,
     tone: zone.kind === "local" ? "zone" : "prefecture",
-    room: width,
+    icon: isHome ? "home" : lock,
+    // Le nom d'une zone repérée s'affiche même s'il dépasse d'elle.
+    room:
+      isHome || zone === marked.shownZone
+        ? Infinity
+        : bounds.right - bounds.left,
     ...label,
-  }));
+  };
+}
+
+/** Les zones repérées, puis les plus grandes : leur nom situe les autres. */
+export function orderLabels(
+  { zones }: MapShapes,
+  marked: MarkedZones,
+): MapLabel[] {
   return [
-    ...zoneLabels.sort((first, second) => second.room - first.room),
+    ...zones
+      .map((shape) => toLabel(shape, marked))
+      // Deux largeurs infinies ne se soustraient pas.
+      .sort((first, second) =>
+        first.room === second.room ? 0 : second.room - first.room,
+      ),
     ...surroundingLabels,
   ];
 }
@@ -33,8 +61,19 @@ const LABEL_CLASSES = {
 function MapName({ label }: { label: MapLabel }) {
   return (
     <g visibility="hidden" className="pointer-events-none">
-      {label.tone === "prefecture" ? (
+      {label.icon === "lock" ? (
         <Lock aria-hidden x={-6} y={-22} width={12} height={12} />
+      ) : null}
+      {label.icon === "home" ? (
+        <MapPin
+          role="img"
+          aria-label={texts.map.homeMarker(label.text)}
+          x={-15}
+          y={-40}
+          width={30}
+          height={30}
+          className="fill-primary stroke-primary-foreground"
+        />
       ) : null}
       <text
         textAnchor="middle"

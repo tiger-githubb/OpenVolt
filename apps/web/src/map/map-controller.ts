@@ -3,6 +3,7 @@ import {
   fitBounds,
   interpolateView,
   LOME_BOUNDS,
+  type MapBounds,
   type MapPoint,
   type MapView,
   TOGO_BOUNDS,
@@ -20,9 +21,8 @@ const WHEEL_LINE_PIXELS = 16;
 /** Même sur un écran minuscule, il reste de quoi calculer un zoom. */
 const SMALLEST_AREA_PIXELS = 80;
 
-const DESTINATIONS = { lome: LOME_BOUNDS, togo: TOGO_BOUNDS };
-
-export type Destination = keyof typeof DESTINATIONS;
+/** Un doigt posé tremble un peu : en dessous, c'est un appui, pas un geste. */
+const TAP_TOLERANCE_PIXELS = 8;
 
 /** Où dessiner : la position à l'écran de l'origine de la carte, et l'échelle. */
 export type MapPlacement = MapPoint & { scale: number };
@@ -32,9 +32,13 @@ type MapControllerOptions = {
   surface: SVGSVGElement;
   /** La partie de la carte que le panneau ne cache pas. */
   freeArea: HTMLElement;
+  /** L'endroit montré à l'ouverture. */
+  start: MapBounds;
   onMove: (placement: MapPlacement) => void;
   /** Prévient quand on passe de Lomé au pays, ou l'inverse. */
   onOverviewChange: (isOverview: boolean) => void;
+  /** Reçoit le dessin touché, quand la carte n'a pas été déplacée. */
+  onTap: (target: Element) => void;
 };
 
 export type MapController = ReturnType<typeof createMapController>;
@@ -44,14 +48,15 @@ export type MapController = ReturnType<typeof createMapController>;
  * position des dessins, sans recalculer les composants à chaque image.
  */
 export function createMapController(options: MapControllerOptions) {
-  const { surface, freeArea, onMove, onOverviewChange } = options;
+  const { surface, freeArea, start, onMove, onOverviewChange, onTap } = options;
   const listeners = new AbortController();
   const pointers = new Map<number, MapPoint>();
   let area = measureArea();
-  let view = fitBounds(LOME_BOUNDS, area);
+  let view = fitBounds(start, area);
   /** La vue où mène l'animation en cours : deux appuis rapides s'additionnent. */
   let target = view;
-  let destination: Destination | undefined = "lome";
+  let destination: MapBounds | undefined = start;
+  let tap: (MapPoint & { target: Element }) | undefined;
   let isOverview = false;
   let animationFrame = 0;
 
@@ -125,9 +130,9 @@ export function createMapController(options: MapControllerOptions) {
     return limitView({ ...view, scale }).scale;
   }
 
-  function goTo(name: Destination) {
-    destination = name;
-    animateTo(fitBounds(DESTINATIONS[name], area));
+  function goTo(bounds: MapBounds) {
+    destination = bounds;
+    animateTo(fitBounds(bounds, area));
   }
 
   function zoomBy(factor: number) {
@@ -170,8 +175,15 @@ export function createMapController(options: MapControllerOptions) {
   function handlePointerDown(event: PointerEvent) {
     cancelAnimationFrame(animationFrame);
     target = view;
+    const point = { x: event.clientX, y: event.clientY };
+    // Le dessin visé se lit avant la capture, qui le remplace par la carte.
+    // Un second doigt annonce un zoom, pas un appui.
+    tap =
+      event.isPrimary && event.button === 0 && event.target instanceof Element
+        ? { ...point, target: event.target }
+        : undefined;
     surface.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    pointers.set(event.pointerId, point);
   }
 
   function handlePointerMove(event: PointerEvent) {
@@ -180,6 +192,13 @@ export function createMapController(options: MapControllerOptions) {
       return;
     }
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (
+      tap &&
+      Math.hypot(event.clientX - tap.x, event.clientY - tap.y) >
+        TAP_TOLERANCE_PIXELS
+    ) {
+      tap = undefined;
+    }
     const after = measureGesture() ?? before;
     const moved = {
       ...view,
@@ -197,8 +216,17 @@ export function createMapController(options: MapControllerOptions) {
     );
   }
 
-  function handlePointerEnd(event: PointerEvent) {
+  function handlePointerUp(event: PointerEvent) {
     pointers.delete(event.pointerId);
+    if (tap) {
+      onTap(tap.target);
+      tap = undefined;
+    }
+  }
+
+  function handlePointerCancel(event: PointerEvent) {
+    pointers.delete(event.pointerId);
+    tap = undefined;
   }
 
   function handleWheel(event: WheelEvent) {
@@ -241,7 +269,7 @@ export function createMapController(options: MapControllerOptions) {
   function handleResize() {
     area = measureArea();
     cancelAnimationFrame(animationFrame);
-    show(destination ? fitBounds(DESTINATIONS[destination], area) : target);
+    show(destination ? fitBounds(destination, area) : target);
     target = view;
   }
 
@@ -263,8 +291,8 @@ export function createMapController(options: MapControllerOptions) {
   const { signal } = listeners;
   surface.addEventListener("pointerdown", handlePointerDown, { signal });
   surface.addEventListener("pointermove", handlePointerMove, { signal });
-  surface.addEventListener("pointerup", handlePointerEnd, { signal });
-  surface.addEventListener("pointercancel", handlePointerEnd, { signal });
+  surface.addEventListener("pointerup", handlePointerUp, { signal });
+  surface.addEventListener("pointercancel", handlePointerCancel, { signal });
   surface.addEventListener("wheel", handleWheel, { passive: false, signal });
   surface.addEventListener("keydown", handleKeyDown, { signal });
   const resizeObserver = new ResizeObserver(handleResize);

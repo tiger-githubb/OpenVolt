@@ -1,3 +1,5 @@
+import type { Zone } from "@openvolt/core/zones";
+
 import type { MapShapes } from "./contours";
 
 // De loin, les limites des petites zones se confondent : elles sont masquées.
@@ -10,8 +12,10 @@ const LOCAL_ZONE_CLASSES = {
 
 export function MapDrawing({
   shapes: { zones, layers },
+  shownZone,
 }: {
   shapes: MapShapes;
+  shownZone: Zone | undefined;
 }) {
   return (
     <g className="*:[vector-effect:non-scaling-stroke]" strokeLinejoin="round">
@@ -35,6 +39,10 @@ export function MapDrawing({
       />
       <path d={layers.water} className="fill-map-water" />
       <path d={layers.sea} className="fill-map-water" />
+      <path
+        d={zones.find(({ zone }) => zone === shownZone)?.path}
+        className="pointer-events-none fill-none stroke-foreground stroke-3"
+      />
     </g>
   );
 }

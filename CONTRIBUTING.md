@@ -13,14 +13,25 @@ pnpm install
 pnpm dev
 ```
 
+Si votre version de pnpm refuse de s'installer ou de changer de version, remplacez `pnpm` par `npx pnpm@12`.
+
 Vérifiez que <http://localhost:8787/health> renvoie `"status":"ok"`.
+
+## Choisir une tâche
+
+- Une **spec** est une issue qui décrit un résultat attendu. Ses sous-issues sont les **tâches**.
+- Une tâche est prête quand elle porte `ready-for-agent` ou `ready-for-human` et que ses dépendances sont fermées. Demandez-la en commentaire, un mainteneur vous l'assigne.
+- Une tâche donne une PR. Elle livre un petit parcours complet et vérifiable.
+- Une idée ou un bug commence par une issue. Un mainteneur la précise avant qu'elle soit développée.
+
+Les agents d'IA sont acceptés. [AGENTS.md](AGENTS.md) leur donne les règles du projet, et vous restez responsable de ce que vous proposez.
 
 ## Proposer une modification
 
 1. Pour un changement important, ouvrez d'abord une issue.
 2. Créez un fork, puis une branche `feature/...`, `fix/...` ou `docs/...`.
 3. Gardez un seul sujet par Pull Request et ajoutez les tests utiles.
-4. Lancez `pnpm check`.
+4. Suivez les [standards de code](docs/standards-de-code.md) et le [design system](docs/design-system.md), puis lancez `pnpm check`.
 5. Ouvrez une Pull Request vers `main` et remplissez le modèle.
 
 `pnpm format` corrige la mise en forme. Les PR sont fusionnées en squash.

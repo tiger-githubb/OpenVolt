@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { PanelTitle } from "../panel-title";
 import { describePlace, texts } from "../texts";
-import { ZoneState } from "./zone-state";
+import { ZoneStateSummary } from "./zone-state-summary";
 import type { ZoneStatusesState } from "./zone-statuses";
 
 type ZoneSheetProps = {
@@ -30,7 +30,7 @@ export function ZoneSheet(props: ZoneSheetProps) {
         <PanelTitle takesFocus={takesFocus}>{zone.name}</PanelTitle>
         <p className="text-muted-foreground">{describePlace(zone)}</p>
       </div>
-      <ZoneState zone={zone} state={state} onRetry={onRetry} />
+      <ZoneStateSummary zone={zone} state={state} onRetry={onRetry} />
       {children}
     </article>
   );

@@ -67,6 +67,8 @@ export const texts = {
     loading: "Chargement de l’état des zones…",
     failed: "L’état des zones n’a pas pu être chargé",
     retry: "Réessayer",
+    lockedExplanation:
+      "Les réponses des habitants n’y sont pas encore acceptées. Vous pouvez consulter le reste de la carte.",
     unknown: "On ne sait pas s’il y a du courant.",
     states: {
       no_information: "Aucune information",

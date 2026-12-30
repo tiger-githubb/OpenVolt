@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Route } from "@playwright/test";
 
 import {
   minutesAgo,
@@ -268,6 +268,21 @@ test("toucher une autre zone ouvre sa fiche, puis on revient à la sienne", asyn
   await expect(panel.getByText("Ma zone", { exact: true })).toBeVisible();
 });
 
+for (const [name, answer] of [
+  ["ne répond pas", () => new Promise<void>(() => undefined)],
+  ["échoue", (route: Route) => route.abort()],
+] as const) {
+  test(`une préfecture verrouillée reste « Pas encore ouvert » quand l'API ${name}`, async ({
+    page,
+  }) => {
+    await page.route("**/v1/zones/status", answer);
+    await openWithHomeZone(page, "p12");
+
+    await expect(findPanel(page).getByText("Pas encore ouvert")).toBeVisible();
+    await expect(findPanel(page).getByText(/Chargement/)).toHaveCount(0);
+  });
+}
+
 test("le chargement est annoncé, sans laisser croire qu'il y a du courant", async ({
   page,
 }) => {
@@ -281,6 +296,8 @@ test("le chargement est annoncé, sans laisser croire qu'il y a du courant", asy
 
   const loading = findPanel(page).getByText("Chargement de l’état des zones…");
   await expect(loading).toBeVisible();
+  // Mouvements réduits : l'icône ne tourne pas.
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   sendAnswer(undefined);
   await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
   await expect(loading).toHaveCount(0);

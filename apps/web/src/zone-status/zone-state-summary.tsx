@@ -7,9 +7,9 @@ import {
   AlertTitle,
 } from "@openvolt/ui/components/alert";
 import { Button } from "@openvolt/ui/components/button";
-import { CircleAlert, LoaderCircle } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 
-import { LockedNotice } from "../home-zone/locked-notice";
+import { LoadingIcon } from "../loading-icon";
 import {
   describeAnswers,
   describeContraryAnswers,
@@ -17,62 +17,73 @@ import {
   texts,
 } from "../texts";
 import { ColorSample } from "./color-sample";
+import { LockedNotice } from "./locked-notice";
 import { usePhoneTime } from "./phone-time";
-import { findStatusFill } from "./zone-fill";
+import { findStatusFill, isLocked } from "./zone-fill";
 import type { ZoneStatusesState } from "./zone-statuses";
 
-type ZoneStateProps = {
+type ZoneStateSummaryProps = {
   zone: Zone;
   state: ZoneStatusesState;
   onRetry: () => void;
 };
 
 /** L'état d'une zone, ou la raison pour laquelle il n'est pas affiché. */
-export function ZoneState({ zone, state, onRetry }: ZoneStateProps) {
-  switch (state.status) {
-    case "loading":
-      return (
+export function ZoneStateSummary(props: ZoneStateSummaryProps) {
+  const { zone, state, onRetry } = props;
+  const statuses = state.status === "ready" ? state.statuses : undefined;
+  const status = statuses?.byId.get(zone.id);
+
+  if (statuses && status) {
+    return (
+      <OpenZoneState
+        zone={zone}
+        status={status}
+        clockGapMilliseconds={statuses.clockGapMilliseconds}
+      />
+    );
+  }
+  // Une préfecture est verrouillée, même si l'API ne répond pas.
+  const isZoneLocked = isLocked(zone, statuses?.byId);
+  return (
+    <>
+      {isZoneLocked ? (
+        <LockedNotice explanation={texts.zoneStatus.lockedExplanation} />
+      ) : null}
+      {state.status === "loading" && !isZoneLocked ? (
         <p role="status" className="flex items-center gap-2">
-          <LoaderCircle aria-hidden className="size-4 animate-spin" />
+          <LoadingIcon />
           {texts.zoneStatus.loading}
         </p>
-      );
-    case "failed":
-      return (
-        <div className="flex flex-col gap-2">
-          <Alert>
-            <CircleAlert aria-hidden />
-            <AlertTitle>{texts.zoneStatus.failed}</AlertTitle>
-            <AlertDescription>{texts.zoneStatus.unknown}</AlertDescription>
-          </Alert>
-          <Button variant="outline" onClick={onRetry}>
-            {texts.zoneStatus.retry}
-          </Button>
-        </div>
-      );
-    case "ready": {
-      const { byId, clockGapMilliseconds } = state.statuses;
-      const status = byId.get(zone.id);
-      return status ? (
-        <OpenZoneState
-          zone={zone}
-          status={status}
-          clockGapMilliseconds={clockGapMilliseconds}
-        />
-      ) : (
-        <LockedNotice />
-      );
-    }
-  }
+      ) : null}
+      {/* Utile aussi à une zone verrouillée : la carte n'a pas ses couleurs. */}
+      {state.status === "failed" ? <FailedLoading onRetry={onRetry} /> : null}
+    </>
+  );
 }
 
-type OpenZoneStateProps = {
+function FailedLoading({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Alert>
+        <CircleAlert aria-hidden />
+        <AlertTitle>{texts.zoneStatus.failed}</AlertTitle>
+        <AlertDescription>{texts.zoneStatus.unknown}</AlertDescription>
+      </Alert>
+      <Button variant="outline" onClick={onRetry}>
+        {texts.zoneStatus.retry}
+      </Button>
+    </div>
+  );
+}
+
+type OpenZoneStateSummaryProps = {
   zone: Zone;
   status: ZoneStatus;
   clockGapMilliseconds: number;
 };
 
-function OpenZoneState(props: OpenZoneStateProps) {
+function OpenZoneState(props: OpenZoneStateSummaryProps) {
   const { zone, status, clockGapMilliseconds } = props;
   const now = usePhoneTime() + clockGapMilliseconds;
 

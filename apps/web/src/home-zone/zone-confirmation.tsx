@@ -3,7 +3,7 @@ import { Button } from "@openvolt/ui/components/button";
 
 import { PanelTitle } from "../panel-title";
 import { describePlace, texts } from "../texts";
-import { LockedNotice } from "./locked-notice";
+import { LockedNotice } from "../zone-status/locked-notice";
 
 type ZoneConfirmationProps = {
   zone: Zone;
@@ -20,7 +20,9 @@ export function ZoneConfirmation(props: ZoneConfirmationProps) {
         <PanelTitle takesFocus>{zone.name}</PanelTitle>
         <p className="text-muted-foreground">{describePlace(zone)}</p>
       </div>
-      {zone.kind === "prefecture" ? <LockedNotice /> : null}
+      {zone.kind === "prefecture" ? (
+        <LockedNotice explanation={texts.homeZone.lockedExplanation} />
+      ) : null}
       <div className="flex flex-col gap-2">
         <Button onClick={onConfirm}>{texts.homeZone.confirm}</Button>
         <Button variant="outline" onClick={onChooseAnother}>

@@ -493,7 +493,7 @@ test("on consulte une autre zone par la recherche, au clavier, sans changer la s
   await page.keyboard.press("Enter");
 
   await expect(findTitle(page, "Bè-Kpota")).toBeFocused();
-  await expect(page.getByText("Aucune information").first()).toBeVisible();
+  await expect(page.getByText("Pas de coupure signalée").first()).toBeVisible();
   await expectHomeZoneKept(page);
 });
 
@@ -572,4 +572,28 @@ test("sans zone définie, la carte ne propose pas d'y revenir", async ({
   await expect(
     page.getByRole("button", { name: "Voir Ma zone sur la carte" }),
   ).toHaveCount(0);
+});
+
+test("le bouton de position de la carte change sa zone", async ({ page }) => {
+  await openWithHomeZone(page, "z048");
+  await allowPosition(page, UNIVERSITY);
+  await page.getByRole("button", { name: "Utiliser ma position" }).click();
+
+  await expect(findTitle(page, "Université de Lomé")).toBeVisible();
+  await confirmZone(page);
+  await expect(findTitle(page, "Université de Lomé")).toBeVisible();
+});
+
+test("un refus de position demandée sur la carte s'explique, puis on réessaie", async ({
+  page,
+}) => {
+  await openWithHomeZone(page, "z048");
+  await findLocateButton(page).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Localisation non autorisée",
+  );
+
+  await allowPosition(page, UNIVERSITY);
+  await findLocateButton(page).click();
+  await expect(findTitle(page, "Université de Lomé")).toBeVisible();
 });

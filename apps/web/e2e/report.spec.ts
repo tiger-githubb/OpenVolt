@@ -217,7 +217,9 @@ for (const [name, fail] of [
 
     await expect(findNotice(page, FAILED)).toBeFocused();
     await expect(findNotice(page, CONFIRMED)).toHaveCount(0);
-    await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
+    await expect(
+      findPanel(page).getByText("Pas de coupure signalée"),
+    ).toBeVisible();
 
     isFailing = false;
     await findButton(page, "Réessayer").click();
@@ -276,7 +278,9 @@ for (const [status, code, title] of [
 
     await expect(findNotice(page, title)).toBeFocused();
     await expect(findNotice(page, CONFIRMED)).toHaveCount(0);
-    await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
+    await expect(
+      findPanel(page).getByText("Pas de coupure signalée"),
+    ).toBeVisible();
   });
 }
 
@@ -364,7 +368,9 @@ test("pendant une suspension, la fiche l'explique sans proposer de répondre", a
 
   const notice = findNotice(page, "Les réponses sont suspendues");
   await expect(notice).toBeVisible();
-  await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
+  await expect(
+    findPanel(page).getByText("Pas de coupure signalée"),
+  ).toBeVisible();
   await expect(findButton(page, NO)).toHaveCount(0);
 
   // La carte et les autres zones restent consultables.

@@ -6,7 +6,7 @@ import {
 } from "@openvolt/ui/components/alert";
 import { Button } from "@openvolt/ui/components/button";
 import { CircleAlert, LocateFixed } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { LoadingIcon } from "../loading-icon";
 import { texts } from "../texts";
@@ -32,24 +32,22 @@ function describeProblem(result: Status) {
   }
 }
 
-export function PositionChoice({
-  onChoose,
-}: {
+/** Une recherche lancée depuis la carte. Le numéro distingue deux essais. */
+export type PositionSearch = { id: number; result: Promise<LocationResult> };
+
+type PositionChoiceProps = {
+  /** La recherche déjà lancée par le bouton de la carte. */
+  search: PositionSearch | undefined;
   onChoose: (zone: Zone) => void;
-}) {
-  const [result, setResult] = useState<Status>({ status: "idle" });
+};
+
+export function PositionChoice({ search, onChoose }: PositionChoiceProps) {
+  const [result, setResult] = useState<Status>({
+    status: search ? "locating" : "idle",
+  });
   const isShown = useRef(false);
 
-  useEffect(() => {
-    isShown.current = true;
-    return () => {
-      isShown.current = false;
-    };
-  }, []);
-
-  const locate = async () => {
-    setResult({ status: "locating" });
-    const location = await locateZone();
+  const showResult = (location: LocationResult) => {
     // La personne a pu choisir autrement pendant l'attente.
     if (!isShown.current) {
       return;
@@ -60,6 +58,20 @@ export function PositionChoice({
       setResult(location);
     }
   };
+  const showFirstResult = useEffectEvent(showResult);
+
+  useEffect(() => {
+    isShown.current = true;
+    return () => {
+      isShown.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    void search?.result.then((location) => {
+      showFirstResult(location);
+    });
+  }, [search]);
 
   const isLocating = result.status === "locating";
   const problem = describeProblem(result);
@@ -70,7 +82,10 @@ export function PositionChoice({
         variant="outline"
         disabled={isLocating}
         focusableWhenDisabled
-        onClick={() => void locate()}
+        onClick={() => {
+          setResult({ status: "locating" });
+          void locateZone().then(showResult);
+        }}
       >
         {isLocating ? (
           <LoadingIcon data-icon="inline-start" />

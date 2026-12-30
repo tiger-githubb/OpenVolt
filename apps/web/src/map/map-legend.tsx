@@ -3,7 +3,7 @@ import { ChevronDown, Lock } from "lucide-react";
 
 import { texts } from "../texts";
 import { ColorSample } from "../zone-status/color-sample";
-import { STATE_FILLS } from "../zone-status/zone-fill";
+import { NO_OUTAGE_FILL, STATE_FILLS } from "../zone-status/zone-fill";
 
 const STATES: ZoneState[] = [
   "outage_unconfirmed",
@@ -29,6 +29,10 @@ export function MapLegend() {
         />
       </summary>
       <ul aria-label={texts.legend.name} className="flex flex-col gap-2 pb-2">
+        <li className={ROW_CLASSES}>
+          <ColorSample fills={[NO_OUTAGE_FILL]} />
+          {texts.zoneStatus.noOutage}
+        </li>
         {STATES.map((state) => (
           <li key={state} className={ROW_CLASSES}>
             <ColorSample fills={STATE_FILLS[state]} />

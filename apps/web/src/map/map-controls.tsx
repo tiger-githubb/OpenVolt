@@ -1,5 +1,12 @@
 import { Button } from "@openvolt/ui/components/button";
-import { MapPin, Maximize, Minimize, Minus, Plus } from "lucide-react";
+import {
+  LocateFixed,
+  MapPin,
+  Maximize,
+  Minimize,
+  Minus,
+  Plus,
+} from "lucide-react";
 
 import { texts } from "../texts";
 
@@ -10,11 +17,13 @@ type MapControlsProps = {
   onToggleOverview: () => void;
   /** Absent tant que la personne n'a pas défini sa zone. */
   onShowHome: (() => void) | undefined;
+  /** Absent quand le panneau propose déjà la position. */
+  onLocate: (() => void) | undefined;
 };
 
 export function MapControls(props: MapControlsProps) {
-  const { isOverview, onZoomIn, onZoomOut, onToggleOverview, onShowHome } =
-    props;
+  const { isOverview, onZoomIn, onZoomOut, onToggleOverview } = props;
+  const { onShowHome, onLocate } = props;
   const overviewName = isOverview ? texts.map.backToLome : texts.map.showTogo;
   return (
     <div className="pointer-events-auto m-3 grid rounded-xl bg-card p-0.5 shadow-lg ring-1 ring-foreground/10">
@@ -59,6 +68,16 @@ export function MapControls(props: MapControlsProps) {
           onClick={onShowHome}
         >
           <MapPin aria-hidden className="size-5" />
+        </Button>
+      ) : null}
+      {onLocate ? (
+        <Button
+          size="icon"
+          aria-label={texts.homeZone.locate}
+          title={texts.homeZone.locate}
+          onClick={onLocate}
+        >
+          <LocateFixed aria-hidden className="size-5" />
         </Button>
       ) : null}
     </div>

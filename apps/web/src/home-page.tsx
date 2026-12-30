@@ -6,6 +6,8 @@ import { useState } from "react";
 
 import { type HomeTab, HomeTabs } from "./home-tabs";
 import { saveHomeZone, useHomeZone } from "./home-zone/home-zone-store";
+import { locateZone } from "./home-zone/locate-zone";
+import type { PositionSearch } from "./home-zone/position-choice";
 import { ZoneChooser } from "./home-zone/zone-chooser";
 import { ZoneConfirmation } from "./home-zone/zone-confirmation";
 import { MapLegend } from "./map/map-legend";
@@ -24,7 +26,7 @@ import {
 } from "./zone-status/zone-statuses";
 
 type CommonStep =
-  | { name: "choose" }
+  | { name: "choose"; positionSearch?: PositionSearch }
   | { name: "confirm"; zone: Zone }
   /** Chercher une autre zone à consulter, sans changer la sienne. */
   | { name: "explore" }
@@ -36,6 +38,13 @@ type CommonStep =
 type ChosenStep = CommonStep | { name: "home" };
 type Step = CommonStep | { name: "home"; zone: Zone };
 
+/** On choisit ou on confirme sa zone. */
+function isDefiningStep(
+  step: ChosenStep,
+): step is Extract<CommonStep, { name: "choose" | "confirm" }> {
+  return step.name === "choose" || step.name === "confirm";
+}
+
 /** L'étape affichée. Sans zone définie, on ne peut que choisir ou confirmer. */
 function findStep(
   homeZone: Zone | null | undefined,
@@ -44,7 +53,7 @@ function findStep(
   if (homeZone === undefined) {
     return undefined;
   }
-  if (chosen?.name === "confirm") {
+  if (chosen && isDefiningStep(chosen)) {
     return chosen;
   }
   if (!homeZone) {
@@ -74,6 +83,11 @@ function findTab({ name }: Step): HomeTab {
   }
 }
 
+/** Le panneau a déjà son bouton de position. */
+function offersPosition(step: Step | undefined) {
+  return !step || step.name === "choose" || step.name === "explore";
+}
+
 /** Caché, le panneau laisse toute la place à la carte. */
 type PanelVisibility = "shown" | "hidden" | "reopened";
 
@@ -101,13 +115,19 @@ export function HomePage() {
     setChosenStep(tabStart);
     setTakesFocus(false);
   };
+  const locateHome = () => {
+    setStep({
+      name: "choose",
+      positionSearch: { id: Date.now(), result: locateZone() },
+    });
+  };
   const shownZone = findShownZone(step);
   // Avant le choix de sa zone, l'état des zones n'est ni demandé ni affiché.
   const { state, retry, applyReceipt } = useZoneStatuses({
     isEnabled: Boolean(homeZone),
     watchedIds: [homeZone?.id, shownZone?.id],
   });
-  const isDefiningHome = step?.name === "choose" || step?.name === "confirm";
+  const isDefiningHome = step !== undefined && isDefiningStep(step);
 
   return (
     // Le panneau vient d'abord : au clavier, on l'atteint avant la carte.
@@ -159,6 +179,7 @@ export function HomePage() {
         homeZone={homeZone}
         shownZone={shownZone}
         areControlsHidden={isPanelHidden}
+        onLocate={offersPosition(step) ? undefined : locateHome}
         onPick={(zone) => {
           setStep({ name: isDefiningHome ? "confirm" : "visit", zone });
         }}
@@ -230,6 +251,7 @@ function CurrentStep(props: CurrentStepProps) {
       return (
         <ZoneChooser
           purpose="home"
+          positionSearch={step.positionSearch}
           takesFocus={takesFocus}
           onChoose={(zone) => {
             onStep({ name: "confirm", zone });

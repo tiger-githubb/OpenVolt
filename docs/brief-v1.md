@@ -33,6 +33,7 @@ Ne créer ni dossier vide, ni route factice pour les éléments exclus.
 ## 3. Carte
 
 - S'ouvre sur **Ma zone**, repérée par un marqueur.
+- Un bouton sur la carte trouve sa zone avec la position du téléphone, à tout moment.
 - Permet d'atteindre une autre zone en deux gestes, par la recherche ou la position. Beaucoup de quartiers sont trop petits pour être touchés du doigt sans zoomer.
 - Affiche seulement les zones et leurs noms. Pas de routes, de commerces, ni de bâtiments.
 - Laisse dézoomer vers le reste du Togo, verrouillé.
@@ -66,6 +67,7 @@ La carte reste visible dans les deux onglets. Sur ordinateur, ils sont dans un p
 | Bleu                  | Électricité disponible  | 3 à 5, 6 ou plus                       |
 | Jaune                 | Coupure à confirmer     | 1, 2                                   |
 | Orange                | Coupure probable        | 3 à 4, 5 à 9, 10 ou plus               |
+| Bleu très clair       | Pas de coupure signalée |                                        |
 | Blanc                 | Aucune information      |                                        |
 | Gris, avec un cadenas | Pas encore ouvert       |                                        |
 
@@ -88,7 +90,7 @@ La couleur n'est jamais le seul moyen de comprendre un état.
 - La fiche d'une autre zone rappelle de répondre seulement pour un endroit où l'on constate soi-même la situation.
 - À la première absence de courant signalée dans une zone, la fiche conseille de vérifier le disjoncteur et propose de partager le lien de la zone avec des voisins.
 - Une phrase courte rappelle de ne pas compter un groupe, une batterie ou du solaire : seul le réseau public compte.
-- Une zone blanche distingue « Pas encore de réponse ici » et « Pas d'information récente ». Dans le second cas, elle rappelle la dernière réponse, par exemple « Pas de courant, il y a 5 h ».
+- Sans réponse récente, une zone affiche « Pas de coupure signalée ». Ce n'est pas une mesure : Ezo n'affirme pas qu'il y a du courant. Si la dernière réponse était « pas de courant », elle affiche « Aucune information ». Dans les deux cas, elle rappelle la dernière réponse, par exemple « Pas de courant, il y a 5 h ».
 - Une zone étendue précise que la coupure peut n'en toucher qu'une partie.
 - Une zone verrouillée propose seulement « Demander l'ouverture ».
 

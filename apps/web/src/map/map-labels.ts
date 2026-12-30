@@ -5,7 +5,7 @@ import type { MapPoint } from "./view";
 export type MapLabel = MapPoint & {
   key: string;
   text: string;
-  tone: "zone" | "prefecture" | "surroundings";
+  tone: "zone" | "locked" | "surroundings";
   /** Dessiné au-dessus du nom. */
   icon?: "lock" | "home";
   /** Largeur de l'endroit nommé. Un nom trop long pour lui reste caché. */

@@ -19,6 +19,24 @@ Ouvrez <http://localhost:8787> : la première page d'Ezo s'affiche et se met à 
 
 `pnpm dev` lance deux serveurs : le site sur le port 8787, qui relaie `/health` et `/v1` vers l'API sur le port 8788. En ligne, un seul Worker sert les deux.
 
+### Charger des données fictives
+
+```bash
+pnpm seed
+```
+
+Cette commande remplace les signalements de votre base locale par des réponses fictives, qui montrent chaque état et chaque nuance. Rechargez la page, au besoin après une minute : l'API garde l'état des zones 60 secondes. Les réponses vieillissent comme de vraies, et la carte redevient blanche en deux à trois heures. Relancez alors la commande.
+
+### Modifier la base
+
+La base locale est dans `apps/api/.wrangler`. `pnpm dev` et `pnpm seed` y appliquent les migrations. Pour changer sa structure, modifiez `apps/api/src/database/schema.ts`, puis créez la migration :
+
+```bash
+pnpm --filter @openvolt/api db:generate --name ce_qui_change
+```
+
+L'API est décrite en OpenAPI 3.1 sur <http://localhost:8787/v1/openapi.json>.
+
 ## Lancer les tests de parcours
 
 Ils ouvrent le site compilé dans un vrai navigateur, à installer une seule fois :

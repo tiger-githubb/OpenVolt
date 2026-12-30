@@ -1,20 +1,39 @@
 import type { Zone } from "@openvolt/core/zones";
 
+import {
+  findStatusFill,
+  isLocked,
+  type KnownStatuses,
+} from "../zone-status/zone-fill";
 import type { MapShapes } from "./contours";
 
 // De loin, les limites des petites zones se confondent : elles sont masquées.
-const LOCAL_ZONE_CLASSES = {
-  openstreetmap:
-    "fill-map-zone stroke-map-outline group-data-overview/map:stroke-none",
-  hdx: "fill-map-zone stroke-map-outline group-data-overview/map:stroke-none",
-  provisional: "fill-map-zone",
+const OUTLINE_CLASSES = {
+  prefecture: "stroke-map-outline",
+  local: "stroke-map-outline group-data-overview/map:stroke-none",
+  // Leurs limites sont dessinées à part, en pointillés.
+  provisional: "",
 };
+
+function findOutline({ kind, source }: Zone) {
+  return OUTLINE_CLASSES[source === "provisional" ? source : kind];
+}
+
+function findFill(zone: Zone, statuses: KnownStatuses) {
+  if (isLocked(zone, statuses)) {
+    return "fill-map-locked";
+  }
+  const status = statuses?.get(zone.id);
+  return status ? findStatusFill(status) : "fill-map-zone";
+}
 
 export function MapDrawing({
   shapes: { zones, layers },
+  statuses,
   shownZone,
 }: {
   shapes: MapShapes;
+  statuses: KnownStatuses;
   shownZone: Zone | undefined;
 }) {
   return (
@@ -25,11 +44,7 @@ export function MapDrawing({
           key={zone.id}
           data-zone-id={zone.id}
           d={path}
-          className={
-            zone.kind === "prefecture"
-              ? "fill-map-locked stroke-map-outline"
-              : LOCAL_ZONE_CLASSES[zone.source]
-          }
+          className={`${findFill(zone, statuses)} ${findOutline(zone)}`}
         />
       ))}
       <path

@@ -56,6 +56,10 @@ _Avoid_ : coupure programmée, coupure annoncée
 Partie du territoire cliquable sur la carte, à laquelle se rattachent les **signalements**. Son nom doit être celui que les habitants utilisent.
 _Avoid_ : cellule, polygone, secteur
 
+**Zone étendue** :
+**Zone** d'au moins 10 km². Une **coupure** peut n'en toucher qu'une partie.
+_Avoid_ : grande zone, canton
+
 **Ma zone** :
 **Zone** qu'une personne définit comme la sienne à sa première visite. Ce choix reste sur son téléphone.
 _Avoid_ : favori, zone suivie, domicile

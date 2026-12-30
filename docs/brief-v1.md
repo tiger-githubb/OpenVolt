@@ -193,6 +193,7 @@ Les raisons sont dans la [décision 0003](adr/0003-monorepo-et-design-system.md)
 | `GET /health`               | État du service                       |
 | `GET /v1/zones`             | Zones et statut d'ouverture           |
 | `GET /v1/zones/status`      | État de toutes les zones ouvertes     |
+| `GET /v1/openapi.json`      | Description de l'API, en OpenAPI 3.1  |
 | `POST /v1/reports`          | Envoyer un signalement                |
 | `POST /v1/opening-requests` | Demander l'ouverture d'une préfecture |
 | `/v1/admin/*`               | Actions du tableau de bord            |

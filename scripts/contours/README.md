@@ -26,6 +26,7 @@ Les données de départ sont dans `sources/`. Sans changement, le script redonne
 
 - **Nom ou préfecture** : modifier `packages/core/src/zones.json`.
 - **Limite provisoire** : dans `zone-origins.json`, déplacer le `point` d'une zone. Chaque endroit d'un canton est rattaché au point le plus proche.
+- **Zone étendue** : `isExtended` vaut `true` dans `zones.json` à partir de 10 km². La fiche précise alors qu'une coupure peut n'en toucher qu'une partie.
 - **Nouvelle zone** : ajouter la ligne dans `zones.json` et son origine dans `zone-origins.json`, puis relancer le script.
 
 **Un identifiant est définitif.** Il figure dans les liens partagés et l'historique. Il ne change pas avec le nom et n'est jamais réutilisé, même si la zone disparaît. Les numéros n'ont pas de sens : `z` désigne une zone fine, `p` une préfecture.

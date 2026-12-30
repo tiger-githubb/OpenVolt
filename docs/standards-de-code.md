@@ -37,6 +37,7 @@ Une règle désactivée sur une ligne demande un commentaire qui explique pourqu
 | Glossaire               | Code                 |
 | ----------------------- | -------------------- |
 | Zone, zone verrouillée  | `zone`, `locked`     |
+| Zone étendue            | `isExtended`         |
 | Ma zone                 | `homeZone`           |
 | Signalement             | `report`             |
 | Non, pas de courant     | `outage`             |

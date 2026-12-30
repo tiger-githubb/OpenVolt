@@ -1,25 +1,31 @@
 import type { Zone } from "@openvolt/core/zones";
+import { Button } from "@openvolt/ui/components/button";
 import { Card, CardContent, CardFooter } from "@openvolt/ui/components/card";
 import { Zap } from "lucide-react";
 import { useState } from "react";
 
 import { saveHomeZone, useHomeZone } from "./home-zone/home-zone-store";
-import { HomeZoneSummary } from "./home-zone/home-zone-summary";
 import { ZoneChooser } from "./home-zone/zone-chooser";
 import { ZoneConfirmation } from "./home-zone/zone-confirmation";
 import { MapLegend } from "./map/map-legend";
 import { ZoneMap } from "./map/zone-map";
 import { texts } from "./texts";
+import { ZoneSheet } from "./zone-status/zone-sheet";
+import {
+  useZoneStatuses,
+  type ZoneStatusesState,
+} from "./zone-status/zone-statuses";
 
 const REPOSITORY_URL = "https://github.com/tiger-githubb/OpenVolt";
 
-type ChosenStep =
-  { name: "choose" } | { name: "confirm"; zone: Zone } | { name: "home" };
-
-type Step =
+type CommonStep =
   | { name: "choose" }
   | { name: "confirm"; zone: Zone }
-  | { name: "home"; zone: Zone };
+  /** La fiche d'une autre zone que la sienne. */
+  | { name: "visit"; zone: Zone };
+
+type ChosenStep = CommonStep | { name: "home" };
+type Step = CommonStep | { name: "home"; zone: Zone };
 
 /** L'étape affichée. Sans zone définie, on ne peut que choisir ou confirmer. */
 function findStep(
@@ -35,6 +41,9 @@ function findStep(
   if (!homeZone || chosen?.name === "choose") {
     return { name: "choose" };
   }
+  if (chosen?.name === "visit" && chosen.zone !== homeZone) {
+    return chosen;
+  }
   return { name: "home", zone: homeZone };
 }
 
@@ -44,6 +53,9 @@ export function HomePage() {
   /** Vide tant que la personne n'a rien fait : la zone retenue décide. */
   const [chosenStep, setStep] = useState<ChosenStep>();
   const step = findStep(homeZone, chosenStep);
+  // Avant le choix de sa zone, l'état des zones n'est ni demandé ni affiché.
+  const { state, retry } = useZoneStatuses(Boolean(homeZone));
+  const isConsulting = step?.name === "home" || step?.name === "visit";
 
   return (
     // Le panneau vient d'abord : au clavier, on l'atteint avant la carte.
@@ -57,6 +69,8 @@ export function HomePage() {
           <CurrentStep
             step={step}
             homeZone={homeZone}
+            state={state}
+            onRetry={retry}
             takesFocus={chosenStep !== undefined}
             onStep={setStep}
           />
@@ -71,15 +85,14 @@ export function HomePage() {
         </CardFooter>
       </Card>
       <ZoneMap
+        statuses={state.status === "ready" ? state.statuses.byId : undefined}
         homeZone={homeZone}
         shownZone={step && "zone" in step ? step.zone : undefined}
-        onPick={
-          step?.name === "home"
-            ? undefined
-            : (zone) => {
-                setStep({ name: "confirm", zone });
-              }
-        }
+        onPick={(zone) => {
+          setStep(
+            isConsulting ? { name: "visit", zone } : { name: "confirm", zone },
+          );
+        }}
       />
     </main>
   );
@@ -88,12 +101,14 @@ export function HomePage() {
 type CurrentStepProps = {
   step: Step | undefined;
   homeZone: Zone | null | undefined;
+  state: ZoneStatusesState;
+  onRetry: () => void;
   takesFocus: boolean;
   onStep: (step: ChosenStep) => void;
 };
 
 function CurrentStep(props: CurrentStepProps) {
-  const { step, homeZone, takesFocus, onStep } = props;
+  const { step, homeZone, state, onRetry, takesFocus, onStep } = props;
   const choose = () => {
     onStep({ name: "choose" });
   };
@@ -128,15 +143,25 @@ function CurrentStep(props: CurrentStepProps) {
         />
       );
     case "home":
+    case "visit": {
+      const isHome = step.name === "home";
       return (
         <>
-          <HomeZoneSummary
+          <ZoneSheet
+            key={step.zone.id}
             zone={step.zone}
+            isHome={isHome}
+            state={state}
             takesFocus={takesFocus}
-            onChange={choose}
-          />
+            onRetry={onRetry}
+          >
+            <Button variant="outline" onClick={isHome ? choose : showHome}>
+              {isHome ? texts.homeZone.change : texts.zoneStatus.backHome}
+            </Button>
+          </ZoneSheet>
           <MapLegend />
         </>
       );
+    }
   }
 }

@@ -24,6 +24,14 @@ describe("Liste des zones", () => {
     );
   });
 
+  it("repère les zones étendues, jamais un quartier de la ville de Lomé", () => {
+    const extended = localZones.filter((zone) => zone.isExtended);
+
+    expect(extended).toHaveLength(27);
+    expect(extended.map((zone) => zone.name)).toContain("Tsévié");
+    expect(extended.map((zone) => zone.source)).not.toContain("openstreetmap");
+  });
+
   it("donne à chaque zone un identifiant et un nom différents", () => {
     expect(new Set(zones.map((zone) => zone.id)).size).toBe(zones.length);
     expect(new Set(zones.map((zone) => zone.name)).size).toBe(zones.length);

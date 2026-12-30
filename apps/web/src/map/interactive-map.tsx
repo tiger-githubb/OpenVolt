@@ -16,14 +16,14 @@ import { MapSources } from "./map-sources";
 import { addSurroundings, LOME_BOUNDS, TOGO_BOUNDS } from "./view";
 
 export type ZoneMapProps = MarkedZones & {
-  /** Toucher une zone la propose. Absent quand il n'y a rien à choisir. */
-  onPick: ((zone: Zone) => void) | undefined;
+  /** Toucher une zone la propose, ou ouvre sa fiche. */
+  onPick: (zone: Zone) => void;
 };
 
 type LabelPlacer = ReturnType<typeof createLabelPlacer>;
 
 export function InteractiveMap(props: ZoneMapProps & { shapes: MapShapes }) {
-  const { shapes, homeZone, shownZone, onPick } = props;
+  const { shapes, statuses, homeZone, shownZone, onPick } = props;
   const surfaceRef = useRef<SVGSVGElement>(null);
   const drawingRef = useRef<SVGGElement>(null);
   const labelsRef = useRef<SVGGElement>(null);
@@ -33,8 +33,8 @@ export function InteractiveMap(props: ZoneMapProps & { shapes: MapShapes }) {
   const placementRef = useRef<MapPlacement>(null);
   const [isOverview, setIsOverview] = useState(false);
   const labels = useMemo(
-    () => orderLabels(shapes, { homeZone, shownZone }),
-    [shapes, homeZone, shownZone],
+    () => orderLabels(shapes, { statuses, homeZone, shownZone }),
+    [shapes, statuses, homeZone, shownZone],
   );
   const shownShape = shapes.zones.find(({ zone }) => zone === shownZone);
 
@@ -45,7 +45,7 @@ export function InteractiveMap(props: ZoneMapProps & { shapes: MapShapes }) {
     const id = target.getAttribute("data-zone-id");
     const shape = shapes.zones.find(({ zone }) => zone.id === id);
     if (shape) {
-      onPick?.(shape.zone);
+      onPick(shape.zone);
     }
   });
 
@@ -113,7 +113,11 @@ export function InteractiveMap(props: ZoneMapProps & { shapes: MapShapes }) {
         className="group/map absolute inset-0 size-full cursor-grab touch-none -outline-offset-3 select-none focus-visible:outline-3 [&:not(:focus-visible)]:outline-none active:cursor-grabbing"
       >
         <g ref={drawingRef}>
-          <MapDrawing shapes={shapes} shownZone={shownZone} />
+          <MapDrawing
+            shapes={shapes}
+            statuses={statuses}
+            shownZone={shownZone}
+          />
         </g>
         <g ref={labelsRef}>
           <MapNames labels={labels} />

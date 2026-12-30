@@ -2,11 +2,13 @@ import type { Zone } from "@openvolt/core/zones";
 import { Lock, MapPin } from "lucide-react";
 
 import { texts } from "../texts";
+import { isLocked, type KnownStatuses } from "../zone-status/zone-fill";
 import type { MapShapes, ZoneShape } from "./contours";
 import type { MapLabel } from "./map-labels";
 import { surroundingLabels } from "./surroundings";
 
 export type MarkedZones = {
+  statuses: KnownStatuses;
   /** Ma zone, repérée par un marqueur. */
   homeZone: Zone | null | undefined;
   /** La zone présentée dans le panneau. */
@@ -16,11 +18,11 @@ export type MarkedZones = {
 function toLabel(shape: ZoneShape, marked: MarkedZones): MapLabel {
   const { zone, label, bounds } = shape;
   const isHome = zone === marked.homeZone;
-  const lock = zone.kind === "prefecture" ? "lock" : undefined;
+  const lock = isLocked(zone, marked.statuses) ? "lock" : undefined;
   return {
     key: zone.id,
     text: zone.name,
-    tone: zone.kind === "local" ? "zone" : "prefecture",
+    tone: lock ? "locked" : "zone",
     icon: isHome ? "home" : lock,
     // Le nom d'une zone repérée s'affiche même s'il dépasse d'elle.
     room:
@@ -54,7 +56,7 @@ export function MapNames({ labels }: { labels: MapLabel[] }) {
 
 const LABEL_CLASSES = {
   zone: "text-xs font-medium fill-foreground stroke-map-zone",
-  prefecture: "text-xs font-medium fill-foreground stroke-map-locked",
+  locked: "text-xs font-medium fill-foreground stroke-map-locked",
   surroundings: "text-sm font-medium fill-map-surroundings stroke-none",
 };
 

@@ -1,4 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+
+import { test } from "./simulated-api";
 
 const findSearch = (page: Page) =>
   page.getByRole("searchbox", { name: "Votre quartier ou votre préfecture" });
@@ -114,7 +116,12 @@ test("la position trouve la zone sans quitter le téléphone", async ({
   await expect(findTitle(page, "Université de Lomé")).toBeVisible();
   await confirmZone(page);
   await expect(page.getByText("Ma zone", { exact: true })).toBeVisible();
-  expect(requests).toEqual([]);
+  // L'état des zones est demandé en bloc : rien n'indique laquelle est choisie.
+  await expect
+    .poll(() => requests.map((url) => new URL(url)))
+    .toEqual([
+      expect.objectContaining({ pathname: "/v1/zones/status", search: "" }),
+    ]);
 });
 
 test("une position dans une préfecture verrouillée la propose", async ({
@@ -244,7 +251,8 @@ test("on touche sa zone sur la carte, puis on la confirme", async ({
   await expect(findMarker(page, "Hédzranawoé")).toBeInViewport();
   // Une fois la zone définie, toucher la carte ne la change pas.
   await touchMap(page, "Lomé-2", hasTouch);
-  await expect(findTitle(page, "Hédzranawoé")).toBeVisible();
+  await expect(findTitle(page, "Lomé-2")).toBeVisible();
+  await expect(findMarker(page, "Hédzranawoé")).toBeAttached();
 });
 
 test("déplacer la carte ne choisit pas de zone", async ({ page }) => {

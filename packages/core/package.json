@@ -4,6 +4,8 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
+    "./api": "./src/api.ts",
+    "./confidence": "./src/confidence.ts",
     "./zones": "./src/zones.ts"
   },
   "scripts": {

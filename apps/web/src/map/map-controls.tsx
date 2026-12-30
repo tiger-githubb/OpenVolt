@@ -1,5 +1,5 @@
 import { Button } from "@openvolt/ui/components/button";
-import { MapPinned, Maximize, Minus, Plus } from "lucide-react";
+import { MapPin, Maximize, Minimize, Minus, Plus } from "lucide-react";
 
 import { texts } from "../texts";
 
@@ -8,13 +8,19 @@ type MapControlsProps = {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onToggleOverview: () => void;
+  /** Absent tant que la personne n'a pas défini sa zone. */
+  onShowHome: (() => void) | undefined;
 };
 
 export function MapControls(props: MapControlsProps) {
-  const { isOverview, onZoomIn, onZoomOut, onToggleOverview } = props;
+  const { isOverview, onZoomIn, onZoomOut, onToggleOverview, onShowHome } =
+    props;
   const overviewName = isOverview ? texts.map.backToLome : texts.map.showTogo;
   return (
-    <div className="pointer-events-auto m-3 flex flex-col rounded-xl bg-card p-0.5 shadow-lg ring-1 ring-foreground/10">
+    <div
+      // Sur téléphone, quatre boutons empilés dépasseraient de la carte.
+      className={`pointer-events-auto m-3 grid rounded-xl bg-card p-0.5 shadow-lg ring-1 ring-foreground/10 ${onShowHome ? "grid-cols-2 sm:grid-cols-1" : ""}`}
+    >
       <Button
         variant="ghost"
         size="icon"
@@ -39,11 +45,22 @@ export function MapControls(props: MapControlsProps) {
         onClick={onToggleOverview}
       >
         {isOverview ? (
-          <MapPinned aria-hidden className="size-5" />
+          <Minimize aria-hidden className="size-5" />
         ) : (
           <Maximize aria-hidden className="size-5" />
         )}
       </Button>
+      {onShowHome ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={texts.map.showHome}
+          title={texts.map.showHome}
+          onClick={onShowHome}
+        >
+          <MapPin aria-hidden className="size-5" />
+        </Button>
+      ) : null}
     </div>
   );
 }

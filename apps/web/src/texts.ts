@@ -175,6 +175,7 @@ export const texts = {
     zoomOut: "Dézoomer",
     showTogo: "Voir tout le Togo",
     backToLome: "Revenir à Lomé",
+    showHome: "Voir Ma zone sur la carte",
     sourcesChanged: ", contours simplifiés",
     homeMarker: (zoneName: string) => `Ma zone\u00a0: ${zoneName}`,
     provisionalLimits: "Limites provisoires, à vérifier",

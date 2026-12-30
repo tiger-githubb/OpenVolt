@@ -530,3 +530,38 @@ test("choisir une zone verrouillée n'est plus proposé une fois qu'elle est cho
   await expect(page.getByText(/n’y sont pas encore acceptées/)).toBeVisible();
   await expect(invitation).toHaveCount(0);
 });
+
+for (const [name, zoneId, zoneName, key] of [
+  ["Lomé", "z048", "Bassadji", "ArrowUp"],
+  ["Kara", "p12", "Kozah", "ArrowDown"],
+] as const) {
+  test(`après avoir déplacé la carte, on revient à sa zone à ${name}`, async ({
+    page,
+  }) => {
+    await openWithHomeZone(page, zoneId);
+    const marker = findMarker(page, zoneName);
+    await expect(marker).toBeInViewport();
+    const before = await marker.boundingBox();
+    await findMap(page).focus();
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press(key);
+    }
+    await expect(marker).not.toBeInViewport();
+
+    await page
+      .getByRole("button", { name: "Voir Ma zone sur la carte" })
+      .click();
+    await expect(marker).toBeInViewport();
+    expect(await marker.boundingBox()).toEqual(before);
+  });
+}
+
+test("sans zone définie, la carte ne propose pas d'y revenir", async ({
+  page,
+}) => {
+  await openMap(page);
+
+  await expect(
+    page.getByRole("button", { name: "Voir Ma zone sur la carte" }),
+  ).toHaveCount(0);
+});

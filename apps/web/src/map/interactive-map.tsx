@@ -37,6 +37,7 @@ export function InteractiveMap(props: ZoneMapProps & { shapes: MapShapes }) {
     [shapes, statuses, homeZone, shownZone],
   );
   const shownShape = shapes.zones.find(({ zone }) => zone === shownZone);
+  const homeShape = shapes.zones.find(({ zone }) => zone === homeZone);
 
   const findStart = useEffectEvent(() =>
     shownShape ? addSurroundings(shownShape.bounds) : LOME_BOUNDS,
@@ -139,6 +140,14 @@ export function InteractiveMap(props: ZoneMapProps & { shapes: MapShapes }) {
               controllerRef.current?.goTo(
                 isOverview ? LOME_BOUNDS : TOGO_BOUNDS,
               )
+            }
+            onShowHome={
+              homeShape
+                ? () =>
+                    controllerRef.current?.goTo(
+                      addSurroundings(homeShape.bounds),
+                    )
+                : undefined
             }
           />
         </div>

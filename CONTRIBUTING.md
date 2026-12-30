@@ -20,7 +20,7 @@ Vérifiez que <http://localhost:8787/health> renvoie `"status":"ok"`.
 ## Choisir une tâche
 
 - Une **spec** est une issue qui décrit un résultat attendu. Ses sous-issues sont les **tâches**.
-- Une tâche est prête quand elle porte `ready-for-agent` ou `ready-for-human` et que ses dépendances sont fermées. Demandez en commentaire à la prendre.
+- Une tâche est prête quand elle porte `ready-for-agent` ou `ready-for-human` et que ses dépendances sont fermées. Demandez-la en commentaire, un mainteneur vous l'assigne.
 - Une tâche donne une PR. Elle livre un petit parcours complet et vérifiable.
 - Une idée ou un bug commence par une issue. Un mainteneur la précise avant qu'elle soit développée.
 

@@ -47,7 +47,8 @@ Ne créer ni dossier vide, ni route factice pour les éléments exclus.
 
 - Avant ce choix, les zones sont visibles sans leur état.
 - Un lien partagé propose directement la zone du lien. La personne confirme, ou en choisit une autre.
-- « Ma zone n'est pas dans la liste » permet de demander l'ouverture d'une préfecture, puis de consulter la carte sans définir de zone.
+- Une personne qui vit hors des zones ouvertes choisit sa préfecture. Son onglet **Ma zone** affiche alors « Pas encore ouvert » et « Demander l'ouverture ». Elle peut consulter le reste de la carte sans faire de demande.
+- Un lien partagé place la zone après un `#`. Cette partie de l'adresse n'est pas envoyée au serveur.
 - **Ma zone** est retenue sur le téléphone et peut être changée à tout moment.
 
 ### Navigation
@@ -68,7 +69,7 @@ La carte reste visible dans les deux onglets. Sur ordinateur, ils sont dans un p
 | Blanc                 | Aucune information      |                                        |
 | Gris, avec un cadenas | Pas encore ouvert       |                                        |
 
-Le nombre compté est celui du groupe qui donne son état à la zone (voir la partie 5). Une nuance montre combien de personnes ont répondu, pas la gravité.
+Le nombre et l'ancienneté affichés viennent toujours du groupe qui donne son état à la zone (voir la partie 5). S'il existe des réponses contraires, la fiche les indique à part, avec leur propre ancienneté. Une nuance montre combien de personnes ont répondu, pas la gravité.
 
 La couleur n'est jamais le seul moyen de comprendre un état.
 
@@ -82,11 +83,11 @@ La couleur n'est jamais le seul moyen de comprendre un état.
 - La fiche montre l'état avant de proposer une action. Le ton est professionnel et neutre.
 - Le participant décrit ce qu'il constate chez lui. Ezo en déduit s'il s'agit d'une coupure.
 - Si ce téléphone a déjà signalé une absence de courant, les boutons deviennent `Toujours pas de courant` et `Le courant est revenu`.
-- Après une réponse, la fiche la confirme et permet de la modifier.
+- Après une réponse, la fiche la confirme et permet de la corriger. Une correction ajoute un signalement et marque le précédent comme remplacé.
 - La fiche d'une autre zone rappelle de répondre seulement pour un endroit où l'on constate soi-même la situation.
-- Au premier signalement d'une zone, la fiche conseille de vérifier le disjoncteur et propose de partager le lien de la zone avec des voisins.
+- À la première absence de courant signalée dans une zone, la fiche conseille de vérifier le disjoncteur et propose de partager le lien de la zone avec des voisins.
 - Une phrase courte précise qu'un logement alimenté par un groupe, une batterie ou du solaire répond « Non, pas de courant » si le réseau public est absent.
-- Une zone blanche distingue « Pas encore de participants ici » et « Pas d'information récente ».
+- Une zone blanche distingue « Pas encore de participants ici » et « Pas d'information récente ». Dans le second cas, elle rappelle la dernière réponse, par exemple « Pas de courant, il y a 5 h ».
 - Une zone étendue précise que la coupure peut n'en toucher qu'une partie.
 - Une zone verrouillée propose seulement « Demander l'ouverture ».
 
@@ -104,15 +105,16 @@ La couleur n'est jamais le seul moyen de comprendre un état.
 - Distinguer les noms présents dans les deux sources, comme Amoutivé. La recherche affiche aussi la commune ou la préfecture.
 - Garder les données OpenStreetMap et HDX dans deux fichiers séparés, chacun avec sa licence et son attribution. Le découpage provisoire, qui combine les deux, a son propre fichier et les deux attributions. Sa licence est à vérifier avant publication. L'AGPL ne couvre que le code.
 - Chaque zone garde un identifiant stable. Si un canton est découpé, l'ancien identifiant est conservé pour l'historique.
-- Les demandes et les ouvertures se font par préfecture, à la main, après vérification des contours et des noms.
+- Les demandes d'ouverture se font par préfecture. Pour ouvrir une préfecture, une PR ajoute d'abord ses zones, après vérification des contours et des noms. Un mainteneur les ouvre ensuite depuis le tableau de bord.
+- Le dépôt fait foi pour la liste des zones, la base pour leur statut ouvert ou verrouillé. Une nouvelle zone est verrouillée par défaut.
 
 ## 5. Règles de confiance
 
-Pour chaque zone, seule la **dernière réponse de chaque téléphone** compte, selon l'heure observée, pendant **2 heures**. On obtient deux groupes : « pas de courant » et « disponible ». Un groupe est **récent** si sa dernière réponse a moins de 30 minutes.
+Pour chaque zone, seule la **dernière réponse de chaque téléphone** compte, selon l'heure observée, pendant **2 heures** incluses. On obtient deux groupes : « pas de courant » et « disponible ». Un groupe est **récent** si sa dernière réponse a moins de 30 minutes. À heure observée égale, la réponse reçue en dernier compte pour un téléphone, et l'absence de courant l'emporte entre deux groupes.
 
 | Pas de courant | Disponible | Résultat                                                                                                                |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 0              | 0          | Aucune information, avec le rappel du dernier état connu                                                                |
+| 0              | 0          | Aucune information, avec le rappel de la dernière réponse                                                               |
 | 0              | 1 ou 2     | Électricité à confirmer                                                                                                 |
 | 0              | 3 ou plus  | Électricité disponible                                                                                                  |
 | 1 ou 2         | 0 à 2      | Coupure à confirmer                                                                                                     |
@@ -121,25 +123,26 @@ Pour chaque zone, seule la **dernière réponse de chaque téléphone** compte, 
 | 3 ou plus      | 1 ou 2     | Coupure probable, avec « Retour de l'électricité à confirmer » si la réponse « disponible » est la plus récente         |
 | 3 ou plus      | 3 ou plus  | Les deux groupes sont récents : Coupure probable, partielle. Sinon : l'état du groupe qui a la réponse la plus récente. |
 
-- Un signalement de retour ne prolonge jamais une coupure.
+- Un signalement de retour ne prolonge jamais une coupure et ne la rajeunit pas à l'affichage.
+- Une coupure est dite partielle seulement quand les deux groupes ont au moins 3 réponses et sont récents.
 - Un téléphone peut signaler dans 3 zones différentes au maximum par heure.
 - Le téléphone envoie l'ancienneté de l'observation, pas son heure. Le serveur calcule l'heure et refuse une ancienneté négative ou supérieure à 24 heures.
 - Un signalement arrivé après plus de 2 heures complète l'historique sans changer la carte.
 - Ces règles sont des fonctions pures. Chaque ligne du tableau et les scénarios suivants deviennent des tests avant le reste du code : coupure longue, retour réel, retour partiel, nouvelle coupure après un retour, réponses étalées, messages tardifs et changement d'avis.
 
-**Limite acceptée.** Sans compte, une personne peut se faire passer pour plusieurs téléphones, par exemple avec des fenêtres privées. Les limites de débit et le masquage par les mainteneurs réduisent l'effet sans l'empêcher.
+**Limite acceptée.** Sans compte, une personne peut se faire passer pour plusieurs téléphones, par exemple avec des fenêtres privées. Une limite d'envois courte par adresse IP, sans enregistrement par Ezo, et le masquage par les mainteneurs réduisent l'effet sans l'empêcher.
 
 ## 6. Données et vie privée
 
 - Ne jamais demander de nom, de téléphone ou d'adresse dans Ezo.
-- La position GPS sert à trouver la zone sur le téléphone. Elle n'est jamais envoyée. Seule la zone d'un signalement est transmise.
-- Le choix de **Ma zone** reste sur le téléphone. Ezo ne reçoit une zone que lorsqu'une personne envoie un signalement.
+- La position GPS sert à trouver la zone sur le téléphone. Elle n'est jamais envoyée.
+- Le choix de **Ma zone** reste sur le téléphone. Ezo reçoit une zone seulement avec un signalement, et une préfecture seulement avec une demande d'ouverture.
 - Ezo n'enregistre pas l'adresse IP. Les journaux de requêtes de Cloudflare sont désactivés pour ne pas la conserver. Cloudflare la traite tout de même pour acheminer les requêtes, et la page de confidentialité le dit.
-- Un code aléatoire distingue les téléphones. C'est un pseudonyme, pas un anonymat. Il est effacé des signalements après 30 jours, avec toute clé qui permettrait de les relier.
-- La zone, la réponse, l'heure observée, l'heure de réception et la prise en compte du signalement sont conservées sans limite de durée, à des fins statistiques.
+- Un code aléatoire distingue les téléphones. C'est un pseudonyme, pas un anonymat. **Il n'est récupérable nulle part au-delà de 30 jours.** Pour tenir cette durée, une tâche quotidienne l'efface de la base après 21 jours, avec l'identifiant d'envoi. La base garde ensuite 7 jours de retour en arrière.
+- La zone, la réponse, l'heure observée, l'heure de réception et la prise en compte du signalement sont conservées sans limite de durée, à des fins statistiques. Au moment de l'effacement, l'heure observée est arrondie à 5 minutes et l'heure de réception à l'heure, pour ne pas relier des signalements envoyés ensemble.
 - Le public voit l'état des zones dès le premier signalement, avec le nombre de réponses et l'ancienneté de la dernière. Les signalements détaillés sont réservés aux mainteneurs.
 - Une publication future utilisera uniquement des données regroupées, sans les cas trop rares.
-- Les sauvegardes contenant le code sont supprimées après 30 jours au plus.
+- Les sauvegardes externes ne contiennent ni code ni identifiant d'envoi. Après une restauration, l'effacement est relancé avant de rouvrir les signalements.
 - Les inscriptions des contributeurs ne sont jamais reliées aux signalements et n'entrent jamais dans ce dépôt.
 
 ### Loi togolaise
@@ -164,15 +167,15 @@ Au début, les mainteneurs observent sans intervenir, sauf abus évident. Les li
 
 ## 8. Technique
 
-| Composant | Choix                            |
-| --------- | -------------------------------- |
-| Monorepo  | pnpm, TypeScript strict          |
-| API       | Hono sur Cloudflare Workers      |
-| Base      | Cloudflare D1 avec Drizzle       |
-| Web       | TanStack Start, en mode statique |
-| Interface | shadcn/ui et Tailwind CSS        |
-| Contrats  | Zod et OpenAPI 3.1               |
-| Tests     | Vitest                           |
+| Composant | Choix                                       |
+| --------- | ------------------------------------------- |
+| Monorepo  | pnpm, TypeScript strict                     |
+| API       | Hono sur Cloudflare Workers                 |
+| Base      | Cloudflare D1 avec Drizzle                  |
+| Web       | TanStack Start, en mode statique            |
+| Interface | shadcn/ui et Tailwind CSS                   |
+| Contrats  | Zod et OpenAPI 3.1                          |
+| Tests     | Vitest, et Playwright pour les parcours web |
 
 ```plaintext
 apps/api/        API, schéma de la base et migrations
@@ -201,6 +204,7 @@ Les raisons sont dans la [décision 0003](adr/0003-monorepo-et-design-system.md)
 
 - L'état n'est pas stocké. Il est calculé à la lecture depuis les réponses des 2 dernières heures, puis gardé en cache 60 secondes. Deux signalements simultanés ne peuvent donc pas figer un état faux.
 - La carte se met à jour toutes les 60 secondes si Ma zone ou la zone ouverte est coupée, sinon toutes les 3 minutes. Elle s'arrête quand l'onglet est caché et ralentit en cas d'erreur.
+- Le téléphone ignore un état calculé avant celui qu'il affiche déjà. Une réponse ne peut donc pas disparaître à cause du cache.
 - L'ancienneté des données est toujours visible.
 - Un signalement en attente affiche « Sera envoyé quand vous rouvrirez Ezo ». Les navigateurs mobiles ne permettent pas tous un envoi en arrière-plan.
 
@@ -210,19 +214,20 @@ Une vidéo ou une grande coupure peut amener beaucoup de monde le même jour.
 
 - La page et les contours sont des fichiers statiques, gratuits et illimités chez Cloudflare. Seule l'API consomme le quota.
 - L'offre gratuite est limitée à [100 000 requêtes par jour](https://developers.cloudflare.com/workers/platform/limits/) pour tout le compte. Environ 5 000 personnes connectées 20 minutes, avec une requête par minute, suffisent à l'atteindre.
+- La lecture des signalements consomme aussi le quota de la base. Le cache la limite, mais il est propre à chaque centre Cloudflare.
 - Si le quota est atteint, la carte reste ouverte et indique que les données ne sont plus à jour.
 - Suivre la consommation avant et après chaque vidéo.
 
 ### Environnements
 
-|         | Staging                | Production                                   |
-| ------- | ---------------------- | -------------------------------------------- |
-| Adresse | `workers.dev`          | `ezo.aristidekarbou.me`                      |
-| API     | `openvolt-api-staging` | `openvolt-api`, sous `/v1` à la même adresse |
-| Base D1 | `openvolt-staging`     | `openvolt-production`                        |
+|         | Staging            | Production              |
+| ------- | ------------------ | ----------------------- |
+| Adresse | `workers.dev`      | `ezo.aristidekarbou.me` |
+| Worker  | `ezo-staging`      | `ezo`                   |
+| Base D1 | `openvolt-staging` | `openvolt-production`   |
 
 - `ezo.koffiledev.com` redirige vers `ezo.aristidekarbou.me`. Son DNS n'est pas chez Cloudflare : la redirection se configure chez l'hébergeur actuel.
-- Un seul Worker sert la page statique et l'API, si TanStack Start le permet simplement en mode statique.
+- Un seul Worker sert la page statique et l'API, sous `/v1`, à la même adresse.
 - Le staging utilise uniquement des données fictives.
 - Tester la restauration de D1, limitée à 7 jours en gratuit. Toute sauvegarde externe reste privée, jamais dans les artefacts GitHub.
 

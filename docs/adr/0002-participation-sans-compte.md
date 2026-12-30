@@ -10,7 +10,7 @@ Un compte aide à limiter les abus, mais décourage la participation et oblige �
 ## Décision
 
 - Consulter et signaler ne demandent aucun compte.
-- Un code aléatoire distingue les téléphones, puis est effacé des signalements après 30 jours.
+- Un code aléatoire distingue les téléphones, puis est effacé des signalements et des demandes d'ouverture. Il n'est récupérable nulle part au-delà de 30 jours.
 - La zone, la réponse et les heures sont conservées sans limite de durée.
 - Les signalements détaillés ne sont pas publics.
 

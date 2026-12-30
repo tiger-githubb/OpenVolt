@@ -15,14 +15,14 @@ GitHub partage une seule numérotation entre issues et PR. Pour un `#42` ambigu,
 
 ## Specs et tâches
 
-- Une **spec** est une issue parente. Elle décrit le résultat attendu.
+- Une **spec** est une issue parente. Elle décrit le résultat attendu. `ready-for-agent` y signifie que son contenu est complet : on développe ses tâches, jamais la spec d'un bloc.
 - Une **tâche** est une sous-issue de sa spec : `gh issue create --parent <spec>`.
 - Une **dépendance** utilise le lien natif de GitHub : `gh issue create --blocked-by <n>` ou `gh issue edit <n> --add-blocked-by <m>`.
 - Une tâche peut démarrer quand toutes ses dépendances sont fermées : `gh api repos/{owner}/{repo}/issues/<n> --jq .issue_dependencies_summary.blocked_by` renvoie `0`.
-- Pour prendre une tâche : `gh issue edit <n> --add-assignee @me`, avant toute autre modification.
+- Pour prendre une tâche, avant toute autre modification : un mainteneur s'assigne l'issue avec `gh issue edit <n> --add-assignee @me`. Un contributeur externe la demande en commentaire et attend d'être assigné.
 
 « Publier dans le suivi » veut dire créer une issue GitHub. « Récupérer la tâche » veut dire lire l'issue et ses commentaires.
 
 ## Pull Requests
 
-**PRs as a request surface: no.** Les demandes arrivent par les issues. Une PR externe est relue comme une PR, sans passer par les labels d'état.
+**Les PR servent de demandes : non.** Les demandes arrivent par les issues. Une PR externe est relue comme une PR, sans passer par les labels d'état.

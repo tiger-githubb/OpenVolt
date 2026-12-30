@@ -11,7 +11,7 @@ Ces règles servent à écrire le code et à le relire. ESLint, Prettier et Type
 | `apps/api`      | Routes, base de données, authentification des mainteneurs           | `core`                        |
 | `apps/web`      | Pages, carte et composants propres à Ezo                            | `core`, `ui`                  |
 
-- `apps/web` et `apps/api` ne s'importent jamais. Ils communiquent par l'API, avec les schémas de `core`.
+- `apps/web` et `apps/api` ne s'importent jamais. Ils communiquent par l'API, avec les schémas de `core`. ESLint vérifie ces frontières dès la création du premier paquet.
 - Un dossier ou un paquet est créé par la première tâche qui en a besoin.
 - Un paquet expose peu de fonctions, chacune utile. Le détail reste interne.
 - Le code vit d'abord près de son usage. Il rejoint un paquet quand deux endroits en ont besoin.
@@ -26,8 +26,8 @@ Ces règles servent à écrire le code et à le relire. ESLint, Prettier et Type
 | Zone, zone verrouillée  | `zone`, `locked`     |
 | Ma zone                 | `homeZone`           |
 | Signalement             | `report`             |
-| Pas de courant          | `outage`             |
-| J'ai du courant         | `power`              |
+| Non, pas de courant     | `outage`             |
+| Oui, j'ai du courant    | `power`              |
 | Coupure à confirmer     | `outage_unconfirmed` |
 | Coupure probable        | `outage_likely`      |
 | Électricité à confirmer | `power_unconfirmed`  |
@@ -49,11 +49,11 @@ Ces règles servent à écrire le code et à le relire. ESLint, Prettier et Type
 
 Un test vérifie ce qu'on observe de l'extérieur. Il reste valable si l'intérieur est réécrit.
 
-| Où           | Ce qu'on y vérifie                                       |
-| ------------ | -------------------------------------------------------- |
-| Règles       | Des réponses et une heure donnent un état de zone        |
-| API          | Une requête HTTP donne une réponse, avec une base locale |
-| Parcours web | Ce que la personne voit et fait, avec une API simulée    |
+| Où           | Ce qu'on y vérifie                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| Règles       | Des réponses et une heure donnent un état de zone                                           |
+| API          | Une requête HTTP donne une réponse, avec une base locale                                    |
+| Parcours web | Ce que la personne voit et fait, dans un vrai navigateur (Playwright), avec une API simulée |
 
 - Écrire le test avant le code pour les règles et l'API : un comportement, un test rouge, puis le code.
 - Simuler uniquement ce qui sort du projet : réseau, heure, position, GitHub.

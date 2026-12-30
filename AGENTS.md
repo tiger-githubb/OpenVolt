@@ -14,16 +14,16 @@ Projet open source qui construit **Ezo**, une carte simple des coupures d'élect
 - Demander l'accord d'un mainteneur avant d'utiliser une ressource payante, de modifier un DNS ou d'ouvrir l'écriture en production.
 - `main` ne reçoit que des PR.
 
-## Agent skills
+## Suivi et vocabulaire
 
-### Issue tracker
+### Specs et tâches
 
 Les specs et les tâches sont des issues GitHub. Voir [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
 
-### Triage labels
+### Labels
 
 Cinq labels d'état, avec leurs noms par défaut. Voir [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
 
-### Domain docs
+### Glossaire et décisions
 
 Un seul contexte : `GLOSSARY.md` et `docs/adr/`. Voir [docs/agents/domain.md](docs/agents/domain.md).

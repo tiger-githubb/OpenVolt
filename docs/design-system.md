@@ -5,7 +5,7 @@ Il vit dans `packages/ui`, créé avec la première tâche d'interface. Ce guide
 ## Principes
 
 - **L'état d'abord.** On comprend la situation avant de voir une action.
-- **Peu d'éléments.** Une seule action principale par écran.
+- **Peu d'éléments.** Une seule question ou action principale par écran. « Oui » et « Non » ont la même importance.
 - **Le panneau se détache de la carte**, en clair comme en sombre.
 - **La couleur a un sens.** Le bleu, le jaune et l'orange sont réservés aux états. Le reste de l'interface est neutre.
 - **Un état se lit sans couleur**, grâce à son texte.
@@ -40,7 +40,7 @@ Une icône accompagne un texte et représente une chose reconnaissable. Un bouto
 
 - Largeur de 360 px et ordinateur, en clair et en sombre.
 - Utilisable au clavier, avec un focus visible.
-- Contraste d'au moins 4,5:1 pour le texte et de 3:1 pour les éléments d'interface.
+- Contraste d'au moins 4,5:1 pour le texte et de 3:1 pour les boutons et les champs. Deux nuances voisines de la carte n'ont pas à l'atteindre : le texte les distingue.
 - Zones tactiles d'au moins 44 × 44 px pour les boutons. La recherche permet d'atteindre les petites zones de la carte.
 - Animations supprimées si le téléphone demande de réduire les mouvements.
 - États prévus : chargement, vide, erreur, hors connexion, données anciennes.

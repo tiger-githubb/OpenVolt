@@ -18,7 +18,10 @@ export const STATE_FILLS: Record<ZoneState, string[]> = {
   no_information: ["fill-no-information"],
 };
 
-export function findStatusFill({ state, shade }: ZoneStatus) {
+export function findStatusFill({
+  state,
+  shade,
+}: Pick<ZoneStatus, "state" | "shade">) {
   return STATE_FILLS[state][(shade ?? 1) - 1];
 }
 

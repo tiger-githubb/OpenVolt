@@ -45,7 +45,8 @@ const LONGEST_AGE_MINUTES = 24 * 60;
 const RECENT_GROUP_MINUTES = 30;
 const SECONDS_PER_MINUTE = 60;
 export const MILLISECONDS_PER_MINUTE = 60_000;
-const ENOUGH_ANSWERS = 3;
+/** À partir de ce nombre de téléphones, un état devient probable ou disponible. */
+export const ENOUGH_ANSWERS = 3;
 
 /** À partir de combien de téléphones commence chaque nuance. */
 const SHADE_THRESHOLDS: Record<ZoneState, number[]> = {

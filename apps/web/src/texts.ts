@@ -15,9 +15,9 @@ export const texts = {
   },
   home: {
     question: "Est-ce seulement chez moi, ou tout le quartier\u00a0?",
-    projectLink: "Voir le projet sur GitHub",
     independence:
       "Ezo est un projet indépendant. Ce n’est pas un service officiel.",
+    howItWorksLink: "Comment ça marche",
   },
   tabs: {
     name: "Affichage",
@@ -215,7 +215,10 @@ export function describePlace(zone: Zone) {
     : `Préfecture\u00a0: ${zone.prefecture}`;
 }
 
-export function describeState({ state, isPartial }: ZoneStatus) {
+export function describeState({
+  state,
+  isPartial,
+}: Pick<ZoneStatus, "state" | "isPartial">) {
   return isPartial
     ? texts.zoneStatus.partialOutage
     : texts.zoneStatus.states[state];

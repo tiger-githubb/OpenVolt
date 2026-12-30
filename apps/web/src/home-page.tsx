@@ -19,8 +19,6 @@ import {
   type ZoneStatusesState,
 } from "./zone-status/zone-statuses";
 
-const REPOSITORY_URL = "https://github.com/tiger-githubb/OpenVolt";
-
 type CommonStep =
   | { name: "choose" }
   | { name: "confirm"; zone: Zone }
@@ -123,13 +121,14 @@ export function HomePage() {
             />
           </HomeTabs>
         </CardContent>
-        <CardFooter className="text-sm max-sm:group-has-data-searching/card:hidden">
-          <p>
-            {texts.home.independence}{" "}
-            <a href={REPOSITORY_URL} className="underline underline-offset-2">
-              {texts.home.projectLink}
-            </a>
-          </p>
+        <CardFooter className="flex-col items-start text-sm max-sm:group-has-data-searching/card:hidden">
+          <p>{texts.home.independence}</p>
+          <a
+            href="/comment-ca-marche"
+            className="-mb-3 py-3 underline underline-offset-2"
+          >
+            {texts.home.howItWorksLink}
+          </a>
         </CardFooter>
       </Card>
       <ZoneMap

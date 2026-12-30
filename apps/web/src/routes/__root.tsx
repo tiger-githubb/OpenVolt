@@ -4,7 +4,7 @@ import {
   HeadContent,
   Outlet,
   Scripts,
-  useMatch,
+  useMatches,
 } from "@tanstack/react-router";
 
 import { texts } from "../texts";
@@ -30,10 +30,15 @@ export const Route = createRootRoute({
 });
 
 function RootDocument() {
-  // 404.html est servi à une autre adresse que la sienne : React ne pourrait
-  // pas reprendre la page. Elle n'a qu'un lien et se passe de JavaScript.
-  const isNotFoundFile =
-    useMatch({ from: "/404", shouldThrow: false }) !== undefined;
+  // Ces pages n'ont que du texte et des liens : elles se passent de JavaScript.
+  // De plus, 404.html est servi à une autre adresse que la sienne : React ne
+  // pourrait pas reprendre la page.
+  const isStaticPage = useMatches({
+    select: (matches) =>
+      matches.some(
+        ({ routeId }) => routeId === "/404" || routeId === "/comment-ca-marche",
+      ),
+  });
 
   return (
     <html lang="fr">
@@ -42,7 +47,7 @@ function RootDocument() {
       </head>
       <body>
         <Outlet />
-        {isNotFoundFile ? null : <Scripts />}
+        {isStaticPage ? null : <Scripts />}
       </body>
     </html>
   );

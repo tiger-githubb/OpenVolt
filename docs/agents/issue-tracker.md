@@ -15,7 +15,7 @@ GitHub partage une seule numérotation entre issues et PR. Pour un `#42` ambigu,
 
 ## Specs et tâches
 
-- Une **spec** est une issue parente. Elle décrit le résultat attendu. `ready-for-agent` y signifie que son contenu est complet : on développe ses tâches, jamais la spec d'un bloc.
+- Une **spec** est une issue parente. Elle décrit le résultat attendu. `ready-for-agent` y signifie que son contenu est complet : on développe ses tâches, dans l'ordre de leurs dépendances.
 - Une **tâche** est une sous-issue de sa spec : `gh issue create --parent <spec>`.
 - Une **dépendance** utilise le lien natif de GitHub : `gh issue create --blocked-by <n>` ou `gh issue edit <n> --add-blocked-by <m>`.
 - Une tâche peut démarrer quand toutes ses dépendances sont fermées : `gh api repos/{owner}/{repo}/issues/<n> --jq .issue_dependencies_summary.blocked_by` renvoie `0`.

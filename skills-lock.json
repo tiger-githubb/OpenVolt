@@ -1,5 +1,19 @@
 {
   "skills": {
+    "code-review-and-quality": {
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "computedHash": "f1e88471c13c0e5a10051db56925831cd5ac7e7a68e64e22fc4e93f2f2b5d00f",
+      "skillPath": "skills/code-review-and-quality/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "code-simplification": {
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "computedHash": "a4e5d4083acce8af0e751d317ebf9ea37c5bb7e1bd365341e5467475a5c6a619",
+      "skillPath": "skills/code-simplification/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
     "shadcn": {
       "commit": "00d00f6a6c64c5854dcfa5be1351d9f00c57383c",
       "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",

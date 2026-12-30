@@ -1,6 +1,17 @@
 # Standards de code
 
-Ces règles servent à écrire le code et à le relire. ESLint, Prettier et TypeScript vérifient déjà la mise en forme et les types.
+Ces règles servent à écrire le code et à le relire. Un nouveau contributeur doit pouvoir comprendre un fichier sans aide.
+
+## Ce que les outils vérifient
+
+`pnpm format` corrige l'indentation, les guillemets, la longueur des lignes et l'ordre des imports. VS Code le fait à l'enregistrement. `pnpm check` et la CI refusent le reste :
+
+- types incomplets, `any`, promesse oubliée, cas non traité dans un `switch` ;
+- fonction trop complexe, plus de 3 niveaux d'imbrication ou plus de 3 paramètres ;
+- fichier dont le nom n'est pas en `kebab-case` ;
+- variable, paramètre ou exception ESLint inutile.
+
+Une règle désactivée sur une ligne demande un commentaire qui explique pourquoi. Une règle gênante partout se change dans la configuration, par une PR.
 
 ## Organisation
 
@@ -35,10 +46,23 @@ Ces règles servent à écrire le code et à le relire. ESLint, Prettier et Type
 | Aucune information      | `no_information`     |
 | Demande d'ouverture     | `openingRequest`     |
 
+## Lisibilité
+
+- **Noms** : un nom dit ce que contient ou fait la chose, en mots entiers : `minutesSinceLastReport`, pas `mins`. Une fonction commence par un verbe. Un booléen se lit comme une question : `isRecent`, `hasHomeZone`. Un même concept garde un seul nom.
+- **Fonctions** : une fonction fait une chose. Traiter d'abord les cas particuliers avec un retour rapide, puis le cas normal. Extraire une fonction quand son nom apporte une idée, pas pour raccourcir.
+- **Paramètres** : au-delà de deux, ou pour un booléen, passer un objet nommé.
+- **Données** : créer une nouvelle valeur plutôt que modifier celle qu'on a reçue.
+- **Simplicité** : écrire ce que la tâche demande. Mettre en commun à partir du troisième usage réel dans un même paquet.
+- **Constantes** : nommer un seuil ou une durée avec son unité, comme `REPORT_LIFETIME_MINUTES`.
+- **Fichiers** : un sujet par fichier, l'essentiel en haut. Autour de 300 lignes, se demander s'il faut le découper.
+- **Nettoyage** : supprimer le code mort ou commenté. Git garde l'historique.
+- **Exports** : nommés. L'export par défaut est réservé aux outils qui l'exigent.
+
 ## Code
 
 - Valider avec Zod tout ce qui vient de l'extérieur : requête, réponse d'API, stockage du navigateur. Le type est déduit du schéma.
 - Passer l'heure courante en paramètre aux règles. Elles ne lisent ni horloge, ni base, ni réseau.
+- Préférer une vérification à une conversion forcée (`as`) ou à `!`.
 - Représenter un état par une union de types, pas par plusieurs booléens.
 - Un commentaire explique une raison ou un piège que le code ne montre pas.
 - Ajouter une dépendance seulement si elle évite un travail réel, et l'expliquer dans la PR.

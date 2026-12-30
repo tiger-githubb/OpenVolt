@@ -53,7 +53,7 @@ Une règle désactivée sur une ligne demande un commentaire qui explique pourqu
 
 - **Noms** : un nom dit ce que contient ou fait la chose, en mots entiers : `minutesSinceLastReport`, pas `mins`. Une fonction commence par un verbe. Un booléen se lit comme une question : `isRecent`, `hasHomeZone`. Un même concept garde un seul nom.
 - **Fonctions** : une fonction fait une chose. Traiter d'abord les cas particuliers avec un retour rapide, puis le cas normal. Extraire une fonction quand son nom apporte une idée, pas pour raccourcir.
-- **Paramètres** : au-delà de deux, ou pour un booléen, passer un objet nommé.
+- **Paramètres** : trois au maximum. Au-delà, ou pour un booléen, passer un objet nommé.
 - **Données** : créer une nouvelle valeur plutôt que modifier celle qu'on a reçue.
 - **Simplicité** : écrire ce que la tâche demande. Mettre en commun à partir du troisième usage réel dans un même paquet.
 - **Constantes** : nommer un seuil ou une durée avec son unité, comme `REPORT_LIFETIME_MINUTES`.
@@ -84,5 +84,5 @@ Un test vérifie ce qu'on observe de l'extérieur. Il reste valable si l'intéri
 
 - Écrire le test avant le code pour les règles et l'API : un comportement, un test rouge, puis le code.
 - Simuler uniquement ce qui sort du projet : réseau, heure, position, GitHub.
-- Dans le web, chercher les éléments par leur rôle ou leur texte visible.
+- Dans le web, chercher les éléments par leur rôle ou leur texte visible. Seule exception : le tracé d'une zone sur la carte, qui n'a ni rôle ni texte, se trouve par son attribut `data-zone-id`.
 - Une correction de bug commence par un test qui le reproduit.

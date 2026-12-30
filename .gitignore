@@ -1,7 +1,10 @@
 node_modules/
 dist/
 .wrangler/
+.tanstack/
 coverage/
+playwright-report/
+test-results/
 *.log
 *.tsbuildinfo
 .DS_Store

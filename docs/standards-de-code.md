@@ -9,6 +9,8 @@ Ces règles servent à écrire le code et à le relire. Un nouveau contributeur 
 - types incomplets, `any`, promesse oubliée, cas non traité dans un `switch` ;
 - fonction trop complexe, plus de 3 niveaux d'imbrication ou plus de 3 paramètres ;
 - fichier dont le nom n'est pas en `kebab-case` ;
+- import interdit entre dossiers ;
+- règle des hooks React ou d'accessibilité non respectée ;
 - variable, paramètre ou exception ESLint inutile.
 
 Une règle désactivée sur une ligne demande un commentaire qui explique pourquoi. Une règle gênante partout se change dans la configuration, par une PR.
@@ -22,7 +24,7 @@ Une règle désactivée sur une ligne demande un commentaire qui explique pourqu
 | `apps/api`      | Routes, base de données, authentification des mainteneurs           | `core`                        |
 | `apps/web`      | Pages, carte et composants propres à Ezo                            | `core`, `ui`                  |
 
-- `apps/web` et `apps/api` ne s'importent jamais. Ils communiquent par l'API, avec les schémas de `core`. ESLint vérifie ces frontières dès la création du premier paquet.
+- `apps/web` et `apps/api` ne s'importent jamais. Ils communiquent par l'API, avec les schémas de `core`. ESLint vérifie ces frontières.
 - Un dossier ou un paquet est créé par la première tâche qui en a besoin.
 - Un paquet expose peu de fonctions, chacune utile. Le détail reste interne.
 - Le code vit d'abord près de son usage. Il rejoint un paquet quand deux endroits en ont besoin.
@@ -30,7 +32,7 @@ Une règle désactivée sur une ligne demande un commentaire qui explique pourqu
 ## Langue
 
 - Les identifiants sont en anglais. L'interface, la documentation, les commentaires et les noms de tests sont en français.
-- Les textes affichés sont regroupés dans un seul module de `apps/web`, prêts à être traduits.
+- Les textes affichés sont regroupés dans un seul module, `apps/web/src/texts.ts`, prêts à être traduits.
 
 | Glossaire               | Code                 |
 | ----------------------- | -------------------- |

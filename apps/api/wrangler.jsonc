@@ -3,6 +3,21 @@
   "name": "ezo-dev",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // Le site compilé. Le code du Worker ne s'exécute que pour l'API : le reste
+  // est servi gratuitement, sans compter dans le quota.
+  "assets": {
+    "directory": "../web/dist/client",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/v1/*", "/health"],
+  },
+  // Les journaux de requêtes contiendraient l'adresse IP des visiteurs.
+  "observability": {
+    "enabled": false,
+    "logs": { "enabled": false, "invocation_logs": false },
+    "traces": { "enabled": false },
+    "issues": { "enabled": false },
+  },
+  "logpush": false,
   "env": {
     "staging": { "name": "ezo-staging" },
     "production": { "name": "ezo" },

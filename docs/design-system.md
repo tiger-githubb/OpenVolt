@@ -1,6 +1,6 @@
 # Design system
 
-Il vit dans `packages/ui`, créé avec la première tâche d'interface. Ce guide fixe les règles ; les valeurs exactes sont dans le code du paquet. Ezo utilise **shadcn/ui**, **Tailwind CSS 4**, la police **Geist** hébergée avec l'application et les icônes **Lucide**.
+Il vit dans `packages/ui`. Ce guide fixe les règles ; les valeurs exactes sont dans `packages/ui/src/styles.css`. Ezo utilise **shadcn/ui**, **Tailwind CSS 4**, la police **Geist** hébergée avec l'application et les icônes **Lucide**.
 
 ## Principes
 

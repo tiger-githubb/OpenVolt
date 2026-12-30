@@ -8,18 +8,21 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --filter @openvolt/api dev",
+    "dev": "pnpm -r --parallel dev",
     "format": "prettier --write . && eslint --fix .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "build": "pnpm -r build",
+    "test:e2e": "pnpm build && pnpm --filter @openvolt/web test:e2e",
+    "build": "pnpm --filter @openvolt/web build && pnpm --filter @openvolt/api build",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-unicorn": "^81.0.2",
     "prettier": "^3.10.3",

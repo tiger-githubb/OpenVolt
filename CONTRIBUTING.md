@@ -15,7 +15,18 @@ pnpm dev
 
 Si votre version de pnpm refuse de s'installer ou de changer de version, remplacez `pnpm` par `npx pnpm@12`.
 
-Vérifiez que <http://localhost:8787/health> renvoie `"status":"ok"`.
+Ouvrez <http://localhost:8787> : la première page d'Ezo s'affiche et se met à jour quand vous modifiez le code. L'API répond à la même adresse : <http://localhost:8787/health> renvoie `"status":"ok"`.
+
+`pnpm dev` lance deux serveurs : le site sur le port 8787, qui relaie `/health` et `/v1` vers l'API sur le port 8788. En ligne, un seul Worker sert les deux.
+
+## Lancer les tests de parcours
+
+Ils ouvrent le site compilé dans un vrai navigateur, à installer une seule fois :
+
+```bash
+pnpm --filter @openvolt/web exec playwright install --only-shell chromium
+pnpm test:e2e
+```
 
 ## Choisir une tâche
 
@@ -34,12 +45,14 @@ npx skills install
 
 Ils viennent de [shadcn](https://github.com/shadcn-ui/ui), [Cloudflare](https://github.com/cloudflare/skills), [Vercel](https://github.com/vercel-labs/agent-skills) et [Addy Osmani](https://github.com/addyosmani/agent-skills). La liste est dans `skills-lock.json`. Leurs fichiers ne sont pas copiés dans le dépôt.
 
+Les skills de TanStack sont livrés avec ses paquets, à la version installée. Lancez `pnpm install` après la commande précédente : il les relie dans `.agents/skills` et `.claude/skills`. La liste autorisée est dans `pnpm-workspace.yaml`.
+
 ## Proposer une modification
 
 1. Pour un changement important, ouvrez d'abord une issue.
 2. Créez un fork, puis une branche `feature/...`, `fix/...` ou `docs/...`.
 3. Gardez un seul sujet par Pull Request et ajoutez les tests utiles.
-4. Suivez les [standards de code](docs/standards-de-code.md) et le [design system](docs/design-system.md), puis lancez `pnpm check`.
+4. Suivez les [standards de code](docs/standards-de-code.md) et le [design system](docs/design-system.md), puis lancez `pnpm check` et, si le site change, `pnpm test:e2e`.
 5. Ouvrez une Pull Request vers `main` et remplissez le modèle.
 
 `pnpm format` corrige la mise en forme.

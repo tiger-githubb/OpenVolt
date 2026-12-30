@@ -4,7 +4,8 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --port 8788 --assets ../web/public",
+    "preview": "wrangler dev --port 8790",
     "typecheck": "tsc",
     "test": "vitest run",
     "build": "wrangler deploy --dry-run --env staging --outdir dist"

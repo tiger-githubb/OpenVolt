@@ -1,0 +1,46 @@
+# Design system
+
+Il vit dans `packages/ui`, créé avec la première tâche d'interface. Ce guide fixe les règles ; les valeurs exactes sont dans le code du paquet. Ezo utilise **shadcn/ui**, **Tailwind CSS 4**, la police **Geist** hébergée avec l'application et les icônes **Lucide**.
+
+## Principes
+
+- **L'état d'abord.** On comprend la situation avant de voir une action.
+- **Peu d'éléments.** Une seule action principale par écran.
+- **Le panneau se détache de la carte**, en clair comme en sombre.
+- **La couleur a un sens.** Le bleu, le jaune et l'orange sont réservés aux états. Le reste de l'interface est neutre.
+- **Un état se lit sans couleur**, grâce à son texte.
+
+## Couleurs
+
+Les composants utilisent des noms de rôle, jamais une valeur écrite sur place. Chaque rôle a une version claire et une version sombre.
+
+- **Interface** : les rôles de shadcn (`background`, `foreground`, `muted`, `border`, `primary`…).
+- **Carte** : eau, terre, contour, zone verrouillée.
+- **États** : la teinte dépend du nombre de téléphones pris en compte.
+
+| État                    | Teinte                      | Paliers           |
+| ----------------------- | --------------------------- | ----------------- |
+| Coupure à confirmer     | Jaune, du pâle au soutenu   | 1, 2              |
+| Coupure probable        | Orange, du clair au profond | 3 à 4, 5 à 9, 10+ |
+| Électricité à confirmer | Bleu très pâle, puis pâle   | 1, 2              |
+| Électricité disponible  | Bleu, moyen puis soutenu    | 3 à 5, 6+         |
+| Aucune information      | Blanc cassé                 | aucun             |
+| Pas encore ouvert       | Gris, avec un cadenas       | aucun             |
+
+## Composants
+
+1. Chercher d'abord un composant existant dans `packages/ui`, puis dans shadcn.
+2. Ajouter un composant shadcn avec sa commande officielle, seulement quand un écran l'utilise.
+3. Créer une variante si la différence sert à plusieurs écrans.
+4. Garder dans `apps/web` ce qui parle de zones ou de signalements, comme la carte ou la fiche d'une zone.
+
+Une icône accompagne un texte et représente une chose reconnaissable. Un bouton sans texte visible porte un nom accessible.
+
+## Vérifier un écran
+
+- Largeur de 360 px et ordinateur, en clair et en sombre.
+- Utilisable au clavier, avec un focus visible.
+- Contraste d'au moins 4,5:1 pour le texte et de 3:1 pour les éléments d'interface.
+- Zones tactiles d'au moins 44 × 44 px pour les boutons. La recherche permet d'atteindre les petites zones de la carte.
+- Animations supprimées si le téléphone demande de réduire les mouvements.
+- États prévus : chargement, vide, erreur, hors connexion, données anciennes.

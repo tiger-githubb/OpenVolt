@@ -1,0 +1,29 @@
+# OpenVolt
+
+Projet open source qui construit **Ezo**, une carte simple des coupures d'électricité au Togo.
+
+- **Avant de coder** : lire l'issue, puis la spec à laquelle elle est rattachée.
+- **Pour le périmètre et les règles produit** : [docs/brief-v1.md](docs/brief-v1.md) fait référence. Les pages `architecture`, `roadmap`, `fonctionnement`, `sources` et `recherche` décrivent des pistes à long terme, pas la V1.
+- **Avant d'écrire ou de relire du code** : [docs/standards-de-code.md](docs/standards-de-code.md).
+- **Avant de toucher à l'interface** : [docs/design-system.md](docs/design-system.md).
+- **Avant d'ouvrir une PR** : [CONTRIBUTING.md](CONTRIBUTING.md). `pnpm check` doit passer.
+
+## Garde-fous
+
+- Le dépôt est public : n'y mettre que des données fictives. Les inscriptions des contributeurs restent dans leur projet séparé.
+- Demander l'accord d'un mainteneur avant d'utiliser une ressource payante, de modifier un DNS ou d'ouvrir l'écriture en production.
+- `main` ne reçoit que des PR.
+
+## Agent skills
+
+### Issue tracker
+
+Les specs et les tâches sont des issues GitHub. Voir [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+
+### Triage labels
+
+Cinq labels d'état, avec leurs noms par défaut. Voir [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
+
+### Domain docs
+
+Un seul contexte : `GLOSSARY.md` et `docs/adr/`. Voir [docs/agents/domain.md](docs/agents/domain.md).

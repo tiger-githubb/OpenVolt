@@ -16,7 +16,8 @@ Les termes de ce brief sont définis dans le [glossaire](../GLOSSARY.md). Dépô
 
 **Inclus**
 
-- Carte et fiche de zone, avec signalement en un geste.
+- Choix de sa zone à la première visite, puis carte en direct.
+- Fiche de zone, avec signalement en un geste.
 - Recherche par nom et localisation facultative.
 - Mise à jour automatique.
 - Lien de partage par zone, pour inviter des voisins à répondre.
@@ -31,54 +32,77 @@ Ne créer ni dossier vide, ni route factice pour les éléments exclus.
 
 ## 3. Carte
 
-- S'ouvre sur la ville de Lomé, ou sur la dernière zone signalée depuis ce téléphone.
-- Met en avant la recherche par nom et « Me localiser ». Beaucoup de quartiers sont trop petits pour être touchés du doigt sans zoomer.
-- Permet d'atteindre sa zone en deux gestes par la recherche, la position ou la dernière zone.
+- S'ouvre sur **Ma zone**, repérée par un marqueur.
+- Permet d'atteindre une autre zone en deux gestes, par la recherche ou la position. Beaucoup de quartiers sont trop petits pour être touchés du doigt sans zoomer.
 - Affiche seulement les zones et leurs noms. Pas de routes, de commerces, ni de bâtiments.
 - Laisse dézoomer vers le reste du Togo, verrouillé.
-- Ne charge aucune tuile externe. Le rendu (SVG ou MapLibre) sera choisi pendant la maquette, selon le poids et la fluidité sur un téléphone d'entrée de gamme.
+- Est dessinée en SVG, sans aucune tuile externe. Sa fluidité est mesurée sur un téléphone d'entrée de gamme avant le lancement.
 - Affiche les sources des contours.
+
+### Première visite
+
+1. Ezo demande d'abord « Définissez votre zone ». La recherche, la position et la carte permettent de la choisir.
+2. La personne confirme avec « C'est ma zone ».
+3. Elle voit alors l'état de sa zone et la carte en direct.
+
+- Avant ce choix, les zones sont visibles sans leur état.
+- Un lien partagé propose directement la zone du lien. La personne confirme, ou en choisit une autre.
+- « Ma zone n'est pas dans la liste » permet de demander l'ouverture d'une préfecture, puis de consulter la carte sans définir de zone.
+- **Ma zone** est retenue sur le téléphone et peut être changée à tout moment.
+
+### Navigation
+
+- **Ma zone** : l'état de sa zone, la question et le partage.
+- **En ce moment** : les coupures probables, puis les coupures à confirmer, de la plus récente à la plus ancienne.
+
+La carte reste visible dans les deux onglets. Sur ordinateur, ils sont dans un panneau à gauche. Sur téléphone, dans un panneau en bas.
 
 ### États affichés
 
-| Couleur               | Texte                  |
-| --------------------- | ---------------------- |
-| Bleu                  | Électricité disponible |
-| Jaune                 | Coupure à confirmer    |
-| Orange                | Coupure probable       |
-| Blanc                 | Aucune information     |
-| Gris, avec un cadenas | Pas encore ouvert      |
+| Couleur               | Texte                   | Nuances, selon le nombre de téléphones |
+| --------------------- | ----------------------- | -------------------------------------- |
+| Bleu pâle             | Électricité à confirmer | 1, 2                                   |
+| Bleu                  | Électricité disponible  | 3 à 5, 6 ou plus                       |
+| Jaune                 | Coupure à confirmer     | 1, 2                                   |
+| Orange                | Coupure probable        | 3 à 4, 5 à 9, 10 ou plus               |
+| Blanc                 | Aucune information      |                                        |
+| Gris, avec un cadenas | Pas encore ouvert       |                                        |
+
+Le nombre compté est celui du groupe qui donne son état à la zone (voir la partie 5). Une nuance montre combien de personnes ont répondu, pas la gravité.
 
 La couleur n'est jamais le seul moyen de comprendre un état.
 
 ### Fiche d'une zone
 
 > **Bè-Kpota**
-> Coupure probable · dernière information il y a 6 min
-> `Pas de courant` `Électricité disponible`
+> Coupure probable · 4 réponses, la dernière il y a 6 min
+> Avez-vous du courant en ce moment ?
+> `Oui, j'ai du courant` `Non, pas de courant`
 
 - La fiche montre l'état avant de proposer une action. Le ton est professionnel et neutre.
 - Le participant décrit ce qu'il constate chez lui. Ezo en déduit s'il s'agit d'une coupure.
-- Si ce téléphone a déjà signalé une absence de courant, le premier bouton devient `Toujours pas de courant`.
+- Si ce téléphone a déjà signalé une absence de courant, les boutons deviennent `Toujours pas de courant` et `Le courant est revenu`.
+- Après une réponse, la fiche la confirme et permet de la modifier.
+- La fiche d'une autre zone rappelle de répondre seulement pour un endroit où l'on constate soi-même la situation.
 - Au premier signalement d'une zone, la fiche conseille de vérifier le disjoncteur et propose de partager le lien de la zone avec des voisins.
-- Une phrase courte précise qu'un logement alimenté par un groupe, une batterie ou du solaire répond « Pas de courant » si le réseau public est absent.
+- Une phrase courte précise qu'un logement alimenté par un groupe, une batterie ou du solaire répond « Non, pas de courant » si le réseau public est absent.
 - Une zone blanche distingue « Pas encore de participants ici » et « Pas d'information récente ».
 - Une zone étendue précise que la coupure peut n'en toucher qu'une partie.
 - Une zone verrouillée propose seulement « Demander l'ouverture ».
 
 ## 4. Zones
 
-| Endroit                  | Zones                            | Au lancement | Source                                                        |
-| ------------------------ | -------------------------------- | ------------ | ------------------------------------------------------------- |
-| Ville de Lomé            | 69 quartiers                     | Ouvert       | OpenStreetMap, ODbL                                           |
-| Reste du Grand Lomé      | 10 cantons                       | Ouvert       | [HDX](https://data.humdata.org/dataset/cod-ab-tgo), CC BY-IGO |
-| Environs, jusqu'à Tsévié | Liste à valider avec la maquette | Ouvert       | HDX, CC BY-IGO                                                |
-| Reste du Togo            | Préfectures                      | Verrouillé   | HDX, CC BY-IGO                                                |
+| Endroit                  | Zones                   | Au lancement | Source                                                                                 |
+| ------------------------ | ----------------------- | ------------ | -------------------------------------------------------------------------------------- |
+| Ville de Lomé            | 69 quartiers            | Ouvert       | OpenStreetMap, ODbL                                                                    |
+| Reste du Grand Lomé      | 21 quartiers et cantons | Ouvert       | [HDX](https://data.humdata.org/dataset/cod-ab-tgo), CC BY-IGO, et découpage provisoire |
+| Environs, jusqu'à Tsévié | 17 quartiers et cantons | Ouvert       | HDX, CC BY-IGO, et découpage provisoire                                                |
+| Reste du Togo            | Préfectures             | Verrouillé   | HDX, CC BY-IGO                                                                         |
 
 - Les mainteneurs gèrent les contours. Des GeoJSON plus précis seront fournis plus tard, avec leur origine et leur licence.
-- Certains cantons sont très étendus, comme Agoè-Nyivé (environ 47 km²). Les découper est la première amélioration à faire.
-- Distinguer les noms présents dans les deux sources, comme Amoutivé et Aflao-Gakli. La recherche affiche aussi la commune ou la préfecture.
-- Garder les données OpenStreetMap et HDX dans deux fichiers séparés, chacun avec sa licence et son attribution. L'AGPL ne couvre que le code.
+- Les grands cantons, comme Agoè-Nyivé, sont découpés à partir des quartiers connus d'OpenStreetMap. Leurs limites sont provisoires : elles s'affichent en pointillés et sont à corriger avec les habitants.
+- Distinguer les noms présents dans les deux sources, comme Amoutivé. La recherche affiche aussi la commune ou la préfecture.
+- Garder les données OpenStreetMap et HDX dans deux fichiers séparés, chacun avec sa licence et son attribution. Le découpage provisoire, qui combine les deux, a son propre fichier et les deux attributions. Sa licence est à vérifier avant publication. L'AGPL ne couvre que le code.
 - Chaque zone garde un identifiant stable. Si un canton est découpé, l'ancien identifiant est conservé pour l'historique.
 - Les demandes et les ouvertures se font par préfecture, à la main, après vérification des contours et des noms.
 
@@ -89,7 +113,7 @@ Pour chaque zone, seule la **dernière réponse de chaque téléphone** compte, 
 | Pas de courant | Disponible | Résultat                                                                                                                |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
 | 0              | 0          | Aucune information, avec le rappel du dernier état connu                                                                |
-| 0              | 1 ou 2     | Aucune information, avec « Électricité signalée, à confirmer »                                                          |
+| 0              | 1 ou 2     | Électricité à confirmer                                                                                                 |
 | 0              | 3 ou plus  | Électricité disponible                                                                                                  |
 | 1 ou 2         | 0 à 2      | Coupure à confirmer                                                                                                     |
 | 1 ou 2         | 3 ou plus  | Coupure à confirmer si le groupe « pas de courant » est récent, sinon Électricité disponible                            |
@@ -108,11 +132,12 @@ Pour chaque zone, seule la **dernière réponse de chaque téléphone** compte, 
 ## 6. Données et vie privée
 
 - Ne jamais demander de nom, de téléphone ou d'adresse dans Ezo.
-- La position GPS sert à trouver la zone sur le téléphone. Elle n'est jamais envoyée. La zone, elle, est transmise.
+- La position GPS sert à trouver la zone sur le téléphone. Elle n'est jamais envoyée. Seule la zone d'un signalement est transmise.
+- Le choix de **Ma zone** reste sur le téléphone. Ezo ne reçoit une zone que lorsqu'une personne envoie un signalement.
 - Ezo n'enregistre pas l'adresse IP. Les journaux de requêtes de Cloudflare sont désactivés pour ne pas la conserver. Cloudflare la traite tout de même pour acheminer les requêtes, et la page de confidentialité le dit.
 - Un code aléatoire distingue les téléphones. C'est un pseudonyme, pas un anonymat. Il est effacé des signalements après 30 jours, avec toute clé qui permettrait de les relier.
 - La zone, la réponse, l'heure observée, l'heure de réception et la prise en compte du signalement sont conservées sans limite de durée, à des fins statistiques.
-- Le public voit l'état des zones, dès le premier signalement. Les signalements détaillés sont réservés aux mainteneurs.
+- Le public voit l'état des zones dès le premier signalement, avec le nombre de réponses et l'ancienneté de la dernière. Les signalements détaillés sont réservés aux mainteneurs.
 - Une publication future utilisera uniquement des données regroupées, sans les cas trop rares.
 - Les sauvegardes contenant le code sont supprimées après 30 jours au plus.
 - Les inscriptions des contributeurs ne sont jamais reliées aux signalements et n'entrent jamais dans ce dépôt.
@@ -139,20 +164,24 @@ Au début, les mainteneurs observent sans intervenir, sauf abus évident. Les li
 
 ## 8. Technique
 
-| Composant | Choix                       |
-| --------- | --------------------------- |
-| Monorepo  | pnpm, TypeScript strict     |
-| API       | Hono sur Cloudflare Workers |
-| Base      | Cloudflare D1 avec Drizzle  |
-| Web       | TanStack Start              |
-| Contrats  | Zod et OpenAPI 3.1          |
-| Tests     | Vitest                      |
+| Composant | Choix                            |
+| --------- | -------------------------------- |
+| Monorepo  | pnpm, TypeScript strict          |
+| API       | Hono sur Cloudflare Workers      |
+| Base      | Cloudflare D1 avec Drizzle       |
+| Web       | TanStack Start, en mode statique |
+| Interface | shadcn/ui et Tailwind CSS        |
+| Contrats  | Zod et OpenAPI 3.1               |
+| Tests     | Vitest                           |
 
 ```plaintext
-apps/api/             API, règles de confiance, schéma et migrations
-apps/web/             Carte et tableau de bord
-packages/contracts/   Schémas partagés
+apps/api/        API, schéma de la base et migrations
+apps/web/        Carte et tableau de bord
+packages/core/   Règles de confiance, schémas partagés et liste des zones
+packages/ui/     Design system
 ```
+
+Les raisons sont dans la [décision 0003](adr/0003-monorepo-et-design-system.md). Voir aussi les [standards de code](standards-de-code.md) et le [design system](design-system.md).
 
 ### API
 
@@ -171,7 +200,7 @@ packages/contracts/   Schémas partagés
 ### Mise à jour de la carte
 
 - L'état n'est pas stocké. Il est calculé à la lecture depuis les réponses des 2 dernières heures, puis gardé en cache 60 secondes. Deux signalements simultanés ne peuvent donc pas figer un état faux.
-- La carte se met à jour toutes les 60 secondes si la dernière zone consultée est coupée, sinon toutes les 3 minutes. Elle s'arrête quand l'onglet est caché et ralentit en cas d'erreur.
+- La carte se met à jour toutes les 60 secondes si Ma zone ou la zone ouverte est coupée, sinon toutes les 3 minutes. Elle s'arrête quand l'onglet est caché et ralentit en cas d'erreur.
 - L'ancienneté des données est toujours visible.
 - Un signalement en attente affiche « Sera envoyé quand vous rouvrirez Ezo ». Les navigateurs mobiles ne permettent pas tous un envoi en arrière-plan.
 
@@ -223,11 +252,10 @@ Ce sont des objectifs de départ, pas des standards.
 ## 11. Ordre d'exécution
 
 1. **Fondation.** Faite : monorepo, CI, licence, gouvernance.
-2. **Maquette.** Carte et fiche de zone, à valider avant tout code de l'application.
-3. **Zones.** Assembler et vérifier les contours.
-4. **API.** Contrats, base, règles de confiance, routes et tests. Déploiement en staging.
-5. **Web.** Carte, fiche, recherche, localisation, partage, envoi différé, tableau de bord.
-6. **Lancement.** Démarche légale réglée, accès de Koffi vérifié, essai avec quelques proches, production, puis vidéos.
+2. **Maquette.** Faite. Elle est conservée sur la branche [`prototype/carte-ezo`](https://github.com/tiger-githubb/OpenVolt/tree/prototype/carte-ezo).
+3. **Spec et tâches.** Une issue décrit la V1, puis des tâches courtes la découpent. Chacune livre un petit parcours complet, de la base à l'écran.
+4. **Développement.** Une tâche, une PR, avec ses tests et ses captures. Déploiement en staging depuis `main`.
+5. **Lancement.** Démarche légale réglée, accès de Koffi vérifié, essai avec quelques proches, production, puis vidéos.
 
 Avant le lancement, demander confirmation pour modifier un DNS ou ouvrir l'écriture en production.
 
@@ -247,7 +275,7 @@ Les régions s'ouvrent en parallèle, selon les demandes.
 
 - Lien du formulaire des contributeurs.
 - GeoJSON plus précis des mainteneurs.
-- Liste des zones ouvertes autour du Grand Lomé.
+- Vérification sur le terrain du découpage provisoire et des noms, en particulier la zone « Amoutivé (périphérie) ».
 - Existence d'un signalement de coupure dans les applications de la société d'électricité.
 - Usage du nom OpenVolt : `openvolt.org` est enregistré depuis 2022 et n'est pas utilisé par ce projet.
 - Relecture d'une future version en éwé par des locuteurs. Le jour 1 est en français, avec des textes prêts à être traduits.

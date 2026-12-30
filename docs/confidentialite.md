@@ -4,7 +4,7 @@
 
 Un quartier, une heure précise et le nom d’un opérateur peuvent suffire à reconnaître une personne dans une zone peu couverte. Les principes suivants doivent guider les discussions avant toute collecte réelle. Les mécanismes de protection restent à concevoir.
 
-> **Règles retenues pour la V1.** Aucun compte, aucune position GPS envoyée, code aléatoire effacé après 30 jours, signalements conservés pour l’analyse et réservés aux mainteneurs. Le détail est dans le [brief](brief-v1.md) et la [décision 0002](adr/0002-participation-sans-compte.md). Le reste de cette page rassemble les principes à appliquer aux futures sources.
+> **Règles retenues pour la V1.** Aucun compte, aucune position GPS envoyée, « Ma zone » gardée sur le téléphone, code aléatoire effacé après 30 jours, signalements conservés pour l’analyse et réservés aux mainteneurs. Le détail est dans le [brief](brief-v1.md) et la [décision 0002](adr/0002-participation-sans-compte.md). Le reste de cette page rassemble les principes à appliquer aux futures sources.
 
 ## Donner le choix
 

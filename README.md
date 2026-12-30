@@ -4,7 +4,7 @@
 
 OpenVolt est une initiative communautaire open source, indépendante et sans vocation commerciale. Elle construit **Ezo**, une carte très simple des coupures. En commençant au Togo, nous voulons construire une carte qui aide chacun à repérer les coupures d’électricité, à suivre leur étendue et à savoir où le courant est revenu.
 
-> **Phase actuelle : fondation technique.** Le dépôt contient la documentation et une API minimale en cours de construction. La carte n’existe pas encore et ce dépôt ne collecte aucun signalement. Le périmètre est décrit dans le [brief V1](docs/brief-v1.md).
+> **Phase actuelle : préparation du développement.** Le dépôt contient la documentation et une API minimale. La carte n’existe pas encore et ce dépôt ne collecte aucun signalement. Le périmètre est décrit dans le [brief V1](docs/brief-v1.md).
 
 ## Un « Waze de l’électricité »
 
@@ -22,14 +22,15 @@ Le projet démarre avec un budget de **0 $**. Nous privilégions les infrastruct
 
 ## Explorer le projet
 
-| Question                                                            | Document                                                   |
-| ------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Comment passer de quelques observations à une estimation par zone ? | [Fonctionnement conceptuel](docs/fonctionnement.md)        |
-| Quels signaux pourraient être utiles au Togo ?                      | [Sources de données](docs/sources.md)                      |
-| Comment savoir si une nouvelle source améliore la détection ?       | [Recherche et défis techniques](docs/recherche.md)         |
-| Que pourrait-on collecter et publier sans exposer les habitants ?   | [Confidentialité et consentement](docs/confidentialite.md) |
-| Comment organiser les applications et le moteur d’analyse ?         | [Pistes d’architecture](docs/architecture.md)              |
-| Par quoi commencer et quelles décisions restent ouvertes ?          | [Feuille de route](docs/roadmap.md)                        |
+| Question                                                            | Document                                                                                 |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Comment passer de quelques observations à une estimation par zone ? | [Fonctionnement conceptuel](docs/fonctionnement.md)                                      |
+| Quels signaux pourraient être utiles au Togo ?                      | [Sources de données](docs/sources.md)                                                    |
+| Comment savoir si une nouvelle source améliore la détection ?       | [Recherche et défis techniques](docs/recherche.md)                                       |
+| Que pourrait-on collecter et publier sans exposer les habitants ?   | [Confidentialité et consentement](docs/confidentialite.md)                               |
+| Comment organiser les applications et le moteur d’analyse ?         | [Pistes d’architecture](docs/architecture.md)                                            |
+| Comment écrire du code et des écrans cohérents ?                    | [Standards de code](docs/standards-de-code.md) et [design system](docs/design-system.md) |
+| Par quoi commencer et quelles décisions restent ouvertes ?          | [Feuille de route](docs/roadmap.md)                                                      |
 
 Le [glossaire](GLOSSARY.md) définit les termes utilisés par le projet.
 

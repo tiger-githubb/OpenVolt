@@ -36,6 +36,10 @@ _Avoid_ : coupure confirmée, coupure officielle
 État d'une **zone** où les **signalements** récents indiquent la présence de courant du réseau public.
 _Avoid_ : normal, tout va bien
 
+**Électricité à confirmer** :
+État d'une **zone** où la présence de courant est signalée, sans assez de **signalements** pour la juger disponible.
+_Avoid_ : retour du courant, probablement disponible
+
 **Aucune information** :
 État d'une **zone** sans **signalement** récent. Il ne signifie jamais que l'électricité est disponible.
 _Avoid_ : pas de coupure, état inconnu
@@ -51,6 +55,10 @@ _Avoid_ : coupure programmée, coupure annoncée
 **Zone** :
 Partie du territoire cliquable sur la carte, à laquelle se rattachent les **signalements**. Son nom doit être celui que les habitants utilisent.
 _Avoid_ : cellule, polygone, secteur
+
+**Ma zone** :
+**Zone** qu'une personne définit comme la sienne à sa première visite. Ce choix reste sur son téléphone.
+_Avoid_ : favori, zone suivie, domicile
 
 **Zone verrouillée** :
 **Zone** visible sur la carte qui n'accepte pas encore de **signalements**. On peut seulement demander son ouverture.

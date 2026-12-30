@@ -1,0 +1,45 @@
+# Contribuer à OpenVolt
+
+Les contributions au code, à la documentation et à la connaissance du terrain sont les bienvenues.
+
+## Installer le projet
+
+Il faut Git, Node.js 24 et pnpm 12. Aucun compte Cloudflare n'est nécessaire en local.
+
+```bash
+git clone https://github.com/VOTRE_COMPTE/OpenVolt.git
+cd OpenVolt
+pnpm install
+pnpm dev
+```
+
+Vérifiez que <http://localhost:8787/health> renvoie `"status":"ok"`.
+
+## Proposer une modification
+
+1. Pour un changement important, ouvrez d'abord une issue.
+2. Créez un fork, puis une branche `feature/...`, `fix/...` ou `docs/...`.
+3. Gardez un seul sujet par Pull Request et ajoutez les tests utiles.
+4. Lancez `pnpm check`.
+5. Ouvrez une Pull Request vers `main` et remplissez le modèle.
+
+`pnpm format` corrige la mise en forme. Les PR sont fusionnées en squash.
+
+## Fournir des preuves
+
+**Une PR qui modifie une interface ou un comportement visible est incomplète sans captures réelles.** Intégrez-les directement à la description :
+
+- avant et après, lorsque c'est pertinent ;
+- desktop et mobile si l'affichage responsive change ;
+- chargement, erreur, succès et vide, lorsque ces états sont concernés ;
+- vidéo ou GIF si une image ne suffit pas.
+
+Pour le backend ou la documentation, fournissez une preuve adaptée : tests, requête et réponse, logs anonymisés ou mesures.
+
+## Protéger les données
+
+Utilisez uniquement des données fictives. Ne publiez ni secret, ni adresse, ni coordonnées précises, ni identifiant réseau. L'historique Git conserve ce qui a été supprimé.
+
+## Licence
+
+En contribuant, vous acceptez que votre contribution soit publiée sous [AGPL-3.0](LICENSE).

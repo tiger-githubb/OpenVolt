@@ -15,7 +15,7 @@ Il vit dans `packages/ui`. Ce guide fixe les règles ; les valeurs exactes sont 
 Les composants utilisent des noms de rôle, jamais une valeur écrite sur place. Chaque rôle a une version claire et une version sombre.
 
 - **Interface** : les rôles de shadcn (`background`, `foreground`, `muted`, `border`, `primary`…).
-- **Carte** : eau, terre, contour, zone verrouillée.
+- **Carte** : eau, terre, contour, limite provisoire, zone ouverte sans état, zone verrouillée, noms des alentours.
 - **États** : la teinte dépend du nombre de téléphones pris en compte.
 
 | État                    | Teinte                      | Paliers           |

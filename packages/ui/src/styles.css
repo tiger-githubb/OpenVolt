@@ -30,7 +30,10 @@
   --map-water: #c3d8df;
   --map-land: #dcdfdd;
   --map-outline: #bcc1bf;
-  --map-locked: #cfd3d1;
+  --map-locked: #cacfcc;
+  --map-zone: #f5f5f2;
+  --map-provisional: #8f9693;
+  --map-surroundings: #475a60;
 
   /* États : un palier par nombre de téléphones */
   --outage-unconfirmed-1: #fff0b8;
@@ -65,7 +68,10 @@
     --map-water: #1a2c35;
     --map-land: #26292c;
     --map-outline: #1c1e20;
-    --map-locked: #2a2d30;
+    --map-locked: #313539;
+    --map-zone: #3a3d41;
+    --map-provisional: #7c838a;
+    --map-surroundings: #9db0b8;
 
     --outage-unconfirmed-1: #85733a;
     --outage-unconfirmed-2: #c79f2c;
@@ -107,6 +113,9 @@
   --color-map-land: var(--map-land);
   --color-map-outline: var(--map-outline);
   --color-map-locked: var(--map-locked);
+  --color-map-zone: var(--map-zone);
+  --color-map-provisional: var(--map-provisional);
+  --color-map-surroundings: var(--map-surroundings);
 
   --color-outage-unconfirmed-1: var(--outage-unconfirmed-1);
   --color-outage-unconfirmed-2: var(--outage-unconfirmed-2);

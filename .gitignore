@@ -16,3 +16,7 @@ test-results/
 # Installés depuis skills-lock.json
 .agents/skills/
 .claude/skills/
+
+# Script des contours
+.venv/
+__pycache__/

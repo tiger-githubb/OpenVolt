@@ -46,12 +46,16 @@ async function countVisibleNames(page: Page) {
 
 async function findOverlappingNames(page: Page) {
   return findMap(page)
-    .locator("text:visible")
+    .locator("text")
     .evaluateAll((names) => {
-      const boxes = names.map((name) => ({
-        name: name.textContent,
-        box: name.getBoundingClientRect(),
-      }));
+      // Trier ici et non avec `:visible` : la carte peut zoomer entre le choix
+      // des noms et leur mesure.
+      const boxes = names
+        .filter((name) => name.checkVisibility({ visibilityProperty: true }))
+        .map((name) => ({
+          name: name.textContent,
+          box: name.getBoundingClientRect(),
+        }));
       return boxes.flatMap((first, index) =>
         boxes
           .slice(index + 1)

@@ -18,6 +18,8 @@ export type Size = { width: number; height: number };
 const LONGITUDE_RATIO = Math.cos((6.2 * Math.PI) / 180);
 const UNITS_PER_DEGREE = 1000;
 const NORTH = 12;
+/** Un millième de degré de latitude. */
+export const METERS_PER_UNIT = 111;
 
 export function project([longitude, latitude]: [number, number]): MapPoint {
   return {

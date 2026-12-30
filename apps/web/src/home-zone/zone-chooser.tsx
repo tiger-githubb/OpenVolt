@@ -15,24 +15,31 @@ import { Label } from "@openvolt/ui/components/label";
 import { Map, Search } from "lucide-react";
 import { type Ref, useRef, useState } from "react";
 
+import { useArrivalFocus } from "../arrival-focus";
 import { PanelTitle } from "../panel-title";
 import { describePlace, texts } from "../texts";
 import { PositionChoice } from "./position-choice";
 import { searchZones } from "./search-zones";
 
 type ZoneChooserProps = {
-  /** Ma zone, si la personne en change. À la première visite, il faut choisir. */
+  /** Définir sa zone, ou seulement en consulter une autre. */
+  purpose: "home" | "visit";
+  /** Ma zone, où l'on peut revenir. À la première visite, il faut choisir. */
   homeZone: Zone | null | undefined;
   takesFocus: boolean;
   onChoose: (zone: Zone) => void;
-  onKeep: () => void;
+  onBackHome: () => void;
 };
 
 export function ZoneChooser(props: ZoneChooserProps) {
-  const { homeZone, takesFocus, onChoose, onKeep } = props;
+  const { purpose, homeZone, takesFocus, onChoose, onBackHome } = props;
+  const { title, searchLabel, mapHint } = texts.homeZone.purposes[purpose];
+  const isVisit = purpose === "visit";
   const [query, setQuery] = useState("");
   /** Sur téléphone, le panneau prend tout l'écran pour rester au-dessus du clavier. */
   const [isSearching, setIsSearching] = useState(false);
+  // On vient de demander une recherche : le champ est prêt à recevoir le nom.
+  const searchRef = useArrivalFocus<HTMLInputElement>({ takesFocus: isVisit });
   const resultsRef = useRef<HTMLUListElement>(null);
   const results = searchZones(query);
 
@@ -47,13 +54,14 @@ export function ZoneChooser(props: ZoneChooserProps) {
         resultsRef.current?.querySelector("button")?.focus();
       }}
     >
-      <PanelTitle takesFocus={takesFocus}>{texts.homeZone.title}</PanelTitle>
-      <Label htmlFor="zone-search">{texts.homeZone.searchLabel}</Label>
+      <PanelTitle takesFocus={takesFocus && !isVisit}>{title}</PanelTitle>
+      <Label htmlFor="zone-search">{searchLabel}</Label>
       <InputGroup>
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
         <InputGroupInput
+          ref={searchRef}
           id="zone-search"
           type="search"
           placeholder={texts.homeZone.searchExample}
@@ -74,9 +82,7 @@ export function ZoneChooser(props: ZoneChooserProps) {
       {/* Reste monté : une recherche de position en cours continue. */}
       <div className={results ? "hidden" : "flex flex-col gap-3"}>
         <PositionChoice onChoose={onChoose} />
-        <p className={isSearching ? "max-sm:hidden" : ""}>
-          {texts.homeZone.mapHint}
-        </p>
+        <p className={isSearching ? "max-sm:hidden" : ""}>{mapHint}</p>
       </div>
       {isSearching ? (
         <Button
@@ -92,8 +98,10 @@ export function ZoneChooser(props: ZoneChooserProps) {
         </Button>
       ) : null}
       {homeZone ? (
-        <Button variant="ghost" onClick={onKeep}>
-          {texts.homeZone.keep(homeZone.name)}
+        <Button variant="ghost" onClick={onBackHome}>
+          {isVisit
+            ? texts.zoneStatus.backHome
+            : texts.homeZone.keep(homeZone.name)}
         </Button>
       ) : null}
     </form>

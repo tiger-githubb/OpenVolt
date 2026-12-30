@@ -23,6 +23,8 @@ const REPOSITORY_URL = "https://github.com/tiger-githubb/OpenVolt";
 type CommonStep =
   | { name: "choose" }
   | { name: "confirm"; zone: Zone }
+  /** Chercher une autre zone à consulter, sans changer la sienne. */
+  | { name: "explore" }
   /** La fiche d'une autre zone que la sienne. */
   | { name: "visit"; zone: Zone };
 
@@ -40,13 +42,17 @@ function findStep(
   if (chosen?.name === "confirm") {
     return chosen;
   }
-  if (!homeZone || chosen?.name === "choose") {
+  if (!homeZone) {
     return { name: "choose" };
   }
-  if (chosen?.name === "visit" && chosen.zone !== homeZone) {
-    return chosen;
+  if (
+    !chosen ||
+    chosen.name === "home" ||
+    (chosen.name === "visit" && chosen.zone === homeZone)
+  ) {
+    return { name: "home", zone: homeZone };
   }
-  return { name: "home", zone: homeZone };
+  return chosen;
 }
 
 /** Le panneau est en bas sur téléphone, à gauche sur ordinateur. */
@@ -59,7 +65,7 @@ export function HomePage() {
   const { state, retry, applyReceipt } = useZoneStatuses({
     isEnabled: Boolean(homeZone),
   });
-  const isConsulting = step?.name === "home" || step?.name === "visit";
+  const isDefiningHome = step?.name === "choose" || step?.name === "confirm";
 
   return (
     // Le panneau vient d'abord : au clavier, on l'atteint avant la carte.
@@ -95,7 +101,9 @@ export function HomePage() {
         shownZone={step && "zone" in step ? step.zone : undefined}
         onPick={(zone) => {
           setStep(
-            isConsulting ? { name: "visit", zone } : { name: "confirm", zone },
+            isDefiningHome
+              ? { name: "confirm", zone }
+              : { name: "visit", zone },
           );
         }}
       />
@@ -128,12 +136,25 @@ function CurrentStep(props: CurrentStepProps) {
     case "choose":
       return (
         <ZoneChooser
+          purpose="home"
           homeZone={homeZone}
           takesFocus={takesFocus}
           onChoose={(zone) => {
             onStep({ name: "confirm", zone });
           }}
-          onKeep={showHome}
+          onBackHome={showHome}
+        />
+      );
+    case "explore":
+      return (
+        <ZoneChooser
+          purpose="visit"
+          homeZone={homeZone}
+          takesFocus={takesFocus}
+          onChoose={(zone) => {
+            onStep({ name: "visit", zone });
+          }}
+          onBackHome={showHome}
         />
       );
     case "confirm":
@@ -167,6 +188,14 @@ function CurrentStep(props: CurrentStepProps) {
               state={state}
               onReceipt={props.onReceipt}
             />
+            <Button
+              variant="outline"
+              onClick={() => {
+                onStep({ name: "explore" });
+              }}
+            >
+              {texts.zoneStatus.visitAnother}
+            </Button>
             <Button variant="outline" onClick={isHome ? choose : showHome}>
               {isHome ? texts.homeZone.change : texts.zoneStatus.backHome}
             </Button>

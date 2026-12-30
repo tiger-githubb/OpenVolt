@@ -23,8 +23,19 @@ export const texts = {
     name: "Ma zone",
     change: "Changer de zone",
     keep: (zoneName: string) => `Garder ${zoneName}`,
-    title: "Définissez votre zone",
-    searchLabel: "Votre quartier ou votre préfecture",
+    /** Les textes de la recherche, selon ce qu'on cherche. */
+    purposes: {
+      home: {
+        title: "Définissez votre zone",
+        searchLabel: "Votre quartier ou votre préfecture",
+        mapHint: "Vous pouvez aussi toucher votre zone sur la carte.",
+      },
+      visit: {
+        title: "Voir une autre zone",
+        searchLabel: "Quartier ou préfecture",
+        mapHint: "Vous pouvez aussi toucher une zone sur la carte.",
+      },
+    },
     searchExample: "Par exemple\u00a0: Bè-Kpota",
     showMap: "Voir la carte",
     results: "Zones trouvées",
@@ -54,7 +65,11 @@ export const texts = {
           "Cherchez par son nom le quartier qui vous intéresse ou touchez-le sur la carte.",
       },
     },
-    mapHint: "Vous pouvez aussi toucher votre zone sur la carte.",
+    nearby: {
+      title: "Vous êtes juste à côté d’une zone",
+      advice: (zoneName: string) => `La zone la plus proche est ${zoneName}.`,
+      show: (zoneName: string) => `Voir ${zoneName}`,
+    },
     lockedExplanation:
       "Vous pouvez choisir cette zone et consulter la carte. Les réponses des habitants n’y sont pas encore acceptées.",
     confirmQuestion: "Est-ce votre zone\u00a0?",
@@ -63,6 +78,7 @@ export const texts = {
   },
   zoneStatus: {
     otherZone: "Autre zone",
+    visitAnother: "Voir une autre zone",
     backHome: "Revenir à Ma zone",
     loading: "Chargement de l’état des zones…",
     failed: "L’état des zones n’a pas pu être chargé",

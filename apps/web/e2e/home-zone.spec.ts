@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { test } from "./simulated-api";
+import { openWithHomeZone, test } from "./simulated-api";
 import { touchZone } from "./touch-zone";
 
 const findSearch = (page: Page) =>
@@ -93,6 +93,9 @@ test("une recherche sans résultat propose une suite", async ({ page }) => {
 
 const UNIVERSITY = { latitude: 6.1725, longitude: 1.2135 };
 const KARA = { latitude: 9.551, longitude: 1.186 };
+/** Dans un vide de la commune de Lomé, à moins de 500 m d'un quartier. */
+const BETWEEN_ZONES = { latitude: 6.199466, longitude: 1.204845 };
+const AT_SEA = { latitude: 6.09, longitude: 1.2 };
 const ACCRA = { latitude: 5.6037, longitude: -0.187 };
 
 const findLocateButton = (page: Page) =>
@@ -134,6 +137,37 @@ test("une position dans une préfecture verrouillée la propose", async ({
 
   await expect(findTitle(page, "Kozah")).toBeVisible();
   await expect(page.getByText("Pas encore ouvert")).toBeVisible();
+});
+
+test("une position entre deux zones de Lomé propose la plus proche, à confirmer", async ({
+  page,
+}) => {
+  await allowPosition(page, BETWEEN_ZONES);
+  await page.goto("/");
+  await findLocateButton(page).click();
+
+  await expect(page.getByRole("alert")).toContainText(
+    "Vous êtes juste à côté d’une zone",
+  );
+  await page.getByRole("button", { name: "Voir Cacaveli" }).click();
+  await expect(findTitle(page, "Cacaveli")).toBeFocused();
+  await confirmZone(page);
+  await expect(page.getByText("Ma zone", { exact: true })).toBeVisible();
+});
+
+test("une position en mer, à plus de 500 m d'une zone, n'en propose aucune", async ({
+  page,
+}) => {
+  await allowPosition(page, AT_SEA);
+  await page.goto("/");
+  await findLocateButton(page).click();
+
+  await expect(page.getByRole("alert")).toContainText(
+    "Vous êtes en dehors des zones d’Ezo",
+  );
+  await expect(
+    page.getByRole("button", { name: /^Voir (?!tout)/ }),
+  ).toHaveCount(0);
 });
 
 async function expectOtherChoices(page: Page) {
@@ -232,7 +266,10 @@ async function locateName(page: Page, name: string) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-async function touchMap(page: Page, name: string, hasTouch: boolean) {
+async function touchMap(
+  page: Page,
+  { name, hasTouch }: { name: string; hasTouch: boolean },
+) {
   const { x, y } = await locateName(page, name);
   await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
 }
@@ -242,10 +279,10 @@ test("on touche sa zone sur la carte, puis on la confirme", async ({
   hasTouch,
 }) => {
   await openMap(page);
-  await touchMap(page, "Lomé-2", hasTouch);
+  await touchMap(page, { name: "Lomé-2", hasTouch });
   await expect(findTitle(page, "Lomé-2")).toBeVisible();
 
-  await touchMap(page, "Hédzranawoé", hasTouch);
+  await touchMap(page, { name: "Hédzranawoé", hasTouch });
   await expect(findTitle(page, "Hédzranawoé")).toBeVisible();
   await confirmZone(page);
 
@@ -275,7 +312,7 @@ test("une préfecture verrouillée peut devenir ma zone", async ({
   await openMap(page);
   await page.getByRole("button", { name: "Voir tout le Togo" }).click();
   await expect(findMap(page).getByText("Blitta")).toBeInViewport();
-  await touchMap(page, "Blitta", hasTouch);
+  await touchMap(page, { name: "Blitta", hasTouch });
   await confirmZone(page);
   await page.reload();
 
@@ -398,4 +435,98 @@ test("sur téléphone, la recherche garde ses résultats au-dessus du clavier", 
 
   await page.getByRole("button", { name: "Voir la carte" }).tap();
   await expect(findMap(page).getByText("Lomé-2")).toBeInViewport();
+});
+
+const findLookButton = (page: Page) =>
+  page.getByRole("button", { name: "Voir une autre zone" });
+
+const findVisitSearch = (page: Page) =>
+  page.getByRole("searchbox", { name: "Quartier ou préfecture" });
+
+async function expectHomeZoneKept(page: Page) {
+  await expect(page.getByText("Ma zone", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "C’est ma zone" })).toHaveCount(
+    0,
+  );
+  await expect(findMarker(page, "Bassadji")).toBeAttached();
+  await page.getByRole("button", { name: "Revenir à Ma zone" }).click();
+  await expect(findTitle(page, "Bassadji")).toBeFocused();
+  await expect(page.getByText("Ma zone", { exact: true })).toBeVisible();
+}
+
+test("on consulte une autre zone par la recherche, au clavier, sans changer la sienne", async ({
+  page,
+}) => {
+  await openWithHomeZone(page, "z048");
+  await findLookButton(page).focus();
+  await page.keyboard.press("Enter");
+
+  // Le champ est prêt : il reste à écrire et à choisir.
+  await expect(findVisitSearch(page)).toBeFocused();
+  await page.keyboard.type("be kpota");
+  await page.keyboard.press("Enter");
+  await expect(findResults(page).first()).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(findTitle(page, "Bè-Kpota")).toBeFocused();
+  await expect(page.getByText("Autre zone", { exact: true })).toBeVisible();
+  await expect(page.getByText("Aucune information").first()).toBeVisible();
+  await expectHomeZoneKept(page);
+});
+
+test("on consulte la zone où l'on se trouve, sans changer la sienne", async ({
+  page,
+}) => {
+  await allowPosition(page, UNIVERSITY);
+  await openWithHomeZone(page, "z048");
+  await findLookButton(page).click();
+  await findLocateButton(page).click();
+
+  await expect(findTitle(page, "Université de Lomé")).toBeFocused();
+  await expectHomeZoneKept(page);
+});
+
+test("on passe d'une autre zone à une troisième, ou on revient sans choisir", async ({
+  page,
+}) => {
+  await openWithHomeZone(page, "z048");
+  await findLookButton(page).click();
+  await findVisitSearch(page).fill("kozah");
+  await findResults(page).click();
+  await expect(findTitle(page, "Kozah")).toBeVisible();
+  await findLookButton(page).click();
+  await findVisitSearch(page).fill("baguida");
+  await findResults(page).click();
+  await expect(findTitle(page, "Baguida")).toBeVisible();
+
+  await findLookButton(page).click();
+  await expectHomeZoneKept(page);
+});
+
+test("en cherchant une autre zone, toucher la carte ouvre sa fiche", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Sur téléphone, la recherche couvre la carte");
+  await openWithHomeZone(page, "z048");
+  await findLookButton(page).click();
+  await page.locator('[data-zone-id="z047"]').click();
+
+  await expect(findTitle(page, "Amoutivé")).toBeVisible();
+  await expectHomeZoneKept(page);
+});
+
+test("choisir une zone verrouillée n'est plus proposé une fois qu'elle est choisie", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await findSearch(page).fill("kozah");
+  await findResults(page).click();
+  const invitation = page.getByText(/Vous pouvez choisir cette zone/);
+  await expect(invitation).toBeVisible();
+
+  await confirmZone(page);
+  await expect(page.getByText("Pas encore ouvert").first()).toBeVisible();
+  await expect(page.getByText(/n’y sont pas encore acceptées/)).toBeVisible();
+  await expect(invitation).toHaveCount(0);
 });

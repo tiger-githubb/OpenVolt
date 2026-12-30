@@ -5,20 +5,39 @@ import {
   AlertTitle,
 } from "@openvolt/ui/components/alert";
 import { Button } from "@openvolt/ui/components/button";
-import { CircleAlert, LoaderCircle, LocateFixed } from "lucide-react";
+import { CircleAlert, LocateFixed } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { LoadingIcon } from "../loading-icon";
 import { texts } from "../texts";
-import { locateZone, type PositionProblem } from "./locate-zone";
+import { locateZone, type LocationResult } from "./locate-zone";
+
+type Status = { status: "idle" | "locating" } | LocationResult;
+
+/** Ce qu'on explique quand la position ne suffit pas à trouver la zone. */
+function describeProblem(result: Status) {
+  switch (result.status) {
+    case "idle":
+    case "locating":
+    case "found":
+      return undefined;
+    case "nearby": {
+      const { title, advice } = texts.homeZone.nearby;
+      return { title, advice: advice(result.zone.name) };
+    }
+    case "denied":
+    case "unavailable":
+    case "outside":
+      return texts.homeZone.positionProblems[result.status];
+  }
+}
 
 export function PositionChoice({
   onChoose,
 }: {
   onChoose: (zone: Zone) => void;
 }) {
-  const [status, setStatus] = useState<"idle" | "locating" | PositionProblem>(
-    "idle",
-  );
+  const [result, setResult] = useState<Status>({ status: "idle" });
   const isShown = useRef(false);
 
   useEffect(() => {
@@ -29,24 +48,21 @@ export function PositionChoice({
   }, []);
 
   const locate = async () => {
-    setStatus("locating");
-    const result = await locateZone();
+    setResult({ status: "locating" });
+    const location = await locateZone();
     // La personne a pu choisir autrement pendant l'attente.
     if (!isShown.current) {
       return;
     }
-    if (result.status === "found") {
-      onChoose(result.zone);
+    if (location.status === "found") {
+      onChoose(location.zone);
     } else {
-      setStatus(result.status);
+      setResult(location);
     }
   };
 
-  const isLocating = status === "locating";
-  const problem =
-    status === "idle" || status === "locating"
-      ? undefined
-      : texts.homeZone.positionProblems[status];
+  const isLocating = result.status === "locating";
+  const problem = describeProblem(result);
 
   return (
     <div className="flex flex-col gap-2">
@@ -57,11 +73,7 @@ export function PositionChoice({
         onClick={() => void locate()}
       >
         {isLocating ? (
-          <LoaderCircle
-            aria-hidden
-            data-icon="inline-start"
-            className="animate-spin"
-          />
+          <LoadingIcon data-icon="inline-start" />
         ) : (
           <LocateFixed aria-hidden data-icon="inline-start" />
         )}
@@ -78,6 +90,15 @@ export function PositionChoice({
           {texts.homeZone.positionPrivacy}
         </p>
       )}
+      {result.status === "nearby" ? (
+        <Button
+          onClick={() => {
+            onChoose(result.zone);
+          }}
+        >
+          {texts.homeZone.nearby.show(result.zone.name)}
+        </Button>
+      ) : null}
     </div>
   );
 }

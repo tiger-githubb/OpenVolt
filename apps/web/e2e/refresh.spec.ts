@@ -133,7 +133,7 @@ test("ouvrir une zone coupée accélère les mises à jour", async ({
   await openWithHomeZone(page, "z063");
   await advance(page, 1);
   await expect(
-    findPanel(page).getByText("Pas de coupure signalée"),
+    findPanel(page).getByText("On ne sait pas", { exact: true }),
   ).toBeVisible();
   await advance(page, 70);
   expect(service.calls).toBe(1);
@@ -312,7 +312,9 @@ test("sans mise à jour, une coupure n'est plus affirmée après 2 heures", asyn
   await advance(page, 5340);
   await expect(panel.getByText("Coupure probable")).toBeVisible();
   await advance(page, 120);
-  await expect(panel.getByText("Aucune information")).toBeVisible();
+  await expect(
+    panel.getByText("On ne sait pas", { exact: true }),
+  ).toBeVisible();
   await expect(
     panel.getByText(/Dernière réponse\s: pas de courant, il y a 2\sh/),
   ).toBeVisible();

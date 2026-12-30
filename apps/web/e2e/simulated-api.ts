@@ -27,6 +27,7 @@ const SILENT_STATUS: Omit<ZoneStatus, "id"> = {
   outage: NO_ANSWER,
   power: NO_ANSWER,
   lastReport: null,
+  teamPowerAt: null,
 };
 
 export type SimulatedStatuses = Record<string, Partial<ZoneStatus>>;

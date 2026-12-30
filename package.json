@@ -21,6 +21,8 @@
     "deploy:staging": "VITE_IS_TEST_VERSION=true pnpm build && pnpm --filter @openvolt/api deploy:staging && pnpm seed:staging",
     "deploy:production": "pnpm build && pnpm --filter @openvolt/api deploy:production",
     "seed:staging": "pnpm --filter @openvolt/api db:seed:staging",
+    "note-power:staging": "pnpm --filter @openvolt/api note-power:staging",
+    "note-power:production": "pnpm --filter @openvolt/api note-power:production",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {

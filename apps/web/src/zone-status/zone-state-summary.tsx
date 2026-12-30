@@ -15,6 +15,7 @@ import {
   describeContraryAnswers,
   describeLastReport,
   describeState,
+  describeTeamPower,
   texts,
 } from "../texts";
 import { ColorSample } from "./color-sample";
@@ -100,13 +101,20 @@ function OpenZoneState(props: OpenZoneStateSummaryProps) {
 function StateDetails({ status, now }: { status: ZoneStatus; now: number }) {
   const leading = findLeadingAnswer(status.state);
   if (!leading) {
-    const { lastReport } = status;
+    const { lastReport, teamPowerAt } = status;
     return (
-      <p className="text-muted-foreground">
-        {lastReport
-          ? describeLastReport(lastReport, now)
-          : texts.zoneStatus.noParticipant}
-      </p>
+      <>
+        {teamPowerAt === null ? null : (
+          <p className="text-muted-foreground">
+            {describeTeamPower(teamPowerAt, now)}
+          </p>
+        )}
+        <p className="text-muted-foreground">
+          {lastReport
+            ? describeLastReport(lastReport, now)
+            : texts.zoneStatus.noParticipant}
+        </p>
+      </>
     );
   }
 

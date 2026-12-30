@@ -42,8 +42,12 @@ _Avoid_ : retour du courant, probablement disponible
 
 **Aucune information** :
 État d'une **zone** sans **signalement** depuis plus de 2 heures. Il ne signifie jamais que l'électricité est disponible.
-Si la dernière réponse n'était pas « pas de courant », l'écran affiche « Pas de coupure signalée » : personne n'a signalé de coupure, ce qui ne prouve pas qu'il y a du courant.
+L'écran affiche « On ne sait pas ».
 _Avoid_ : pas de coupure, état inconnu
+
+**Courant noté par l'équipe** :
+Information d'un **mainteneur** sur la présence de courant dans une **zone**, valable 7 jours. Ce n'est pas un **signalement** : l'écran indique « Selon l'équipe Ezo ».
+_Avoid_ : signalement de l'équipe, donnée de départ
 
 **Coupure programmée** :
 **Coupure** annoncée à l'avance par la société d'électricité. L'annonce ne prouve pas qu'elle a eu lieu.

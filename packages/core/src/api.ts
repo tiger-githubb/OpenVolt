@@ -44,6 +44,11 @@ export const zoneStatusSchema = z.object({
   lastReport: z.nullable(
     z.object({ answer: z.enum(ANSWERS), observedAt: z.iso.datetime() }),
   ),
+  /**
+   * Quand l'équipe a noté qu'il y avait du courant. Ce n'est pas une réponse
+   * d'habitant. Absent des états gardés avant l'ajout de ce champ.
+   */
+  teamPowerAt: z._default(z.nullable(z.iso.datetime()), null),
 });
 
 export type ZoneStatus = z.infer<typeof zoneStatusSchema>;

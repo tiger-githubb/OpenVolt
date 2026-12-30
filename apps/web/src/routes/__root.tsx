@@ -9,6 +9,7 @@ import {
 
 import { IS_TEST_VERSION, TestVersionBadge } from "../test-version";
 import { texts } from "../texts";
+import { ThemeScript } from "../theme";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -38,9 +39,11 @@ function RootDocument() {
     useMatch({ from: "/404", shouldThrow: false }) !== undefined;
 
   return (
-    <html lang="fr">
+    // Le thème choisi ajoute une classe avant que React reprenne la page.
+    <html lang="fr" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <ThemeScript />
       </head>
       <body>
         <Outlet />

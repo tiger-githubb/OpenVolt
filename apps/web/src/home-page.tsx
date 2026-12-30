@@ -122,11 +122,10 @@ export function HomePage() {
     });
   };
   const shownZone = findShownZone(step);
-  // Avant le choix de sa zone, l'état des zones n'est ni demandé ni affiché.
-  const { state, retry, applyReceipt } = useZoneStatuses({
-    isEnabled: Boolean(homeZone),
-    watchedIds: [homeZone?.id, shownZone?.id],
-  });
+  const { state, retry, applyReceipt } = useZoneStatuses([
+    homeZone?.id,
+    shownZone?.id,
+  ]);
   const isDefiningHome = step !== undefined && isDefiningStep(step);
 
   return (

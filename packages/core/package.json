@@ -9,6 +9,7 @@
     "./api": "./src/api.ts",
     "./confidence": "./src/confidence.ts",
     "./outages": "./src/outages.ts",
+    "./team-power": "./src/team-power.ts",
     "./zones": "./src/zones.ts"
   },
   "scripts": {

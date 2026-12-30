@@ -141,7 +141,7 @@ test("un mainteneur voit les derniers signalements et l'état des zones", async 
   await expect(zone).toHaveCount(1);
   await expect(zone).toContainText("Coupure probable");
   await expect(zone).toContainText(/3\sréponses/);
-  await expect(page.getByText(/Aucune information\s: 106 zones/)).toBeVisible();
+  await expect(page.getByText(/On ne sait pas\s: 106 zones/)).toBeVisible();
 });
 
 test("les signalements précédents s'ajoutent à la liste", async ({ page }) => {

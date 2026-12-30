@@ -122,6 +122,7 @@ describe("POST /v1/reports", () => {
           answer: "outage",
           observedAt: "2026-06-01T12:00:00.000Z",
         },
+        teamPowerAt: null,
       },
     });
     expect(await readPublicZone()).toEqual(receipt.zone);

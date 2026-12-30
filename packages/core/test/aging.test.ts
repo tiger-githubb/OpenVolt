@@ -21,6 +21,7 @@ const LIKELY_OUTAGE: ZoneStatus = {
   outage: { count: 4, lastObservedAt: minutesAgo(20) },
   power: NO_ANSWER,
   lastReport: { answer: "outage", observedAt: minutesAgo(20) },
+  teamPowerAt: null,
 };
 
 const PARTIAL_OUTAGE: ZoneStatus = {

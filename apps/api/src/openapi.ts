@@ -1,3 +1,4 @@
+import { ADMIN_REFUSALS, detailedReportPageSchema } from "@openvolt/core/admin";
 import {
   errorSchema,
   healthSchema,
@@ -10,6 +11,7 @@ import {
 } from "@openvolt/core/api";
 import * as z from "zod/mini";
 
+import { ACCESS_REFUSALS } from "./admin/session";
 import { REFUSALS } from "./reports";
 
 const SCHEMA_PATH = "#/components/schemas/";
@@ -40,6 +42,11 @@ sharedSchemas.add(reportSubmissionSchema, {
 sharedSchemas.add(reportReceiptSchema, {
   id: "ReportReceipt",
   description: "Le nouvel état de la zone, signalement compris.",
+});
+sharedSchemas.add(detailedReportPageSchema, {
+  id: "DetailedReportPage",
+  description:
+    "Des signalements, du dernier reçu au plus ancien. `consideration` vaut « late » s'il est arrivé trop tard pour changer la carte, et « replaced » s'il a été corrigé. `shortPhoneCode` est le début du code du téléphone, ou `null` après son effacement.",
 });
 sharedSchemas.add(errorSchema, { id: "Error", description: "Un refus." });
 
@@ -122,6 +129,78 @@ function describeReportSubmission() {
   };
 }
 
+/** Une lecture réservée aux mainteneurs. */
+function describeAdminRead(id: string, summary: string, schemaName: string) {
+  const { get } = describeRead(id, summary, schemaName);
+  const refusals = ADMIN_REFUSALS.map((code) => {
+    const { httpStatus, message } = ACCESS_REFUSALS[code];
+    return [
+      String(httpStatus),
+      describeAnswer(`\`${code}\` : ${message}`, "Error"),
+    ] as const;
+  });
+  return {
+    ...get,
+    security: [{ maintainerSession: [] }],
+    responses: { ...get.responses, ...Object.fromEntries(refusals) },
+  };
+}
+
+function describeReportPages() {
+  const summary = "Derniers signalements reçus, page par page";
+  const read = describeAdminRead(
+    "listDetailedReports",
+    summary,
+    "DetailedReportPage",
+  );
+  return {
+    get: {
+      ...read,
+      parameters: [
+        {
+          name: "before",
+          in: "query",
+          description: "Le `nextBefore` de la page précédente.",
+          schema: { type: "integer", minimum: 0 },
+        },
+      ],
+      responses: {
+        ...read.responses,
+        "400": describeAnswer("`invalid_request` : Requête invalide", "Error"),
+      },
+    },
+  };
+}
+
+function describeRedirect(id: string, summary: string, description: string) {
+  return {
+    get: { operationId: id, summary, responses: { "302": { description } } },
+  };
+}
+
+const authPaths = {
+  "/v1/auth/github": describeRedirect(
+    "startSignIn",
+    "Commencer la connexion d'un mainteneur",
+    "Vers GitHub, ou vers le tableau de bord si la connexion n'est pas configurée",
+  ),
+  "/v1/auth/github/callback": describeRedirect(
+    "finishSignIn",
+    "Terminer la connexion, au retour de GitHub",
+    "Vers le tableau de bord, avec la raison après le `#` en cas d'échec",
+  ),
+  "/v1/auth/logout": {
+    post: {
+      operationId: "signOut",
+      summary: "Fermer la session",
+      responses: {
+        "204": { description: "Session fermée" },
+        "403": describeAnswer("Requête venue d'un autre site", "Error"),
+      },
+    },
+  },
+};
+
 export function describeApi() {
   return {
     openapi: "3.1.1",
@@ -145,7 +224,26 @@ export function describeApi() {
         "ZoneStatusList",
       ),
       "/v1/reports": describeReportSubmission(),
+      ...authPaths,
+      "/v1/admin/reports": describeReportPages(),
+      "/v1/admin/zones/status": {
+        get: describeAdminRead(
+          "listFreshZoneStatuses",
+          "État des zones ouvertes, sans le cache public",
+          "ZoneStatusList",
+        ),
+      },
     },
-    components: { schemas: describeSchemas() },
+    components: {
+      schemas: describeSchemas(),
+      securitySchemes: {
+        maintainerSession: {
+          type: "apiKey",
+          in: "cookie",
+          name: "__Host-ezo-session",
+          description: "Ouverte par la connexion GitHub, pour 7 jours.",
+        },
+      },
+    },
   };
 }

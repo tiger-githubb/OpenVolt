@@ -34,9 +34,9 @@ type SimulatedSettings = {
 };
 
 /** Toutes les zones ouvertes, muettes sauf celles qui sont décrites. */
-function buildStatusList(
+export function buildStatusList(
   described: SimulatedStatuses,
-  { lockedIds = [], areReportsSuspended = false }: SimulatedSettings,
+  { lockedIds = [], areReportsSuspended = false }: SimulatedSettings = {},
 ): ZoneStatusList {
   return {
     calculatedAt: CALCULATED_AT,

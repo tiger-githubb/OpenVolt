@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "pnpm -r --parallel dev",
+    "dev:github": "pnpm --filter @openvolt/api dev:github",
     "seed": "pnpm --filter @openvolt/api db:seed",
     "format": "prettier --write . && eslint --fix .",
     "format:check": "prettier --check .",

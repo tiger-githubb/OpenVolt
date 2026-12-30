@@ -6,6 +6,8 @@ import {
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 
+import { adminRoutes } from "./admin/admin-routes";
+import { authRoutes } from "./admin/auth-routes";
 import type { Bindings } from "./bindings";
 import { describeApi } from "./openapi";
 import { receiveReport, REFUSALS } from "./reports";
@@ -64,6 +66,9 @@ app.post(
       : c.json(result satisfies ReportReceipt, 201);
   },
 );
+
+app.route("/v1/auth", authRoutes);
+app.route("/v1/admin", adminRoutes);
 
 app.get("/v1/openapi.json", (c) => c.json(describeApi()));
 

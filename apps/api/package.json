@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm db:migrate && wrangler dev --port 8788 --assets ../web/public",
+    "dev:github": "wrangler dev --config simulated-github/wrangler.jsonc --port 8789",
     "preview": "wrangler dev --port 8790",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",

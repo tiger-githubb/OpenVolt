@@ -207,7 +207,7 @@ const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 
 /** Par exemple « il y a 6 min », « il y a 1 h 10 » ou « il y a 3 jours ». */
-function describeAge(time: number, now: number) {
+export function describeAge(time: number, now: number) {
   const minutes = Math.floor((now - time) / MILLISECONDS_PER_MINUTE);
   if (minutes < 1) {
     return "à l’instant";

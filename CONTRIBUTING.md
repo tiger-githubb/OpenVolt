@@ -37,6 +37,16 @@ pnpm --filter @openvolt/api db:generate --name ce_qui_change
 
 L'API est décrite en OpenAPI 3.1 sur <http://localhost:8787/v1/openapi.json>.
 
+### Ouvrir le tableau de bord
+
+Le tableau de bord des mainteneurs est sur <http://localhost:8787/tableau-de-bord>. Sans configuration, il refuse tout le monde. Pour s'y connecter sans compte OAuth, un GitHub simulé tourne sur votre ordinateur :
+
+1. Copiez `apps/api/.dev.vars.example` en `apps/api/.dev.vars`.
+2. Donnez à `SESSION_SECRET` la valeur affichée par `node -p "crypto.randomBytes(32).toString('base64url')"`.
+3. Lancez `pnpm dev:github` dans un second terminal, puis relancez `pnpm dev`.
+
+La page « GitHub simulé » propose un mainteneur fictif et une personne non autorisée. En ligne, l'API ignore ce GitHub simulé. Safari refuse les cookies de session en local : utilisez Chrome ou Firefox.
+
 ## Lancer les tests de parcours
 
 Ils ouvrent le site compilé dans un vrai navigateur, à installer une seule fois :

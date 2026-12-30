@@ -4,6 +4,8 @@
 
 Un téléphone qui quitte le Wi-Fi peut simplement avoir quitté la maison. Pour estimer ce qui se passe dans un quartier, OpenVolt devra rapprocher plusieurs observations et examiner les autres explications possibles.
 
+> Cette page décrit la réflexion à long terme, avec plusieurs sources. Les états et seuils de la V1 sont dans le [brief](brief-v1.md), et les termes dans le [glossaire](../GLOSSARY.md).
+
 ## Un incident fictif, minute par minute
 
 Les heures et les niveaux de confiance illustrent le raisonnement. Aucun seuil de détection n’est fixé.

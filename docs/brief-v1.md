@@ -1,276 +1,253 @@
-# OpenVolt : brief V1
+# Ezo : brief V1
 
-Mission : poser une fondation technique qui fonctionne réellement, puis afficher une carte des coupures alimentée par des signalements citoyens et mise à jour automatiquement.
+**Ezo** est une carte très simple des coupures d'électricité, construite par le projet open source **OpenVolt**. Elle répond d'abord à une question : « Est-ce seulement chez moi, ou tout le quartier ? »
 
-Dépôt : <https://github.com/tiger-githubb/OpenVolt> (public, compte personnel).
+Les termes de ce brief sont définis dans le [glossaire](../GLOSSARY.md). Dépôt : <https://github.com/tiger-githubb/OpenVolt>.
 
-## 1. Décisions prises
+## 1. Principes
 
-| Sujet                   | Décision                                                        |
-| ----------------------- | --------------------------------------------------------------- |
-| Backend                 | Hono sur Cloudflare Workers                                     |
-| Base de données         | Cloudflare D1 avec Drizzle. Remplace la piste Convex.           |
-| Première source         | Signalements citoyens. Les capteurs viendront plus tard.        |
-| Mise à jour de la carte | Polling versionné en V1, WebSocket en V2 si l'usage le justifie |
-| Licence du code         | AGPL-3.0                                                        |
-| Mainteneurs             | `tiger-githubb` et `koffiledev`                                 |
-| Mobile                  | Hors mission, choix laissé à Koffi                              |
-| Budget                  | 0 $. Aucune ressource payante ni moyen de paiement sans accord. |
+- **Simple.** Lisible par quelqu'un qui n'a pas l'habitude des outils numériques.
+- **Sans pression.** On peut consulter sans signaler. Aucun compte n'est demandé.
+- **Honnête.** L'absence d'information n'est jamais présentée comme une présence de courant.
+- **Indépendant et neutre.** Ezo n'est pas un service officiel. Il décrit ce que les habitants observent, sans accuser ni donner de cause non vérifiée.
+- **Gratuit.** Budget de 0 $. Aucune ressource payante ni moyen de paiement sans accord.
 
-## 2. Décisions à valider
-
-Les valeurs ci-dessous sont des propositions. Elles doivent être validées par les mainteneurs **avant d'accepter de vrais signalements en production**.
-
-| Sujet                               | Proposition                                                             |
-| ----------------------------------- | ----------------------------------------------------------------------- |
-| Conservation des signalements bruts | 30 jours, puis suppression                                              |
-| Seuil de publication d'une zone     | 3 contributions distinctes récentes. En dessous : « état inconnu ».     |
-| Durée de validité d'un état         | 2 heures sans nouveau signalement, puis « état inconnu »                |
-| Distinction des contributeurs       | Jeton aléatoire local, renouvelé régulièrement, sans compte ni identité |
-| Liste des zones du Togo             | Source à choisir, avec une licence de réutilisation vérifiée            |
-| Licence des docs                    | CC BY-SA 4.0                                                            |
-| Licence des données publiées        | ODbL 1.0                                                                |
-
-En attendant, le staging utilise uniquement des données fictives et l'écriture reste désactivée en production.
-
-## 3. Périmètre
+## 2. Périmètre du jour 1
 
 **Inclus**
 
-- API : santé, signalements, zones et états des zones.
-- Application web : une carte et un formulaire de signalement.
-- Environnements staging et production.
-- CI/CD, gouvernance GitHub et documentation de contribution.
+- Carte et fiche de zone, avec signalement en un geste.
+- Recherche par nom et localisation facultative.
+- Mise à jour automatique.
+- Lien de partage par zone, pour inviter des voisins à répondre.
+- Envoi différé d'un signalement quand le réseau est coupé, si la page est déjà ouverte.
+- Demande d'ouverture d'une région verrouillée.
+- Page « Comment ça marche », avec les règles de confidentialité, les sources des cartes et le lien vers le formulaire des contributeurs.
+- Tableau de bord privé des mainteneurs.
 
-**Reporté**
+**Exclu** : comptes, notifications, statistiques publiques, historique détaillé, coupures programmées, prédictions, application mobile, capteurs, bot WhatsApp, open data.
 
-- Application mobile, ESP32 et firmware, enregistrement d'appareils, heartbeats.
-- R2, H3, SDK, open data, statistiques, comptes utilisateurs.
-- WebSocket et Durable Objects.
-- Moteur de détection avancé et corrélation de plusieurs sources.
+Ne créer ni dossier vide, ni route factice pour les éléments exclus.
 
-Ne créer ni dossier vide, ni route factice pour les éléments reportés.
+## 3. Carte
 
-## 4. Structure
+- S'ouvre sur la ville de Lomé, ou sur la dernière zone signalée depuis ce téléphone.
+- Met en avant la recherche par nom et « Me localiser ». Beaucoup de quartiers sont trop petits pour être touchés du doigt sans zoomer.
+- Permet d'atteindre sa zone en deux gestes par la recherche, la position ou la dernière zone.
+- Affiche seulement les zones et leurs noms. Pas de routes, de commerces, ni de bâtiments.
+- Laisse dézoomer vers le reste du Togo, verrouillé.
+- Ne charge aucune tuile externe. Le rendu (SVG ou MapLibre) sera choisi pendant la maquette, selon le poids et la fluidité sur un téléphone d'entrée de gamme.
+- Affiche les sources des contours.
+
+### États affichés
+
+| Couleur               | Texte                  |
+| --------------------- | ---------------------- |
+| Bleu                  | Électricité disponible |
+| Jaune                 | Coupure à confirmer    |
+| Orange                | Coupure probable       |
+| Blanc                 | Aucune information     |
+| Gris, avec un cadenas | Pas encore ouvert      |
+
+La couleur n'est jamais le seul moyen de comprendre un état.
+
+### Fiche d'une zone
+
+> **Bè-Kpota**
+> Coupure probable · dernière information il y a 6 min
+> `Pas de courant` `Électricité disponible`
+
+- La fiche montre l'état avant de proposer une action. Le ton est professionnel et neutre.
+- Le participant décrit ce qu'il constate chez lui. Ezo en déduit s'il s'agit d'une coupure.
+- Si ce téléphone a déjà signalé une absence de courant, le premier bouton devient `Toujours pas de courant`.
+- Au premier signalement d'une zone, la fiche conseille de vérifier le disjoncteur et propose de partager le lien de la zone avec des voisins.
+- Une phrase courte précise qu'un logement alimenté par un groupe, une batterie ou du solaire répond « Pas de courant » si le réseau public est absent.
+- Une zone blanche distingue « Pas encore de participants ici » et « Pas d'information récente ».
+- Une zone étendue précise que la coupure peut n'en toucher qu'une partie.
+- Une zone verrouillée propose seulement « Demander l'ouverture ».
+
+## 4. Zones
+
+| Endroit                  | Zones                            | Au lancement | Source                                                        |
+| ------------------------ | -------------------------------- | ------------ | ------------------------------------------------------------- |
+| Ville de Lomé            | 69 quartiers                     | Ouvert       | OpenStreetMap, ODbL                                           |
+| Reste du Grand Lomé      | 10 cantons                       | Ouvert       | [HDX](https://data.humdata.org/dataset/cod-ab-tgo), CC BY-IGO |
+| Environs, jusqu'à Tsévié | Liste à valider avec la maquette | Ouvert       | HDX, CC BY-IGO                                                |
+| Reste du Togo            | Préfectures                      | Verrouillé   | HDX, CC BY-IGO                                                |
+
+- Les mainteneurs gèrent les contours. Des GeoJSON plus précis seront fournis plus tard, avec leur origine et leur licence.
+- Certains cantons sont très étendus, comme Agoè-Nyivé (environ 47 km²). Les découper est la première amélioration à faire.
+- Distinguer les noms présents dans les deux sources, comme Amoutivé et Aflao-Gakli. La recherche affiche aussi la commune ou la préfecture.
+- Garder les données OpenStreetMap et HDX dans deux fichiers séparés, chacun avec sa licence et son attribution. L'AGPL ne couvre que le code.
+- Chaque zone garde un identifiant stable. Si un canton est découpé, l'ancien identifiant est conservé pour l'historique.
+- Les demandes et les ouvertures se font par préfecture, à la main, après vérification des contours et des noms.
+
+## 5. Règles de confiance
+
+Pour chaque zone, seule la **dernière réponse de chaque téléphone** compte, selon l'heure observée, pendant **2 heures**. On obtient deux groupes : « pas de courant » et « disponible ». Un groupe est **récent** si sa dernière réponse a moins de 30 minutes.
+
+| Pas de courant | Disponible | Résultat                                                                                                                |
+| -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 0              | 0          | Aucune information, avec le rappel du dernier état connu                                                                |
+| 0              | 1 ou 2     | Aucune information, avec « Électricité signalée, à confirmer »                                                          |
+| 0              | 3 ou plus  | Électricité disponible                                                                                                  |
+| 1 ou 2         | 0 à 2      | Coupure à confirmer                                                                                                     |
+| 1 ou 2         | 3 ou plus  | Coupure à confirmer si le groupe « pas de courant » est récent, sinon Électricité disponible                            |
+| 3 ou plus      | 0          | Coupure probable                                                                                                        |
+| 3 ou plus      | 1 ou 2     | Coupure probable, avec « Retour de l'électricité à confirmer » si la réponse « disponible » est la plus récente         |
+| 3 ou plus      | 3 ou plus  | Les deux groupes sont récents : Coupure probable, partielle. Sinon : l'état du groupe qui a la réponse la plus récente. |
+
+- Un signalement de retour ne prolonge jamais une coupure.
+- Un téléphone peut signaler dans 3 zones différentes au maximum par heure.
+- Le téléphone envoie l'ancienneté de l'observation, pas son heure. Le serveur calcule l'heure et refuse une ancienneté négative ou supérieure à 24 heures.
+- Un signalement arrivé après plus de 2 heures complète l'historique sans changer la carte.
+- Ces règles sont des fonctions pures. Chaque ligne du tableau et les scénarios suivants deviennent des tests avant le reste du code : coupure longue, retour réel, retour partiel, nouvelle coupure après un retour, réponses étalées, messages tardifs et changement d'avis.
+
+**Limite acceptée.** Sans compte, une personne peut se faire passer pour plusieurs téléphones, par exemple avec des fenêtres privées. Les limites de débit et le masquage par les mainteneurs réduisent l'effet sans l'empêcher.
+
+## 6. Données et vie privée
+
+- Ne jamais demander de nom, de téléphone ou d'adresse dans Ezo.
+- La position GPS sert à trouver la zone sur le téléphone. Elle n'est jamais envoyée. La zone, elle, est transmise.
+- Ezo n'enregistre pas l'adresse IP. Les journaux de requêtes de Cloudflare sont désactivés pour ne pas la conserver. Cloudflare la traite tout de même pour acheminer les requêtes, et la page de confidentialité le dit.
+- Un code aléatoire distingue les téléphones. C'est un pseudonyme, pas un anonymat. Il est effacé des signalements après 30 jours, avec toute clé qui permettrait de les relier.
+- La zone, la réponse, l'heure observée, l'heure de réception et la prise en compte du signalement sont conservées sans limite de durée, à des fins statistiques.
+- Le public voit l'état des zones, dès le premier signalement. Les signalements détaillés sont réservés aux mainteneurs.
+- Une publication future utilisera uniquement des données regroupées, sans les cas trop rares.
+- Les sauvegardes contenant le code sont supprimées après 30 jours au plus.
+- Les inscriptions des contributeurs ne sont jamais reliées aux signalements et n'entrent jamais dans ce dépôt.
+
+### Loi togolaise
+
+La [loi 2019-014](https://www.afapdp.org/wp-content/uploads/2020/02/TOGO-JOS_29_10_2019-64E-ANNEE-N%C2%B026-TER.pdf) prévoit, sauf exceptions, une déclaration et un récépissé avant de traiter des données personnelles (art. 6). Le consentement (art. 14) ne remplace pas cette formalité. Elle encadre aussi l'envoi de données à l'étranger (art. 28), où D1 les stocke.
+
+`tiger-githubb` contacte l'autorité pour le formulaire des contributeurs et pour Ezo. La démarche avance en parallèle du développement et doit être réglée avant d'accepter de vrais signalements.
+
+## 7. Tableau de bord
+
+Une page privée et simple pour les mainteneurs :
+
+- derniers signalements et état des zones ;
+- demandes d'ouverture par préfecture ;
+- ouvrir ou verrouiller une zone ;
+- masquer un signalement ;
+- suspendre tous les signalements en cas d'urgence.
+
+La connexion passe par GitHub, avec une liste de comptes autorisés. Cloudflare Access est écarté, car son inscription demande un moyen de paiement même en gratuit.
+
+Au début, les mainteneurs observent sans intervenir, sauf abus évident. Les limites automatiques restent actives.
+
+## 8. Technique
+
+| Composant | Choix                       |
+| --------- | --------------------------- |
+| Monorepo  | pnpm, TypeScript strict     |
+| API       | Hono sur Cloudflare Workers |
+| Base      | Cloudflare D1 avec Drizzle  |
+| Web       | TanStack Start              |
+| Contrats  | Zod et OpenAPI 3.1          |
+| Tests     | Vitest                      |
 
 ```plaintext
-openvolt/
-├── apps/
-│   ├── api/                  # Hono, schéma Drizzle et migrations D1
-│   └── web/                  # TanStack Start, MapLibre (lot 3)
-├── packages/
-│   └── contracts/            # Schémas Zod partagés
-├── docs/
-│   └── adr/
-├── .github/
-│   ├── workflows/
-│   ├── ISSUE_TEMPLATE/
-│   ├── pull_request_template.md
-│   └── CODEOWNERS
-├── CONTRIBUTING.md
-├── SECURITY.md
-├── LICENSE
-└── README.md
+apps/api/             API, règles de confiance, schéma et migrations
+apps/web/             Carte et tableau de bord
+packages/contracts/   Schémas partagés
 ```
 
-Outils : pnpm Workspaces, TypeScript strict, Zod, Vitest, OpenAPI 3.1 généré depuis les schémas.
+### API
 
-La logique de calcul des états reste dans des fonctions pures, sans dépendance à Cloudflare. Une migration vers PostgreSQL restera possible, mais demandera d'adapter les schémas Drizzle et les migrations.
+| Route                       | Rôle                                  |
+| --------------------------- | ------------------------------------- |
+| `GET /health`               | État du service                       |
+| `GET /v1/zones`             | Zones et statut d'ouverture           |
+| `GET /v1/zones/status`      | État de toutes les zones ouvertes     |
+| `POST /v1/reports`          | Envoyer un signalement                |
+| `POST /v1/opening-requests` | Demander l'ouverture d'une préfecture |
+| `/v1/admin/*`               | Actions du tableau de bord            |
 
-## 5. API
+- Rendre l'envoi idempotent : un signalement réessayé ne compte qu'une fois.
+- Valider toutes les entrées et ne pas journaliser leur contenu.
 
-| Route                                  | Rôle                                                      |
-| -------------------------------------- | --------------------------------------------------------- |
-| `GET /health`                          | État du service et version déployée                       |
-| `POST /v1/reports`                     | Signaler `outage`, `power_on` ou `restored` dans une zone |
-| `GET /v1/zones`                        | Liste des zones                                           |
-| `GET /v1/zones/status?since=<version>` | États modifiés depuis une version                         |
+### Mise à jour de la carte
 
-Règles :
+- L'état n'est pas stocké. Il est calculé à la lecture depuis les réponses des 2 dernières heures, puis gardé en cache 60 secondes. Deux signalements simultanés ne peuvent donc pas figer un état faux.
+- La carte se met à jour toutes les 60 secondes si la dernière zone consultée est coupée, sinon toutes les 3 minutes. Elle s'arrête quand l'onglet est caché et ralentit en cas d'erreur.
+- L'ancienneté des données est toujours visible.
+- Un signalement en attente affiche « Sera envoyé quand vous rouvrirez Ezo ». Les navigateurs mobiles ne permettent pas tous un envoi en arrière-plan.
 
-- Valider toutes les entrées avec Zod et renvoyer des erreurs au format constant.
-- Accepter une zone, jamais une adresse ou des coordonnées précises.
-- Stocker séparément les signalements bruts et les états calculés.
-- Rendre l'envoi idempotent : un signalement réessayé après une perte de réseau ne compte qu'une fois.
-- Enregistrer l'heure d'observation et l'heure de réception.
-- Limiter le débit sans conserver les IP. Rester souple : beaucoup d'abonnés mobiles peuvent partager la même IP.
-- Ne jamais écrire de donnée personnelle dans les logs applicatifs.
+### Tenir pendant un pic
 
-Le calcul V1 est une règle simple et documentée, fondée sur les signalements récents et distincts. Les états possibles sont `outage`, `powered`, `mixed` et `unknown`. En cas de doute, renvoyer `unknown`.
+Une vidéo ou une grande coupure peut amener beaucoup de monde le même jour.
 
-## 6. Mise à jour de la carte
+- La page et les contours sont des fichiers statiques, gratuits et illimités chez Cloudflare. Seule l'API consomme le quota.
+- L'offre gratuite est limitée à [100 000 requêtes par jour](https://developers.cloudflare.com/workers/platform/limits/) pour tout le compte. Environ 5 000 personnes connectées 20 minutes, avec une requête par minute, suffisent à l'atteindre.
+- Si le quota est atteint, la carte reste ouverte et indique que les données ne sont plus à jour.
+- Suivre la consommation avant et après chaque vidéo.
 
-1. Un signalement est enregistré et l'état de sa zone est recalculé.
-2. Si l'état publié change, le numéro de version augmente dans la même transaction.
-3. La carte interroge `/v1/zones/status` toutes les 60 secondes avec sa dernière version connue.
-4. L'API renvoie seulement les zones modifiées, avec `version`, `updatedAt` et `expiresAt`.
-5. À `expiresAt`, la carte affiche « état inconnu » sans attendre une nouvelle réponse.
+### Environnements
 
-Côté interface :
+|         | Staging                | Production                                   |
+| ------- | ---------------------- | -------------------------------------------- |
+| Adresse | `workers.dev`          | `ezo.aristidekarbou.me`                      |
+| API     | `openvolt-api-staging` | `openvolt-api`, sous `/v1` à la même adresse |
+| Base D1 | `openvolt-staging`     | `openvolt-production`                        |
 
-- Suspendre le polling quand l'onglet est caché, puis rafraîchir au retour.
-- Espacer les tentatives en cas d'erreur.
-- Afficher l'ancienneté des données et signaler clairement une perte de connexion.
-- Confirmer immédiatement la réception du signalement à son auteur, sans modifier l'état public avant que le seuil soit atteint.
+- `ezo.koffiledev.com` redirige vers `ezo.aristidekarbou.me`. Son DNS n'est pas chez Cloudflare : la redirection se configure chez l'hébergeur actuel.
+- Un seul Worker sert la page statique et l'API, si TanStack Start le permet simplement en mode statique.
+- Le staging utilise uniquement des données fictives.
+- Tester la restauration de D1, limitée à 7 jours en gratuit. Toute sauvegarde externe reste privée, jamais dans les artefacts GitHub.
 
-Mesurer la consommation avant de réduire l'intervalle. L'offre gratuite de Workers est limitée à environ 100 000 requêtes par jour, une valeur à revérifier au moment du déploiement.
+## 9. Gouvernance et GitHub
 
-## 7. Cloudflare
+- La communauté propose et les mainteneurs, `tiger-githubb` et `koffiledev`, décident publiquement. `tiger-githubb` tranche en cas de blocage.
+- La vie privée, la licence et l'ouverture des données demandent l'accord des deux. Ces règles seront revues quand l'équipe grandira, au plus tard à 4 mainteneurs actifs.
+- `koffiledev` a accès à la base, au tableau de bord et à Cloudflare avant le lancement. Une page de procédure décrit comment suspendre les signalements, restaurer la base et redéployer.
+- Code sous AGPL-3.0. Aucun droit n'est accordé sur les noms et logos OpenVolt et Ezo.
+- `main` est protégée : PR, CI réussie, conversations résolues, squash merge. L'approbation obligatoire sera activée quand `koffiledev` aura accepté son invitation.
+- Une PR qui change l'interface est incomplète sans captures réelles. Voir [CONTRIBUTING.md](../CONTRIBUTING.md).
+- Déploiement automatique en staging depuis `main`. Déploiement manuel et approuvé en production.
+- Secrets dans les environnements GitHub, jamais accessibles aux PR provenant de forks.
 
-| Ressource   | Staging                | Production            |
-| ----------- | ---------------------- | --------------------- |
-| Worker API  | `openvolt-api-staging` | `openvolt-api`        |
-| Base D1     | `openvolt-staging`     | `openvolt-production` |
-| Domaine API | URL `workers.dev`      | `api.openvolt.org`    |
-| Domaine web | URL `workers.dev`      | `app.openvolt.org`    |
+## 10. Réussite
 
-- Ne pas modifier les enregistrements DNS existants ni le site actuel d'`openvolt.org`.
-- Ne pas toucher au projet d'inscriptions. Ses données personnelles ne doivent jamais entrer dans ce dépôt.
-- Documenter et tester la restauration de D1.
-- Prévoir une sauvegarde hors Cloudflare dans un emplacement **privé**. Ne jamais utiliser les artefacts GitHub Actions : le dépôt est public.
-- Documenter où suivre les quotas et quoi faire lorsqu'ils sont atteints.
+Bilan 30 jours après le lancement :
 
-## 8. GitHub
+- au moins 10 quartiers avec des signalements d'au moins 3 téléphones ;
+- au moins 10 coupures probables repérées ;
+- au moins 8 sur 10 correctes parmi celles que des personnes de confiance peuvent vérifier. Elles notent aussi les coupures manquées par Ezo.
 
-**Branches**
+Repère : il faut environ 5 à 8 personnes actives par quartier pour que les coupures soient bien confirmées.
 
-- Renommer `master` en `main`.
-- Travailler sur `feature/*`, `fix/*` et `docs/*`. Pas de branche `develop`.
-- Les contributeurs externes passent par un fork et une Pull Request.
-
-**Protection de `main`**
-
-- PR obligatoire, une approbation, CI réussie, conversations résolues.
-- Pas de push direct, de force push ni de suppression.
-- Squash merge uniquement.
-
-Activer l'approbation obligatoire après que `koffiledev` a accepté l'invitation. GitHub interdit d'approuver sa propre PR : sans deuxième mainteneur actif, tout serait bloqué.
-
-Vérifier chaque règle après configuration. Ne pas déclarer active une règle qui ne l'est pas.
-
-**Workflows**
-
-| Fichier                 | Déclencheur              | Action                                                    |
-| ----------------------- | ------------------------ | --------------------------------------------------------- |
-| `ci.yml`                | PR et `main`             | Lint, types, tests, build, migrations sur une base locale |
-| `deploy-staging.yml`    | CI réussie sur `main`    | Migrations puis déploiement staging, test de `/health`    |
-| `deploy-production.yml` | Manuel, avec approbation | Migrations puis déploiement production, test de `/health` |
-
-- Placer les secrets dans les environnements GitHub `staging` et `production`.
-- Limiter le token Cloudflare aux permissions nécessaires.
-- Ne pas utiliser `pull_request_target` pour exécuter du code provenant d'un fork.
-- Écrire des migrations compatibles avec la version de l'API encore en ligne.
-
-## 9. Pull Requests : preuves obligatoires
-
-Une PR qui modifie une interface ou un comportement visible est **incomplète sans captures réelles** dans sa description :
-
-- avant et après, lorsque c'est pertinent ;
-- desktop et mobile si l'affichage responsive change ;
-- chargement, erreur, succès et vide, lorsque ces états sont concernés ;
-- vidéo ou GIF si une image ne suffit pas ;
-- données fictives uniquement.
-
-Pour le backend ou la documentation, fournir une preuve adaptée : tests, requête et réponse, logs anonymisés ou mesures.
-
-Contenu de `.github/pull_request_template.md` :
-
-```markdown
-## Résumé
-
-Que fait cette PR et pourquoi ?
-
-## Type de changement
-
-- [ ] Fonctionnalité
-- [ ] Correction
-- [ ] Interface
-- [ ] API
-- [ ] Base de données
-- [ ] Documentation
-- [ ] Refactoring
-
-## Preuves
-
-<!-- Interface : captures obligatoires. Autres : tests, requêtes/réponses ou mesures. -->
-
-### Avant
-
-### Après
-
-### Mobile, vidéo ou GIF (si pertinent)
-
-## Vérifications
-
-- [ ] Lint, types, tests et build
-- [ ] Vérification manuelle
-
-## Base de données
-
-- [ ] Aucune modification
-- [ ] Migration incluse et testée
-
-## Impact technique, sécurité et données
-
-## Checklist
-
-- [ ] Captures fournies si le changement est visible
-- [ ] Documentation mise à jour si nécessaire
-- [ ] Aucun secret ni donnée personnelle
-- [ ] Aucun changement sans lien avec la PR
-```
-
-## 10. Licence et attribution
-
-- Ajouter le texte officiel et complet de l'AGPL-3.0 dans `LICENSE`.
-- Ajouter dans le README : `Copyright (C) 2026 tiger-githubb et les contributeurs d'OpenVolt`.
-- Préciser dans `CONTRIBUTING.md` que les contributions sont publiées sous AGPL-3.0.
-- Afficher dans l'application web un lien vers le code source de la version déployée.
-- Indiquer que la licence du code n'accorde aucun droit sur le nom et le logo OpenVolt.
-- Présenter OpenVolt comme un projet sans vocation commerciale, sans affirmer que la licence interdit l'usage commercial.
+Ce sont des objectifs de départ, pas des standards.
 
 ## 11. Ordre d'exécution
 
-**Lot 1 : dépôt**
+1. **Fondation.** Faite : monorepo, CI, licence, gouvernance.
+2. **Maquette.** Carte et fiche de zone, à valider avant tout code de l'application.
+3. **Zones.** Assembler et vérifier les contours.
+4. **API.** Contrats, base, règles de confiance, routes et tests. Déploiement en staging.
+5. **Web.** Carte, fiche, recherche, localisation, partage, envoi différé, tableau de bord.
+6. **Lancement.** Démarche légale réglée, accès de Koffi vérifié, essai avec quelques proches, production, puis vidéos.
 
-1. Vérifier les accès GitHub et Cloudflare. Lister ce qui manque.
-2. Conserver les docs actuelles et les aligner sur ce brief : phase du projet, Hono + D1, roadmap.
-3. Ajouter la licence, les guides et un ADR pour la stack.
-4. Initialiser le monorepo, la CI et les templates.
-5. Renommer la branche, inviter Koffi et activer les protections.
+Avant le lancement, demander confirmation pour modifier un DNS ou ouvrir l'écriture en production.
 
-**Lot 2 : API**
+## 12. Roadmap
 
-1. Créer les contrats, le schéma D1 et les migrations.
-2. Développer les quatre routes et leurs tests.
-3. Déployer et vérifier le staging, puis la production avec l'écriture désactivée.
+1. Carte et tableau de bord
+2. Notifications quand une coupure touche une zone suivie
+3. Historique et statistiques par zone
+4. Coupures programmées, publiées par la société d'électricité. Elle ne peut ni modifier ni masquer les signalements.
+5. Risque de coupure, seulement avec plusieurs mois de données et si la méthode fait mieux qu'une moyenne simple
+6. Application mobile
+7. Capteurs et autres sources
 
-**Lot 3 : carte**
+Les régions s'ouvrent en parallèle, selon les demandes.
 
-1. Choisir un fond de carte gratuit dont les conditions conviennent au projet.
-2. Développer la carte, le formulaire et le polling.
-3. Vérifier sur mobile et avec une connexion lente.
-4. Déployer en staging, puis en production.
+## 13. Points à fournir ou à vérifier
 
-**Ouverture aux vrais signalements** : seulement après validation de la section 2.
-
-## 12. Critères de réussite
-
-- [ ] Un nouveau contributeur peut lancer le projet en suivant uniquement `CONTRIBUTING.md`.
-- [ ] La CI passe et bloque réellement une PR en échec.
-- [ ] Un push direct sur `main` est refusé.
-- [ ] Une PR depuis un fork n'a accès à aucun secret.
-- [ ] Staging et production utilisent des bases distinctes.
-- [ ] En staging, trois signalements fictifs distincts changent la carte ouverte dans un autre navigateur en 60 secondes environ, sans rechargement.
-- [ ] Un signalement isolé ne modifie pas l'état public.
-- [ ] Un état expiré redevient « inconnu ».
-- [ ] Une restauration de D1 a été testée en staging.
-
-## 13. Règles de conduite
-
-- Pas de microservices, Kubernetes, Redis, MQTT, VPS ni service payant.
-- Pas de fonctionnalité non demandée.
-- Exécuter réellement les installations, tests, builds et déploiements autorisés.
-- Demander les accès manquants. Ne pas contourner les contrôles.
-- Demander confirmation avant d'inviter une personne, de modifier le DNS ou d'ouvrir l'écriture en production.
-- Terminer chaque lot par un rapport court : ce qui est vérifié, ce qui reste à faire et ce qui bloque.
+- Lien du formulaire des contributeurs.
+- GeoJSON plus précis des mainteneurs.
+- Liste des zones ouvertes autour du Grand Lomé.
+- Existence d'un signalement de coupure dans les applications de la société d'électricité.
+- Usage du nom OpenVolt : `openvolt.org` est enregistré depuis 2022 et n'est pas utilisé par ce projet.
+- Relecture d'une future version en éwé par des locuteurs. Le jour 1 est en français, avec des textes prêts à être traduits.

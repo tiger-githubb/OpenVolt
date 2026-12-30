@@ -13,6 +13,12 @@ import { ZoneMap } from "./map/zone-map";
 import { OutageList } from "./outages/outage-list";
 import { HidePanelButton, ShowPanelButton } from "./panel-toggle";
 import { ReportPanel } from "./report/report-panel";
+import {
+  clearSharedLink,
+  type SharedLink,
+  useSharedLink,
+} from "./share/shared-link";
+import { UnknownLinkNotice } from "./share/unknown-link-notice";
 import { texts } from "./texts";
 import { ColorSample } from "./zone-status/color-sample";
 import { DataAge } from "./zone-status/data-age";
@@ -35,6 +41,17 @@ type CommonStep =
 
 type ChosenStep = CommonStep | { name: "home" };
 type Step = CommonStep | { name: "home"; zone: Zone };
+
+/** La zone du lien est à confirmer à la première visite, puis à consulter. */
+function findLinkedStep(
+  homeZone: Zone | null | undefined,
+  link: SharedLink,
+): ChosenStep {
+  if (link.name === "unknown") {
+    return { name: "home" };
+  }
+  return { name: homeZone ? "visit" : "confirm", zone: link.zone };
+}
 
 /** L'étape affichée. Sans zone définie, on ne peut que choisir ou confirmer. */
 function findStep(
@@ -86,18 +103,25 @@ export function HomePage() {
   const homeZone = useHomeZone();
   /** Vide tant que la personne n'a rien fait : la zone retenue décide. */
   const [chosenStep, setChosenStep] = useState<ChosenStep>();
+  /** Un lien partagé passe devant, jusqu'au prochain geste. */
+  const link = useSharedLink();
   /** Un onglet garde le clavier : on continue avec les flèches. */
   const [takesFocus, setTakesFocus] = useState(false);
   const [panel, setPanel] = useState<PanelVisibility>("shown");
   const isPanelHidden = panel === "hidden";
-  const step = findStep(homeZone, chosenStep);
+  const step = findStep(
+    homeZone,
+    link ? findLinkedStep(homeZone, link) : chosenStep,
+  );
   const setStep = (next: ChosenStep) => {
+    clearSharedLink();
     setChosenStep(next);
     setTakesFocus(true);
     setPanel("shown");
   };
   const showTab = (tab: HomeTab) => {
     const tabStart: ChosenStep = { name: tab };
+    clearSharedLink();
     setChosenStep(tabStart);
     setTakesFocus(false);
   };
@@ -129,6 +153,9 @@ export function HomePage() {
               />
             }
           >
+            {step && link?.name === "unknown" ? (
+              <UnknownLinkNotice hasHomeZone={Boolean(homeZone)} />
+            ) : null}
             <DataAge state={state} />
             <CurrentStep
               step={step}
@@ -136,7 +163,7 @@ export function HomePage() {
               state={state}
               onRetry={retry}
               onReceipt={applyReceipt}
-              takesFocus={takesFocus}
+              takesFocus={link ? link.name === "zone" : takesFocus}
               onStep={setStep}
             />
           </HomeTabs>

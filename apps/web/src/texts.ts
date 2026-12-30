@@ -145,6 +145,14 @@ export const texts = {
       },
     },
   },
+  share: {
+    unknownLink: {
+      title: "Ce lien ne mène à aucune zone",
+      advice:
+        "Il est incomplet ou sa zone n’existe plus. Choisissez votre zone.",
+      homeAdvice: "Il est incomplet ou sa zone n’existe plus. Voici Ma zone.",
+    },
+  },
   legend: {
     title: "Légende et infos",
     name: "Légende",

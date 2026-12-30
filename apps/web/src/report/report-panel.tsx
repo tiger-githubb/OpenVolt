@@ -5,6 +5,7 @@ import type {
 } from "@openvolt/core/api";
 import {
   type Answer,
+  MILLISECONDS_PER_MINUTE,
   REPORT_LIFETIME_MINUTES,
 } from "@openvolt/core/confidence";
 import type { Zone } from "@openvolt/core/zones";
@@ -17,7 +18,11 @@ import type { ZoneStatusesState } from "../zone-status/zone-statuses";
 import { type LastAnswer, useLastAnswer } from "./last-answers";
 import { Notice } from "./notice";
 import { Question } from "./question";
-import { type Step, useReportStep } from "./report-step";
+import {
+  findReplacedSubmission,
+  type Step,
+  useReportStep,
+} from "./report-step";
 
 type ReportPanelProps = {
   zone: Zone;
@@ -50,9 +55,8 @@ function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
   const { step, setStep, send } = useReportStep(onReceipt);
   const now = usePhoneTime();
   const lastAnswer = useLastAnswer(status.id, now);
-  const isCorrecting =
-    step.name === "correcting" ||
-    (step.name === "sending" && step.report.replacesSubmissionId !== undefined);
+  const replacesSubmissionId = findReplacedSubmission(step);
+  const isCorrecting = replacesSubmissionId !== undefined;
 
   const answerQuestion = (answer: Answer) => {
     void send({
@@ -60,7 +64,7 @@ function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
       zoneId: status.id,
       answer,
       observedAt: Date.now(),
-      replacesSubmissionId: isCorrecting ? lastAnswer?.submissionId : undefined,
+      replacesSubmissionId,
     });
   };
 
@@ -69,7 +73,7 @@ function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
       <FailedReport
         onRetry={() => void send(step.report)}
         onChange={() => {
-          setStep({ name: "ready" });
+          setStep({ name: "answering", replacesSubmissionId });
         }}
       />
     );
@@ -80,25 +84,23 @@ function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
 
   return (
     <>
-      {isCorrecting ? null : (
-        <LastResult
-          step={step}
-          lastAnswer={lastAnswer}
-          status={status}
-          now={now}
-          onCorrect={() => {
-            setStep({ name: "correcting" });
-          }}
-        />
-      )}
+      <LastResult
+        step={step}
+        lastAnswer={isCorrecting ? undefined : lastAnswer}
+        status={status}
+        now={now}
+        onCorrect={(submissionId) => {
+          setStep({ name: "answering", replacesSubmissionId: submissionId });
+        }}
+      />
       <Question
         isHome={isHome}
         isAfterOutage={lastAnswer?.answer === "outage" && !isCorrecting}
         isSending={step.name === "sending"}
-        takesFocus={step.name === "correcting"}
+        takesFocus={step.name === "answering"}
         onAnswer={answerQuestion}
       />
-      {step.name === "correcting" ? (
+      {isCorrecting && step.name !== "sending" ? (
         <Button
           variant="outline"
           onClick={() => {
@@ -159,7 +161,7 @@ type LastResultProps = {
   lastAnswer: LastAnswer | undefined;
   status: ZoneStatus;
   now: number;
-  onCorrect: () => void;
+  onCorrect: (submissionId: string) => void;
 };
 
 /** Le refus de l'envoi, ou la réponse de ce téléphone déjà prise en compte. */
@@ -171,9 +173,9 @@ function LastResult(props: LastResultProps) {
   if (!lastAnswer) {
     return null;
   }
-  const { answer, observedAt } = lastAnswer;
+  const { submissionId, answer, observedAt } = lastAnswer;
   // Au-delà, corriger fausserait l'historique sans changer la carte.
-  if (now - observedAt > REPORT_LIFETIME_MINUTES * 60_000) {
+  if (now - observedAt > REPORT_LIFETIME_MINUTES * MILLISECONDS_PER_MINUTE) {
     return null;
   }
   const isAlone = answer === "outage" && status.outage.count <= 1;
@@ -187,7 +189,12 @@ function LastResult(props: LastResultProps) {
         <p>{describeOwnAnswer(answer, observedAt, now)}</p>
         {isAlone ? <p>{texts.report.checkBreaker}</p> : null}
       </Notice>
-      <Button variant="outline" onClick={onCorrect}>
+      <Button
+        variant="outline"
+        onClick={() => {
+          onCorrect(submissionId);
+        }}
+      >
         {texts.report.correct}
       </Button>
     </div>

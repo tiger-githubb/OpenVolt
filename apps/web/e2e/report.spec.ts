@@ -259,6 +259,7 @@ test("après un échec, on peut choisir une autre réponse", async ({ page }) =>
   await findButton(page, "Changer de réponse").click();
 
   await expect(findNotice(page, FAILED)).toHaveCount(0);
+  await expect(findQuestion(page)).toBeFocused();
   await expect(findButton(page, YES)).toBeVisible();
 });
 
@@ -281,6 +282,60 @@ for (const [status, code, title] of [
     await expect(findPanel(page).getByText("Aucune information")).toBeVisible();
   });
 }
+
+const findQuestion = (page: Page) =>
+  findPanel(page).getByRole("heading", { name: /^Avez-vous du courant/ });
+
+/** Répond « Non », puis essaie de corriger en « Oui ». */
+async function correctAnswer(page: Page) {
+  await openWithHomeZone(page, BE_KPOTA);
+  await findButton(page, NO).click();
+  await findButton(page, "Corriger ma réponse").click();
+  await findButton(page, YES).click();
+}
+
+test("après l'échec d'une correction, changer de réponse corrige toujours", async ({
+  page,
+}) => {
+  const received = await simulateReports(page, (route, submission) =>
+    submission.answer === "power"
+      ? route.abort()
+      : acceptReport(route, { id: BE_KPOTA, ...outage(1) }),
+  );
+  await correctAnswer(page);
+  await findButton(page, "Changer de réponse").click();
+
+  await expect(findQuestion(page)).toBeFocused();
+  await expect(findButton(page, STILL_NO)).toHaveCount(0);
+  await expect(findButton(page, "Garder ma réponse")).toBeVisible();
+  await findButton(page, NO).click();
+  await expect(findNotice(page, CONFIRMED)).toBeFocused();
+  expect(received.map((report) => report.replacesSubmissionId)).toEqual([
+    undefined,
+    received[0]?.submissionId,
+    received[0]?.submissionId,
+  ]);
+});
+
+test("après le refus d'une correction, la réponse suivante corrige toujours", async ({
+  page,
+}) => {
+  const received = await simulateReports(page, (route, submission) =>
+    submission.answer === "power"
+      ? refuse(route, 400, "invalid_age")
+      : acceptReport(route, { id: BE_KPOTA, ...outage(1) }),
+  );
+  await correctAnswer(page);
+
+  await expect(
+    findNotice(page, "Votre réponse est trop ancienne"),
+  ).toBeFocused();
+  await expect(findButton(page, STILL_NO)).toHaveCount(0);
+  await expect(findButton(page, "Garder ma réponse")).toBeVisible();
+  await findButton(page, NO).click();
+  await expect(findNotice(page, CONFIRMED)).toBeFocused();
+  expect(received[2]?.replacesSubmissionId).toBe(received[0]?.submissionId);
+});
 
 test("une correction refusée laisse répondre à nouveau", async ({ page }) => {
   await simulateReports(page, (route, { replacesSubmissionId }) =>

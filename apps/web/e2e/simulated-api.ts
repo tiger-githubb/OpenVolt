@@ -99,12 +99,16 @@ export async function simulateReports(
 }
 
 /** Ouvre Ezo comme une personne qui a déjà défini sa zone. */
-export async function openWithHomeZone(page: Page, zoneId: string) {
+export async function openWithHomeZone(
+  page: Page,
+  zoneId: string,
+  address = "/",
+) {
   await page.addInitScript((id) => {
     localStorage.setItem("ezo.home-zone", id);
   }, zoneId);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto(address);
 }
 
 /** Chaque parcours part d'une API simulée, où personne n'a encore répondu. */

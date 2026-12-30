@@ -1,4 +1,3 @@
-import type { ReportReceipt } from "@openvolt/core/api";
 import type { Zone } from "@openvolt/core/zones";
 import { Button } from "@openvolt/ui/components/button";
 import { Card, CardContent, CardFooter } from "@openvolt/ui/components/card";
@@ -11,6 +10,8 @@ import { ZoneConfirmation } from "./home-zone/zone-confirmation";
 import { MapLegend } from "./map/map-legend";
 import { ZoneMap } from "./map/zone-map";
 import { OutageList } from "./outages/outage-list";
+import { OtherZonesNews } from "./report/report-news";
+import { type ReportOutbox, useReportOutbox } from "./report/report-outbox";
 import { ReportPanel } from "./report/report-panel";
 import { texts } from "./texts";
 import { DataAge } from "./zone-status/data-age";
@@ -85,6 +86,13 @@ function findShownZone(step: Step | undefined) {
   return step && "zone" in step ? step.zone : undefined;
 }
 
+/** La zone dont la fiche est ouverte, avec ses réponses. */
+function findSheetZoneId(step: Step | undefined) {
+  return step?.name === "home" || step?.name === "visit"
+    ? step.zone.id
+    : undefined;
+}
+
 /** Le panneau est en bas sur téléphone, à gauche sur ordinateur. */
 export function HomePage() {
   const homeZone = useHomeZone();
@@ -108,6 +116,7 @@ export function HomePage() {
     isEnabled: Boolean(homeZone),
     watchedIds: [homeZone?.id, shownZone?.id],
   });
+  const outbox = useReportOutbox(applyReceipt);
   const isDefiningHome = step?.name === "choose" || step?.name === "confirm";
 
   return (
@@ -120,12 +129,16 @@ export function HomePage() {
             onShow={showTab}
           >
             <DataAge state={state} />
+            <OtherZonesNews
+              outbox={outbox}
+              shownZoneId={findSheetZoneId(step)}
+            />
             <CurrentStep
               step={step}
               homeZone={homeZone}
               state={state}
               onRetry={retry}
-              onReceipt={applyReceipt}
+              outbox={outbox}
               takesFocus={takesFocus}
               onStep={setStep}
             />
@@ -165,7 +178,7 @@ type CurrentStepProps = {
   homeZone: Zone | null | undefined;
   state: ZoneStatusesState;
   onRetry: () => void;
-  onReceipt: (receipt: ReportReceipt) => void;
+  outbox: ReportOutbox;
   takesFocus: boolean;
   onStep: (step: ChosenStep) => void;
 };
@@ -240,7 +253,7 @@ type ZoneStepProps = Omit<CurrentStepProps, "step" | "homeZone"> & {
 };
 
 function ZoneStep(props: ZoneStepProps) {
-  const { step, state, takesFocus, onRetry, onReceipt, onStep } = props;
+  const { step, state, takesFocus, onRetry, outbox, onStep } = props;
   const { zone } = step;
   const isHome = step.name === "home";
   const lastAction = findLastAction(step);
@@ -258,7 +271,7 @@ function ZoneStep(props: ZoneStepProps) {
           zone={zone}
           isHome={isHome}
           state={state}
-          onReceipt={onReceipt}
+          outbox={outbox}
         />
         <Button
           variant="outline"

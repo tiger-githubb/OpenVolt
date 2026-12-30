@@ -34,8 +34,8 @@ function isRemembered({ observedAt }: LastAnswer, now: number) {
   return now - observedAt <= MEMORY_MILLISECONDS;
 }
 
-/** Sans réponse, oublie celle de la zone. */
-export function saveLastAnswer(zoneId: string, answer?: LastAnswer) {
+/** Remplace la réponse retenue dans la zone, ou l'oublie. */
+function writeLastAnswer(zoneId: string, answer?: LastAnswer) {
   const others = Object.entries(parseAnswers(storedAnswers.read())).filter(
     ([id, other]) => id !== zoneId && isRemembered(other, Date.now()),
   );
@@ -43,6 +43,27 @@ export function saveLastAnswer(zoneId: string, answer?: LastAnswer) {
   storedAnswers.write(
     JSON.stringify(answer ? { ...answers, [zoneId]: answer } : answers),
   );
+}
+
+/** Ignore une réponse donnée avant celle qui est déjà retenue. */
+export function saveLastAnswer(zoneId: string, answer: LastAnswer) {
+  const known = parseAnswers(storedAnswers.read())[zoneId];
+  // Une heure à venir vient d'un téléphone qui était mal réglé.
+  const isOutdated =
+    known !== undefined &&
+    known.observedAt > answer.observedAt &&
+    known.observedAt <= Date.now();
+  if (!isOutdated) {
+    writeLastAnswer(zoneId, answer);
+  }
+}
+
+/** Oublie une réponse qui ne peut plus être corrigée. */
+export function forgetLastAnswer(zoneId: string, submissionId?: string) {
+  const known = parseAnswers(storedAnswers.read())[zoneId];
+  if (known?.submissionId === submissionId) {
+    writeLastAnswer(zoneId);
+  }
 }
 
 /** La dernière réponse de ce téléphone dans une zone. */

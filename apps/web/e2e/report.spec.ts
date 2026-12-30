@@ -26,7 +26,7 @@ const NO = "Non, pas de courant";
 const STILL_NO = "Toujours pas de courant";
 const RETURNED = "Le courant est revenu";
 const CONFIRMED = "Votre réponse est prise en compte";
-const FAILED = "Votre réponse n’a pas pu être envoyée";
+const FAILED = "Sera envoyé quand vous rouvrirez Ezo";
 const BREAKER = /Vérifiez votre disjoncteur/;
 
 const outage = (count: number) =>
@@ -248,8 +248,8 @@ test("un nouvel essai tardif envoie l'ancienneté réelle du constat", async ({
   isFailing = false;
   await findButton(page, "Réessayer").click();
   await expect(findNotice(page, CONFIRMED)).toContainText(/il y a 10\smin/);
-  expect(received[1]?.ageSeconds).toBeGreaterThanOrEqual(630);
-  expect(received[1]?.ageSeconds).toBeLessThan(650);
+  expect(received.at(-1)?.ageSeconds).toBeGreaterThanOrEqual(630);
+  expect(received.at(-1)?.ageSeconds).toBeLessThan(650);
 });
 
 test("après un échec, on peut choisir une autre réponse", async ({ page }) => {

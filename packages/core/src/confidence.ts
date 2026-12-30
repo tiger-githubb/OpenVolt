@@ -94,8 +94,21 @@ export function evaluateZone(
   const counted = keepLatestByPhone(
     reports.filter(({ observedAt }) => observedAt >= oldest),
   );
-  const outage = groupAnswers(counted, "outage");
-  const power = groupAnswers(counted, "power");
+  return evaluateGroups(
+    {
+      outage: groupAnswers(counted, "outage"),
+      power: groupAnswers(counted, "power"),
+    },
+    now,
+  );
+}
+
+type Groups = Record<Answer, AnswerGroup>;
+
+/** L'état d'une zone dont on ne connaît que les deux groupes de réponses. */
+export function evaluateGroups(groups: Groups, now: Date): ZoneEvaluation {
+  const outage = dropExpired(groups.outage, now);
+  const power = dropExpired(groups.power, now);
   const decision = decide({ outage, power, now });
   return {
     isPartial: false,
@@ -107,7 +120,13 @@ export function evaluateZone(
   };
 }
 
-type Groups = Record<Answer, AnswerGroup>;
+/** Quand sa dernière réponse ne compte plus, aucune du groupe ne compte. */
+function dropExpired(group: AnswerGroup, now: Date): AnswerGroup {
+  const { lastObservedAt } = group;
+  return lastObservedAt && lastObservedAt < findOldestCountedTime(now)
+    ? { count: 0, lastObservedAt: null }
+    : group;
+}
 
 /** Suit le tableau du brief, ligne par ligne. */
 function decide({ outage, power, now }: Groups & { now: Date }): Decision {

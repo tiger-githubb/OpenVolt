@@ -19,7 +19,6 @@ import {
 } from "../texts";
 import { ColorSample } from "./color-sample";
 import { LockedNotice } from "./locked-notice";
-import { usePhoneTime } from "./phone-time";
 import { findStatusFill, isLocked } from "./zone-fill";
 import type { ZoneStatusesState } from "./zone-statuses";
 
@@ -36,13 +35,7 @@ export function ZoneStateSummary(props: ZoneStateSummaryProps) {
   const status = statuses?.byId.get(zone.id);
 
   if (statuses && status) {
-    return (
-      <OpenZoneState
-        zone={zone}
-        status={status}
-        clockGapMilliseconds={statuses.clockGapMilliseconds}
-      />
-    );
+    return <OpenZoneState zone={zone} status={status} now={statuses.now} />;
   }
   // Une préfecture est verrouillée, même si l'API ne répond pas.
   const isZoneLocked = isLocked(zone, statuses?.byId);
@@ -85,13 +78,11 @@ export function FailedStatuses({ onRetry }: { onRetry: () => void }) {
 type OpenZoneStateSummaryProps = {
   zone: Zone;
   status: ZoneStatus;
-  clockGapMilliseconds: number;
+  now: number;
 };
 
 function OpenZoneState(props: OpenZoneStateSummaryProps) {
-  const { zone, status, clockGapMilliseconds } = props;
-  const now = usePhoneTime() + clockGapMilliseconds;
-
+  const { zone, status, now } = props;
   return (
     <div className="flex flex-col gap-2">
       <p className="flex items-center gap-2 text-lg font-semibold">

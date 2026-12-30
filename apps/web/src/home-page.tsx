@@ -13,6 +13,7 @@ import { ZoneMap } from "./map/zone-map";
 import { OutageList } from "./outages/outage-list";
 import { ReportPanel } from "./report/report-panel";
 import { texts } from "./texts";
+import { DataAge } from "./zone-status/data-age";
 import { ZoneSheet } from "./zone-status/zone-sheet";
 import {
   useZoneStatuses,
@@ -80,6 +81,10 @@ function leadsBackToOutages(step: Step | undefined) {
   );
 }
 
+function findShownZone(step: Step | undefined) {
+  return step && "zone" in step ? step.zone : undefined;
+}
+
 /** Le panneau est en bas sur téléphone, à gauche sur ordinateur. */
 export function HomePage() {
   const homeZone = useHomeZone();
@@ -97,9 +102,11 @@ export function HomePage() {
     setChosenStep(tabStart);
     setTakesFocus(false);
   };
+  const shownZone = findShownZone(step);
   // Avant le choix de sa zone, l'état des zones n'est ni demandé ni affiché.
   const { state, retry, applyReceipt } = useZoneStatuses({
     isEnabled: Boolean(homeZone),
+    watchedIds: [homeZone?.id, shownZone?.id],
   });
   const isDefiningHome = step?.name === "choose" || step?.name === "confirm";
 
@@ -112,6 +119,7 @@ export function HomePage() {
             tab={homeZone && step ? findTab(step) : undefined}
             onShow={showTab}
           >
+            <DataAge state={state} />
             <CurrentStep
               step={step}
               homeZone={homeZone}
@@ -135,7 +143,7 @@ export function HomePage() {
       <ZoneMap
         statuses={state.status === "ready" ? state.statuses.byId : undefined}
         homeZone={homeZone}
-        shownZone={step && "zone" in step ? step.zone : undefined}
+        shownZone={shownZone}
         onPick={(zone) => {
           setStep(
             isDefiningHome

@@ -87,6 +87,7 @@ export const texts = {
     loading: "Chargement de l’état des zones…",
     failed: "L’état des zones n’a pas pu être chargé",
     retry: "Réessayer",
+    outdated: "Les données ne sont plus à jour.",
     lockedExplanation:
       "Les réponses des habitants n’y sont pas encore acceptées. Vous pouvez consulter le reste de la carte.",
     unknown: "On ne sait pas s’il y a du courant.",
@@ -244,6 +245,11 @@ export function describeAge(time: number, now: number) {
   }
   const days = Math.floor(minutes / MINUTES_PER_DAY);
   return `il y a ${days}\u00a0${days === 1 ? "jour" : "jours"}`;
+}
+
+/** De quand datent les données affichées. */
+export function describeDataAge(time: number, now: number) {
+  return `Mise à jour ${describeAge(time, now)}`;
 }
 
 type AnswerGroup = ZoneStatus["outage"];

@@ -11,6 +11,7 @@ import {
 import type { Zone } from "@openvolt/core/zones";
 import { Button } from "@openvolt/ui/components/button";
 import { CircleAlert, CircleCheck, CirclePause } from "lucide-react";
+import { useState } from "react";
 
 import { describeOwnAnswer, texts } from "../texts";
 import { usePhoneTime } from "../zone-status/phone-time";
@@ -41,18 +42,32 @@ export function ReportPanel({ zone, state, ...props }: ReportPanelProps) {
   return statuses?.areReportsSuspended ? (
     <SuspendedNotice takesFocus={false} />
   ) : (
-    <OpenReportPanel status={status} {...props} />
+    <OpenReportPanel
+      status={status}
+      calculatedAt={statuses?.calculatedAt}
+      {...props}
+    />
   );
 }
 
 type OpenReportPanelProps = {
   status: ZoneStatus;
+  calculatedAt: string | undefined;
   isHome: boolean;
   onReceipt: (receipt: ReportReceipt) => void;
 };
 
-function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
+function OpenReportPanel(props: OpenReportPanelProps) {
+  const { status, calculatedAt, isHome, onReceipt } = props;
   const { step, setStep, send } = useReportStep(onReceipt);
+  // La mise à jour suivante dit si les réponses sont encore suspendues.
+  const [checkedAt, setCheckedAt] = useState(calculatedAt);
+  if (checkedAt !== calculatedAt) {
+    setCheckedAt(calculatedAt);
+    if (isSuspension(step)) {
+      setStep({ name: "ready" });
+    }
+  }
   const now = usePhoneTime();
   const lastAnswer = useLastAnswer(status.id, now);
   const replacesSubmissionId = findReplacedSubmission(step);
@@ -78,7 +93,7 @@ function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
       />
     );
   }
-  if (step.name === "refused" && step.code === "reports_suspended") {
+  if (isSuspension(step)) {
     return <SuspendedNotice takesFocus />;
   }
 
@@ -112,6 +127,10 @@ function OpenReportPanel({ status, isHome, onReceipt }: OpenReportPanelProps) {
       ) : null}
     </>
   );
+}
+
+function isSuspension(step: Step) {
+  return step.name === "refused" && step.code === "reports_suspended";
 }
 
 type FailedReportProps = { onRetry: () => void; onChange: () => void };

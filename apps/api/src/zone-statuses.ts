@@ -1,6 +1,6 @@
+import { writeGroup } from "@openvolt/core/aging";
 import type { ZoneStatus, ZoneStatusList } from "@openvolt/core/api";
 import {
-  type AnswerGroup,
   evaluateZone,
   findOldestCountedTime,
   type Report,
@@ -105,10 +105,6 @@ async function readDatabase(d1: D1Database, now: Date) {
   };
 }
 
-function writeGroup({ count, lastObservedAt }: AnswerGroup) {
-  return { count, lastObservedAt: lastObservedAt?.toISOString() ?? null };
-}
-
 function writeLastReport({ answer, observedAt }: LastReport) {
   return { answer, observedAt: observedAt.toISOString() };
 }
@@ -153,11 +149,18 @@ export function selectZoneReports(
   ] as const;
 }
 
+export type CalculatedStatuses = Omit<ZoneStatusList, "sentAt">;
+
+/** À appeler à l'envoi : l'état calculé peut sortir du cache. */
+export function stampSending(statuses: CalculatedStatuses): ZoneStatusList {
+  return { ...statuses, sentAt: new Date().toISOString() };
+}
+
 /** Calcule l'état des zones ouvertes. */
 export async function calculateZoneStatuses(
   d1: D1Database,
   now: Date,
-): Promise<ZoneStatusList> {
+): Promise<CalculatedStatuses> {
   const stored = await readDatabase(d1, now);
 
   return {

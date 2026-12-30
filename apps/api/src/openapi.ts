@@ -32,7 +32,8 @@ sharedSchemas.add(zoneStatusSchema, {
 });
 sharedSchemas.add(zoneStatusListSchema, {
   id: "ZoneStatusList",
-  description: "L'état des zones ouvertes, calculé à l'heure indiquée.",
+  description:
+    "L'état des zones ouvertes, calculé à `calculatedAt` et gardé 60 secondes. `sentAt` est l'heure du serveur à l'envoi de la réponse.",
 });
 sharedSchemas.add(reportSubmissionSchema, {
   id: "ReportSubmission",

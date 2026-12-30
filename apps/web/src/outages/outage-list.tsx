@@ -13,7 +13,6 @@ import { PanelTitle } from "../panel-title";
 import { SuspendedNotice } from "../report/report-panel";
 import { describeAnswers, describeState, texts } from "../texts";
 import { ColorSample } from "../zone-status/color-sample";
-import { usePhoneTime } from "../zone-status/phone-time";
 import { findStatusFill } from "../zone-status/zone-fill";
 import {
   FailedStatuses,
@@ -54,7 +53,6 @@ type KnownOutagesProps = {
 };
 
 function KnownOutages({ statuses, onOpen }: KnownOutagesProps) {
-  const now = usePhoneTime() + statuses.clockGapMilliseconds;
   const outages = listOutages([...statuses.byId.values()]);
 
   return (
@@ -79,7 +77,7 @@ function KnownOutages({ statuses, onOpen }: KnownOutagesProps) {
                 <OutageItem
                   zone={zone}
                   status={status}
-                  now={now}
+                  now={statuses.now}
                   onOpen={onOpen}
                 />
               </li>

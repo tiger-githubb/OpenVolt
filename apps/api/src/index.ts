@@ -11,7 +11,11 @@ import { authRoutes } from "./admin/auth-routes";
 import type { Bindings } from "./bindings";
 import { describeApi } from "./openapi";
 import { receiveReport, REFUSALS } from "./reports";
-import { calculateZoneStatuses } from "./zone-statuses";
+import {
+  type CalculatedStatuses,
+  calculateZoneStatuses,
+  stampSending,
+} from "./zone-statuses";
 import { listZones } from "./zones";
 
 const STATUS_CACHE_SECONDS = 60;
@@ -32,7 +36,7 @@ app.get("/v1/zones/status", async (c) => {
   // Le navigateur ne garde rien : l'état aurait alors jusqu'à deux minutes.
   c.header("cache-control", "no-store");
   if (cached) {
-    return c.json(await cached.json());
+    return c.json(stampSending(await cached.json<CalculatedStatuses>()));
   }
 
   const statuses = await calculateZoneStatuses(c.env.DB, new Date());
@@ -40,7 +44,7 @@ app.get("/v1/zones/status", async (c) => {
     headers: { "cache-control": `max-age=${STATUS_CACHE_SECONDS}` },
   });
   c.executionCtx.waitUntil(caches.default.put(cacheKey, copy));
-  return c.json(statuses);
+  return c.json(stampSending(statuses));
 });
 
 function refuseReport(c: Context, code: ReportRefusal) {

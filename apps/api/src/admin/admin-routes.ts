@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import * as z from "zod/mini";
 
 import type { Bindings } from "../bindings";
-import { calculateZoneStatuses } from "../zone-statuses";
+import { calculateZoneStatuses, stampSending } from "../zone-statuses";
 import { listDetailedReports } from "./detailed-reports";
 import { forbidStorage, requireMaintainer } from "./session";
 
@@ -33,5 +33,5 @@ adminRoutes.get("/reports", async (c) => {
 
 /** Sans le cache public, pour voir aussitôt l'effet d'une action. */
 adminRoutes.get("/zones/status", async (c) =>
-  c.json(await calculateZoneStatuses(c.env.DB, new Date())),
+  c.json(stampSending(await calculateZoneStatuses(c.env.DB, new Date()))),
 );

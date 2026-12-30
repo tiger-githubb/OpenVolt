@@ -87,6 +87,21 @@ afterEach(() => {
 });
 
 describe("POST /v1/reports", () => {
+  it("date le nouvel état d'après l'enregistrement, pas avant", async () => {
+    // Un état lu juste avant l'enregistrement ignore cette réponse : il doit
+    // porter une heure plus ancienne, pour que le téléphone l'écarte.
+    const batch = env.DB.batch.bind(env.DB);
+    vi.spyOn(env.DB, "batch").mockImplementation(
+      async <T>(statements: D1PreparedStatement[]) => {
+        const results = await batch<T>(statements);
+        vi.setSystemTime(new Date("2026-06-01T12:00:02.000Z"));
+        return results;
+      },
+    );
+
+    expect((await send()).calculatedAt).toBe("2026-06-01T12:00:02.000Z");
+  });
+
   it("renvoie aussitôt le nouvel état de la zone, sans attendre le cache", async () => {
     await (await exports.default.fetch(STATUS_URL)).json();
     await send();

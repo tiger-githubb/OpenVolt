@@ -143,7 +143,10 @@ test("l'ancienneté avance pendant la visite, sans l'horloge du téléphone", as
   await openWithHomeZone(page, BE_KPOTA);
   await expect(findPanel(page).getByText(/il y a 6\smin/)).toBeVisible();
 
-  await page.clock.runFor("05:00");
+  // Sans mise à jour, seule l'heure de la page fait avancer l'ancienneté.
+  await page.route("**/v1/zones/status", (route) => route.abort());
+  // L'heure affichée est relue toutes les 15 secondes.
+  await page.clock.runFor("05:15");
   await expect(findPanel(page).getByText(/il y a 11\smin/)).toBeVisible();
 });
 
@@ -173,26 +176,27 @@ async function readFill(page: Page, id: string) {
 test("chaque état et chaque nuance a sa couleur sur la carte", async ({
   page,
 }) => {
-  const group = { count: 1, lastObservedAt: minutesAgo(5) };
+  const silent = { count: 0, lastObservedAt: null };
   const shown = [
-    ["outage_unconfirmed", 1],
-    ["outage_unconfirmed", 2],
-    ["outage_likely", 1],
-    ["outage_likely", 2],
-    ["outage_likely", 3],
-    ["power_unconfirmed", 1],
-    ["power_unconfirmed", 2],
-    ["power_available", 1],
-    ["power_available", 2],
-    ["no_information", null],
+    ["outage_unconfirmed", 1, 1],
+    ["outage_unconfirmed", 2, 2],
+    ["outage_likely", 1, 3],
+    ["outage_likely", 2, 5],
+    ["outage_likely", 3, 10],
+    ["power_unconfirmed", 1, 1],
+    ["power_unconfirmed", 2, 2],
+    ["power_available", 1, 3],
+    ["power_available", 2, 6],
+    ["no_information", null, 0],
   ] as const;
   const described: SimulatedStatuses = {};
-  shown.forEach(([state, shade], index) => {
+  shown.forEach(([state, shade, count], index) => {
+    const group = { count, lastObservedAt: minutesAgo(5) };
     described[`z0${index + 10}`] = {
       state,
       shade,
-      outage: group,
-      power: group,
+      outage: state.startsWith("outage") ? group : silent,
+      power: state.startsWith("power") ? group : silent,
     };
   });
   await simulateStatuses(page, described, { lockedIds: ["z001"] });

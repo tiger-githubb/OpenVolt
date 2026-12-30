@@ -14,6 +14,9 @@ export function minutesAgo(minutes: number) {
   return new Date(Date.parse(CALCULATED_AT) - minutes * 60_000).toISOString();
 }
 
+/** Plus tard dans la visite, à l'heure du serveur simulé. */
+export const minutesLater = (minutes: number) => minutesAgo(-minutes);
+
 const NO_ANSWER = { count: 0, lastObservedAt: null };
 
 const SILENT_STATUS: Omit<ZoneStatus, "id"> = {
@@ -31,15 +34,25 @@ export type SimulatedStatuses = Record<string, Partial<ZoneStatus>>;
 type SimulatedSettings = {
   lockedIds?: string[];
   areReportsSuspended?: boolean;
+  calculatedAt?: string;
+  /** Après `calculatedAt` si la réponse vient du cache. */
+  sentAt?: string;
 };
 
 /** Toutes les zones ouvertes, muettes sauf celles qui sont décrites. */
 export function buildStatusList(
   described: SimulatedStatuses,
-  { lockedIds = [], areReportsSuspended = false }: SimulatedSettings = {},
+  settings: SimulatedSettings = {},
 ): ZoneStatusList {
+  const {
+    lockedIds = [],
+    areReportsSuspended = false,
+    calculatedAt = CALCULATED_AT,
+    sentAt = calculatedAt,
+  } = settings;
   return {
-    calculatedAt: CALCULATED_AT,
+    calculatedAt,
+    sentAt,
     areReportsSuspended,
     zones: zones
       .filter(({ id, kind }) => kind === "local" && !lockedIds.includes(id))
@@ -61,10 +74,11 @@ export async function simulateStatuses(
 export function acceptReport(
   route: Route,
   zone: Partial<ZoneStatus> & { id: string },
+  calculatedAt = CALCULATED_AT,
 ) {
   return route.fulfill({
     status: 201,
-    json: { calculatedAt: CALCULATED_AT, zone: { ...SILENT_STATUS, ...zone } },
+    json: { calculatedAt, zone: { ...SILENT_STATUS, ...zone } },
   });
 }
 

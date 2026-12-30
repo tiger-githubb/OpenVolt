@@ -51,6 +51,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("GET /v1/zones/status", () => {
@@ -187,6 +188,33 @@ describe("GET /v1/zones/status", () => {
     expect(second.headers.get("cache-control")).toBe("no-store");
     const { zones } = zoneStatusListSchema.parse(await second.json());
     expect(zones.every(({ state }) => state === "no_information")).toBe(true);
+  });
+
+  it("donne son heure à chaque réponse, pour que l'ancienneté compte le cache", async () => {
+    expect(await readStatuses()).toMatchObject({
+      calculatedAt: "2026-06-01T12:00:00.000Z",
+      sentAt: "2026-06-01T12:00:00.000Z",
+    });
+
+    vi.setSystemTime(new Date("2026-06-01T12:00:45.000Z"));
+    expect(await readStatuses()).toMatchObject({
+      calculatedAt: "2026-06-01T12:00:00.000Z",
+      sentAt: "2026-06-01T12:00:45.000Z",
+    });
+  });
+
+  it("reste juste sans cache", async () => {
+    vi.spyOn(caches.default, "match").mockResolvedValue(undefined);
+    expect(await readZone()).toMatchObject({ state: "no_information" });
+    await addReport({ age: 5 });
+    await addReport({ age: 6, zoneId: "z045", answer: "power" });
+
+    expect(await readZone("z044")).toMatchObject({
+      state: "outage_unconfirmed",
+    });
+    expect(await readZone("z045")).toMatchObject({
+      state: "power_unconfirmed",
+    });
   });
 
   it("ne relit pas tout l'historique, qui grandit sans limite", async () => {

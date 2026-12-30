@@ -1,0 +1,21 @@
+name: Proposition
+description: Proposer une fonctionnalité, une source ou une amélioration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Quel besoin ou problème souhaitez-vous traiter ?
+      description: Utilisez un exemple fictif ou généralisé.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Que proposez-vous ?
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Limites, coûts ou risques pour la vie privée

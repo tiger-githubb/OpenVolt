@@ -1,0 +1,23 @@
+name: Bug
+description: Signaler un comportement incorrect
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Utilisez des données fictives. Ne publiez ni adresse, ni coordonnées précises, ni secret.
+  - type: textarea
+    id: description
+    attributes:
+      label: Que se passe-t-il, et qu'attendiez-vous ?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Comment reproduire le problème ?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Captures, logs et environnement

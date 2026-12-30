@@ -19,6 +19,7 @@
     "test:e2e": "pnpm build && pnpm --filter @openvolt/web test:e2e",
     "build": "pnpm --filter @openvolt/web build && pnpm --filter @openvolt/api build",
     "deploy:staging": "VITE_IS_TEST_VERSION=true pnpm build && pnpm --filter @openvolt/api deploy:staging && pnpm seed:staging",
+    "deploy:production": "pnpm build && pnpm --filter @openvolt/api deploy:production",
     "seed:staging": "pnpm --filter @openvolt/api db:seed:staging",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },

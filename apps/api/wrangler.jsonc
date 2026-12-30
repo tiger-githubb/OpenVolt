@@ -18,8 +18,7 @@
     "issues": { "enabled": false },
   },
   "logpush": false,
-  // Une base locale, créée par wrangler. Celle de production n'existe pas
-  // encore : son identifiant (`database_id`) sera ajouté à sa création.
+  // Une base locale, créée par wrangler.
   "d1_databases": [{ "binding": "DB", "database_name": "openvolt-local" }],
   "env": {
     "staging": {
@@ -35,7 +34,11 @@
     "production": {
       "name": "ezo",
       "d1_databases": [
-        { "binding": "DB", "database_name": "openvolt-production" },
+        {
+          "binding": "DB",
+          "database_name": "openvolt-production",
+          "database_id": "b17e42cc-0d3b-4bab-9a37-6e5ca52ed5d9",
+        },
       ],
     },
   },
